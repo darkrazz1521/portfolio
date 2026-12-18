@@ -2242,6 +2242,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
 
     if (rofiBackdrop.classList.contains('hidden')) {
       rofiPrevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      audio?.rofiOpen?.();
     }
     rofiBackdrop.classList.remove('hidden');
     rofiBtn?.classList.add('active');
@@ -2637,6 +2638,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   function closeWindow(appId) {
     const win = windows.get(appId);
     if (!win) return;
+    audio?.windowClose?.();
     win.el.remove();
     windows.delete(appId);
     if (focusedApp === appId) {
@@ -2981,6 +2983,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       const copyBtn = e.target.closest('[data-copy-text]');
       if (copyBtn) {
         e.stopPropagation();
+        audio?.copyClick?.();
         const txt = copyBtn.dataset.copyText || '';
         const doFallbackCopy = () => {
           const ta = document.createElement('textarea');
@@ -3322,6 +3325,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         if (flagArg.toUpperCase() === CTF_FLAG.toUpperCase()) {
           markCtfSolved();
           setMatrixMode(true);
+          audio?.ctfUnlock?.();
           appendLine(
             `<div class="term-ctf-win">[✓] ROOT ACCESS GRANTED — CTF SOLVED!</div>` +
               `Unlocked: <span class="term-hi">Matrix Rain Mode</span> activated on desktop.\n` +
@@ -3555,6 +3559,12 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
 
     inputEl.addEventListener('keydown', (e) => {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const ignoreKeys = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape'];
+        if (!ignoreKeys.includes(e.key)) {
+          audio?.terminalKey?.();
+        }
+      }
       if (e.key === 'Enter') {
         const val = inputEl.value;
         inputEl.value = '';
@@ -3663,11 +3673,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       if (existing.minimized) {
         existing.minimized = false;
         existing.el.classList.remove('is-minimized');
+        audio?.windowOpen?.();
       }
       focusWindow(appId);
       return;
     }
 
+    audio?.windowOpen?.();
     const winEl = document.createElement('section');
     winEl.className = 'linux-win';
     winEl.dataset.winApp = appId;

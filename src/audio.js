@@ -3,6 +3,11 @@ export class SoundEngine {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this._lastKeySoundMs = 0;
+  }
+
+  _canPlay() {
+    return !this.muted && Boolean(this.ctx) && this.ctx.state === 'running';
   }
 
   init() {
@@ -237,5 +242,192 @@ export class SoundEngine {
       osc.start(now);
       osc.stop(now + duration + 0.05);
     });
+  }
+
+  // ===== Subtle Zero-Asset Kali OS Micro-Sounds (low gain, 25–120ms envelopes) =====
+
+  // Soft modern glassy pop/tick when opening or restoring a window
+  windowOpen() {
+    if (!this._canPlay()) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(380, now);
+      osc.frequency.exponentialRampToValueAtTime(560, now + 0.045);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.055, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    } catch {
+      // Silently ignore audio scheduling errors
+    }
+  }
+
+  // Soft downward tap when closing a window
+  windowClose() {
+    if (!this._canPlay()) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.04);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.048, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.044);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    } catch {
+      // Silently ignore audio scheduling errors
+    }
+  }
+
+  // Subtle airy sci-fi whoosh/chime when Rofi (Ctrl+K) launcher opens
+  rofiOpen() {
+    if (!this._canPlay()) return;
+    try {
+      const now = this.ctx.currentTime;
+      const dur = 0.095;
+
+      // Soft airy whisper
+      const bufLen = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+      const buffer = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 2.4;
+      filter.frequency.setValueAtTime(1100, now);
+      filter.frequency.exponentialRampToValueAtTime(2600, now + dur);
+
+      const nGain = this.ctx.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.linearRampToValueAtTime(0.04, now + 0.015);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(this.ctx.destination);
+      noise.start(now);
+      noise.stop(now + dur + 0.01);
+
+      // Gentle upward chime
+      const osc = this.ctx.createOscillator();
+      const oGain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.085);
+
+      oGain.gain.setValueAtTime(0.001, now);
+      oGain.gain.linearRampToValueAtTime(0.042, now + 0.012);
+      oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+      osc.connect(oGain);
+      oGain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch {
+      // Silently ignore audio scheduling errors
+    }
+  }
+
+  // Ultra-quiet mechanical key tick (throttled to max 1 per 40ms)
+  terminalKey() {
+    if (!this._canPlay()) return;
+    const nowMs = performance.now();
+    if (nowMs - this._lastKeySoundMs < 40) return;
+    this._lastKeySoundMs = nowMs;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1420 + Math.random() * 240, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.022);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.026);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.03);
+    } catch {
+      // Silently ignore audio scheduling errors
+    }
+  }
+
+  // Clean ascending 3-note cyber chime (C5 -> E5 -> G5) on CTF solve
+  ctfUnlock() {
+    if (!this._canPlay()) return;
+    try {
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.072;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.068, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.125);
+      });
+    } catch {
+      // Silently ignore audio scheduling errors
+    }
+  }
+
+  // Tiny tactile double-tick on Copy Link / Copy Email / Copy Phone
+  copyClick() {
+    if (!this._canPlay()) return;
+    try {
+      const now = this.ctx.currentTime;
+      const ticks = [
+        { offset: 0, freq: 880 },
+        { offset: 0.038, freq: 1180 },
+      ];
+      ticks.forEach(({ offset, freq }) => {
+        const t = now + offset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.045, t + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.032);
+      });
+    } catch {
+      // Silently ignore audio scheduling errors
+    }
   }
 }
