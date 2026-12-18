@@ -9,6 +9,111 @@ const MOBILE_NUMBER = '+91-9693451773';
 const MOBILE_TEL = '+919693451773';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/rajkumar1521/';
 const CV_PDF_URL = '/assets/CV.pdf';
+const WALLPAPER_STORAGE_KEY = 'raj_kali_wallpaper';
+
+const WALLPAPERS = [
+  { id: 'kali', label: 'Kali Blue', swatch: '#367bf0', aliases: ['kali', 'blue', 'kali-blue', 'default'] },
+  { id: 'crimson', label: 'Marvel Crimson', swatch: '#dc1424', aliases: ['crimson', 'marvel', 'red', 'marvel-crimson'] },
+  { id: 'matrix', label: 'Matrix Dark', swatch: '#22c55e', aliases: ['matrix', 'green', 'matrix-dark'] },
+  { id: 'obsidian', label: 'Midnight Obsidian', swatch: '#475569', aliases: ['obsidian', 'midnight', 'dark', 'charcoal'] },
+];
+
+const CTX_ICONS = {
+  terminal: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M6 8l3 2.3L6 12.6"/><line x1="10.2" y1="12.6" x2="13.8" y2="12.6"/></svg>`,
+  wallpaper: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><circle cx="7" cy="8" r="1.5"/><path d="M17.5 13l-4.2-4.2-4.8 4.8-2-2L2.5 15.6"/></svg>`,
+  ai: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l1.6 4.7 4.7 1.6-4.7 1.6L10 15.1l-1.6-4.7-4.7-1.6 4.7-1.6L10 2.5z"/><circle cx="15.5" cy="4.8" r="1" fill="currentColor" stroke="none"/></svg>`,
+  focus: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5V3.5h4M17 7.5V3.5h-4M3 12.5v4h4M17 12.5v4h-4"/></svg>`,
+  resume: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.5"/><path d="M6.2 9.2L10 13l3.8-3.8"/><path d="M3.5 15.5v1a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-1"/></svg>`,
+};
+
+function buildExtraWallpaperSVGs() {
+  return {
+    crimson: `
+      <svg viewBox="0 0 1280 580" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="kw-cr-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#070506" />
+            <stop offset="50%" stop-color="#1a070b" />
+            <stop offset="100%" stop-color="#090507" />
+          </linearGradient>
+          <radialGradient id="kw-cr-glow" cx="50%" cy="46%" r="46%">
+            <stop offset="0%" stop-color="#dc1424" stop-opacity="0.42" />
+            <stop offset="52%" stop-color="#8b0d18" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#070506" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="kw-cr-wing" x1="0" y1="0" x2="1" y2="0.8">
+            <stop offset="0%" stop-color="#dc1424" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#ff3b4a" stop-opacity="0.05" />
+          </linearGradient>
+        </defs>
+        <rect width="1280" height="580" fill="url(#kw-cr-bg)" />
+        <rect width="1280" height="580" fill="url(#kw-cr-glow)" />
+        <polygon points="0,460 460,180 650,285 240,580 0,580" fill="#2c0b11" opacity="0.52" />
+        <polygon points="1280,60 760,330 980,470 1280,250" fill="#350c14" opacity="0.46" />
+        <path d="M270,395 C415,245 555,150 715,158 C625,212 560,270 532,338 C615,246 730,192 865,186 C750,248 686,318 662,394 C750,308 845,264 980,246 C824,344 735,430 652,494 C568,408 455,380 270,395 Z" fill="url(#kw-cr-wing)" />
+        <path d="M180,115 L520,280 L650,218 L990,395" fill="none" stroke="#ff3b4a" stroke-opacity="0.22" stroke-width="1.5" />
+        <path d="M1110,95 L770,250 L640,186 L320,338" fill="none" stroke="#dc1424" stroke-opacity="0.28" stroke-width="1.5" />
+      </svg>`,
+    matrix: `
+      <svg viewBox="0 0 1280 580" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="kw-mx-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#020806" />
+            <stop offset="50%" stop-color="#04150e" />
+            <stop offset="100%" stop-color="#020a07" />
+          </linearGradient>
+          <radialGradient id="kw-mx-glow" cx="50%" cy="48%" r="48%">
+            <stop offset="0%" stop-color="#22c55e" stop-opacity="0.26" />
+            <stop offset="55%" stop-color="#10b981" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#020806" stop-opacity="0" />
+          </radialGradient>
+          <pattern id="kw-mx-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+            <path d="M36 0H0v36" fill="none" stroke="#22c55e" stroke-opacity="0.14" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="1280" height="580" fill="url(#kw-mx-bg)" />
+        <rect width="1280" height="580" fill="url(#kw-mx-grid)" />
+        <rect width="1280" height="580" fill="url(#kw-mx-glow)" />
+        <g stroke="#4ade80" stroke-opacity="0.18" stroke-width="1.5">
+          <line x1="160" y1="0" x2="160" y2="340" /><line x1="268" y1="60" x2="268" y2="520" />
+          <line x1="412" y1="0" x2="412" y2="290" /><line x1="592" y1="120" x2="592" y2="560" />
+          <line x1="736" y1="0" x2="736" y2="380" /><line x1="880" y1="80" x2="880" y2="510" />
+          <line x1="1060" y1="0" x2="1060" y2="420" /><line x1="1168" y1="140" x2="1168" y2="580" />
+        </g>
+        <g fill="#4ade80" fill-opacity="0.34">
+          <circle cx="160" cy="340" r="2.6" /><circle cx="268" cy="520" r="2.6" />
+          <circle cx="412" cy="290" r="2.6" /><circle cx="592" cy="120" r="2.6" />
+          <circle cx="736" cy="380" r="2.6" /><circle cx="880" cy="80" r="2.6" />
+          <circle cx="1060" cy="420" r="2.6" /><circle cx="1168" cy="140" r="2.6" />
+        </g>
+      </svg>`,
+    obsidian: `
+      <svg viewBox="0 0 1280 580" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="kw-ob-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#07080b" />
+            <stop offset="50%" stop-color="#111319" />
+            <stop offset="100%" stop-color="#08090c" />
+          </linearGradient>
+          <radialGradient id="kw-ob-glow" cx="50%" cy="42%" r="52%">
+            <stop offset="0%" stop-color="#64748b" stop-opacity="0.16" />
+            <stop offset="60%" stop-color="#334155" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#07080b" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1280" height="580" fill="url(#kw-ob-bg)" />
+        <rect width="1280" height="580" fill="url(#kw-ob-glow)" />
+        <g stroke="#94a3b8" stroke-opacity="0.07" stroke-width="1">
+          <line x1="0" y1="500" x2="640" y2="0" />
+          <line x1="220" y1="580" x2="960" y2="0" />
+          <line x1="560" y1="580" x2="1280" y2="16" />
+          <line x1="0" y1="120" x2="580" y2="580" />
+          <line x1="680" y1="0" x2="1280" y2="475" />
+        </g>
+        <polygon points="320,580 640,260 960,580" fill="#1e2430" opacity="0.22" />
+      </svg>`,
+  };
+}
 
 // Crisp Linux-style inline SVG icons (Papirus-Dark / Kali-inspired)
 const APP_ICONS = {
@@ -1166,12 +1271,262 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   const activityButtons = document.querySelectorAll('[data-activity-app]');
   const wsButtons = document.querySelectorAll('[data-kali-ws]');
 
+  const wallpaperEl = screenViewport?.querySelector('.kali-wallpaper');
   const windows = new Map(); // appId -> { el, body, minimized, maximized, prevRect }
   let topZ = 20;
   let focusedApp = null;
   let spawnCounter = 0;
   let isScreenFocused = false;
   let bootTimer = null;
+  let currentWallpaper = 'kali';
+
+  // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
+  const wpLayers = new Map();
+  if (wallpaperEl) {
+    const existingSvg = wallpaperEl.querySelector('svg');
+    const kaliLayer = document.createElement('div');
+    kaliLayer.className = 'kw-layer is-active';
+    kaliLayer.dataset.wp = 'kali';
+    if (existingSvg) {
+      kaliLayer.appendChild(existingSvg);
+    }
+    wallpaperEl.appendChild(kaliLayer);
+    wpLayers.set('kali', kaliLayer);
+
+    const extraSVGs = buildExtraWallpaperSVGs();
+    ['crimson', 'matrix', 'obsidian'].forEach((id) => {
+      const layer = document.createElement('div');
+      layer.className = 'kw-layer';
+      layer.dataset.wp = id;
+      layer.innerHTML = extraSVGs[id];
+      wallpaperEl.appendChild(layer);
+      wpLayers.set(id, layer);
+    });
+  }
+
+  function loadSavedWallpaper() {
+    try {
+      const saved = window.localStorage.getItem(WALLPAPER_STORAGE_KEY);
+      if (WALLPAPERS.some((w) => w.id === saved)) return saved;
+    } catch {
+      // Ignore storage access errors
+    }
+    return 'kali';
+  }
+
+  function resolveWallpaperId(input) {
+    const norm = String(input || '').trim().toLowerCase();
+    if (!norm) return null;
+    const match = WALLPAPERS.find(
+      (w) => w.id === norm || w.label.toLowerCase() === norm || w.aliases.includes(norm)
+    );
+    return match ? match.id : null;
+  }
+
+  function triggerResumeDownload() {
+    const link = document.createElement('a');
+    link.href = CV_PDF_URL;
+    link.download = 'Raj_Kumar_CV.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  // Right-click Kali context menu + Wallpaper submenu
+  let ctxMenu = null;
+  let ctxSubmenu = null;
+  let ctxWpTrigger = null;
+
+  function syncWallpaperMenuUI() {
+    if (!ctxSubmenu) return;
+    ctxSubmenu.querySelectorAll('[data-wp-choice]').forEach((btn) => {
+      const isActive = btn.dataset.wpChoice === currentWallpaper;
+      btn.classList.toggle('is-active', isActive);
+      const checkEl = btn.querySelector('.kali-ctx-check');
+      if (checkEl) checkEl.textContent = isActive ? '✓' : '';
+    });
+  }
+
+  function applyWallpaper(id, persist = true) {
+    const valid = WALLPAPERS.find((w) => w.id === id);
+    if (!valid) return null;
+    currentWallpaper = valid.id;
+    if (wallpaperEl) {
+      wallpaperEl.dataset.wallpaper = valid.id;
+    }
+    wpLayers.forEach((layer, key) => {
+      layer.classList.toggle('is-active', key === valid.id);
+    });
+    if (persist) {
+      try {
+        window.localStorage.setItem(WALLPAPER_STORAGE_KEY, valid.id);
+      } catch {
+        // Ignore storage quota/access errors
+      }
+    }
+    syncWallpaperMenuUI();
+    return valid;
+  }
+
+  function closeContextMenu() {
+    if (!ctxMenu) return;
+    ctxMenu.classList.add('hidden');
+    ctxSubmenu?.classList.add('hidden');
+    ctxSubmenu?.classList.remove('open-left');
+    ctxWpTrigger?.classList.remove('is-open');
+  }
+
+  function positionSubmenu() {
+    if (!ctxMenu || !ctxSubmenu || !ctxWpTrigger || !workspace) return;
+    ctxSubmenu.classList.remove('hidden', 'open-left');
+    ctxSubmenu.style.top = '-4px';
+    ctxWpTrigger.classList.add('is-open');
+
+    const wsRect = workspace.getBoundingClientRect();
+    const subRect = ctxSubmenu.getBoundingClientRect();
+    if (subRect.right > wsRect.right - 6) {
+      ctxSubmenu.classList.add('open-left');
+    }
+    const updatedRect = ctxSubmenu.getBoundingClientRect();
+    if (updatedRect.bottom > wsRect.bottom - 6) {
+      const shiftUp = Math.min(updatedRect.bottom - (wsRect.bottom - 6), updatedRect.top - (wsRect.top + 6));
+      if (shiftUp > 0) {
+        ctxSubmenu.style.top = `${Math.round(-4 - shiftUp)}px`;
+      }
+    }
+  }
+
+  if (workspace) {
+    ctxMenu = document.createElement('div');
+    ctxMenu.id = 'os-context-menu';
+    ctxMenu.className = 'kali-ctx-menu hidden';
+    ctxMenu.setAttribute('role', 'menu');
+    ctxMenu.innerHTML = `
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="terminal">
+        <span class="kali-ctx-ic">${CTX_ICONS.terminal}</span>
+        <span class="kali-ctx-label">Open Terminal Here</span>
+      </button>
+      <div class="kali-ctx-sep" role="separator"></div>
+      <div class="kali-ctx-has-sub" data-ctx-wp-wrap="1">
+        <button type="button" class="kali-ctx-item" role="menuitem" aria-haspopup="true" data-ctx-action="wallpaper-toggle">
+          <span class="kali-ctx-ic">${CTX_ICONS.wallpaper}</span>
+          <span class="kali-ctx-label">Change Wallpaper</span>
+          <span class="kali-ctx-arrow" aria-hidden="true">▸</span>
+        </button>
+        <div class="kali-ctx-submenu hidden" role="menu" aria-label="Wallpaper Themes">
+          ${WALLPAPERS.map(
+            (wp) => `
+              <button type="button" class="kali-ctx-item kali-ctx-wp-item" role="menuitemradio" data-wp-choice="${wp.id}">
+                <span class="kali-wp-swatch" style="background:${wp.swatch}" aria-hidden="true"></span>
+                <span class="kali-ctx-label">${escapeHtml(wp.label)}</span>
+                <span class="kali-ctx-check" aria-hidden="true"></span>
+              </button>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="kali-ctx-sep" role="separator"></div>
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="ai">
+        <span class="kali-ctx-ic">${CTX_ICONS.ai}</span>
+        <span class="kali-ctx-label">Ask Raj AI</span>
+      </button>
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="focus">
+        <span class="kali-ctx-ic">${CTX_ICONS.focus}</span>
+        <span class="kali-ctx-label">Toggle Focus Screen</span>
+      </button>
+      <div class="kali-ctx-sep" role="separator"></div>
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="resume">
+        <span class="kali-ctx-ic">${CTX_ICONS.resume}</span>
+        <span class="kali-ctx-label">Download Resume (CV.pdf)</span>
+      </button>
+    `;
+    workspace.appendChild(ctxMenu);
+
+    ctxSubmenu = ctxMenu.querySelector('.kali-ctx-submenu');
+    ctxWpTrigger = ctxMenu.querySelector('[data-ctx-action="wallpaper-toggle"]');
+    const wpWrap = ctxMenu.querySelector('[data-ctx-wp-wrap]');
+
+    wpWrap?.addEventListener('pointerenter', () => positionSubmenu());
+    wpWrap?.addEventListener('pointerleave', () => {
+      ctxSubmenu?.classList.add('hidden');
+      ctxWpTrigger?.classList.remove('is-open');
+    });
+
+    ctxMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wpBtn = e.target.closest('[data-wp-choice]');
+      if (wpBtn) {
+        applyWallpaper(wpBtn.dataset.wpChoice, true);
+        closeContextMenu();
+        return;
+      }
+      const actionBtn = e.target.closest('[data-ctx-action]');
+      if (!actionBtn) return;
+      const action = actionBtn.dataset.ctxAction;
+      if (action === 'wallpaper-toggle') {
+        if (ctxSubmenu?.classList.contains('hidden')) {
+          positionSubmenu();
+        } else {
+          ctxSubmenu?.classList.add('hidden');
+          ctxWpTrigger?.classList.remove('is-open');
+        }
+        return;
+      }
+      closeContextMenu();
+      if (action === 'terminal') {
+        openApp('terminal');
+      } else if (action === 'ai') {
+        openApp('ai');
+      } else if (action === 'focus') {
+        applyFocusMode(!isFocusedLayout());
+      } else if (action === 'resume') {
+        triggerResumeDownload();
+      }
+    });
+
+    workspace.addEventListener('contextmenu', (e) => {
+      if (
+        e.target.closest(
+          '.linux-win, .desktop-icon, input, textarea, [contenteditable="true"], .term-shell, .kali-ctx-menu'
+        )
+      ) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      activitiesMenu?.classList.add('hidden');
+      activitiesBtn?.classList.remove('active');
+      ctxSubmenu?.classList.add('hidden');
+      ctxSubmenu?.classList.remove('open-left');
+      ctxWpTrigger?.classList.remove('is-open');
+
+      syncWallpaperMenuUI();
+      ctxMenu.classList.remove('hidden');
+
+      const wsRect = workspace.getBoundingClientRect();
+      const menuW = ctxMenu.offsetWidth || 210;
+      const menuH = ctxMenu.offsetHeight || 190;
+      const rawLeft = e.clientX - wsRect.left;
+      const rawTop = e.clientY - wsRect.top;
+      const maxLeft = Math.max(6, workspace.clientWidth - menuW - 6);
+      const maxTop = Math.max(6, workspace.clientHeight - menuH - 6);
+      ctxMenu.style.left = `${Math.max(6, Math.min(rawLeft, maxLeft))}px`;
+      ctxMenu.style.top = `${Math.max(6, Math.min(rawTop, maxTop))}px`;
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (ctxMenu && !ctxMenu.classList.contains('hidden') && !ctxMenu.contains(e.target)) {
+        closeContextMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && ctxMenu && !ctxMenu.classList.contains('hidden')) {
+        closeContextMenu();
+      }
+    });
+  }
+
+  applyWallpaper(loadSavedWallpaper(), false);
 
   // Cached GitHub data across window re-opens
   let githubCache = {
@@ -2002,12 +2357,43 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       histIdx = history.length;
 
       const lower = cmd.toLowerCase();
+      if (lower === 'wallpaper' || lower.startsWith('wallpaper ')) {
+        const arg = lower.slice('wallpaper'.length).trim();
+        if (!arg || arg === 'list' || arg === '--list') {
+          appendLine(
+            `<span class="term-hi">Available wallpapers:</span>\n` +
+              WALLPAPERS.map(
+                (w) =>
+                  `  <span class="term-cmd">${w.id.padEnd(10, ' ')}</span> ${escapeHtml(w.label)}${
+                    w.id === currentWallpaper ? ' <span class="term-hi">[active]</span>' : ''
+                  }`
+              ).join('\n') +
+              `\nUsage: <span class="term-cmd">wallpaper &lt;kali|crimson|matrix|obsidian&gt;</span>`
+          );
+          return;
+        }
+        const resolved = resolveWallpaperId(arg);
+        if (!resolved) {
+          appendLine(
+            `wallpaper: unknown theme '${escapeHtml(arg)}' — try: kali, crimson, matrix, obsidian`,
+            'term-err'
+          );
+          return;
+        }
+        const wp = applyWallpaper(resolved, true);
+        if (wp) {
+          appendLine(`[✓] Wallpaper switched to <span class="term-hi">${escapeHtml(wp.label)}</span> (saved).`);
+        }
+        return;
+      }
+
       switch (lower) {
         case 'help':
           appendLine(
             `<span class="term-hi">Available commands:</span>\n` +
               `  <span class="term-cmd">help</span>          show this menu\n` +
               `  <span class="term-cmd">neofetch</span>      Kali ASCII logo + live specs\n` +
+              `  <span class="term-cmd">wallpaper</span>     switch desktop theme (kali|crimson|matrix|obsidian)\n` +
               `  <span class="term-cmd">raj-ai</span>        open Ask_Raj_AI recruiter assistant\n` +
               `  <span class="term-cmd">sudo hire-raj</span> open Resume_CV.pdf &amp; Contact\n` +
               `  <span class="term-cmd">ls</span>            list /home/raj files\n` +
@@ -2235,6 +2621,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     const meta = APP_META[appId];
     if (!meta || !workspace) return;
 
+    closeContextMenu();
     activitiesMenu?.classList.add('hidden');
     activitiesBtn?.classList.remove('active');
 
@@ -2317,6 +2704,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       window.clearTimeout(bootTimer);
       bootTimer = null;
     }
+    closeContextMenu();
     githubController = null;
     activitiesMenu?.classList.add('hidden');
     activitiesBtn?.classList.remove('active');
@@ -2374,6 +2762,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   if (activitiesBtn && activitiesMenu) {
     activitiesBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      closeContextMenu();
       const willOpen = activitiesMenu.classList.contains('hidden');
       activitiesMenu.classList.toggle('hidden', !willOpen);
       activitiesBtn.classList.toggle('active', willOpen);
@@ -2457,6 +2846,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   }
   updateClock();
   window.addEventListener('resize', () => {
+    closeContextMenu();
     if (osRoot && !osRoot.classList.contains('hidden')) {
       syncFocusUI();
     } else {
@@ -2478,5 +2868,6 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     openApp,
     openGitHub: openGitHubInOS,
     setFocusMode: applyFocusMode,
+    setWallpaper: applyWallpaper,
   };
 }

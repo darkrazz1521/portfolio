@@ -987,12 +987,37 @@ html {
   opacity: 0;
 }
 
-/* Authentic Kali-Dark SVG Wallpaper */
+/* Authentic Kali-Dark SVG Wallpaper + Live Theme Cross-Fade */
 .kali-wallpaper {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background: #070c16;
+  transition: background 0.35s ease;
+}
+
+.kali-wallpaper[data-wallpaper='crimson'] {
+  background: #070506;
+}
+
+.kali-wallpaper[data-wallpaper='matrix'] {
+  background: #020806;
+}
+
+.kali-wallpaper[data-wallpaper='obsidian'] {
+  background: #07080b;
+}
+
+.kw-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.kw-layer.is-active {
+  opacity: 1;
 }
 
 .kali-wallpaper svg {
@@ -1405,8 +1430,151 @@ html {
   font-family: 'Space Grotesk', sans-serif;
   font-size: 0.49rem;
   line-height: 1.08;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    0 0 8px rgba(0, 0, 0, 0.68);
   cursor: pointer;
+}
+
+/* Custom Kali Right-Click Context Menu */
+.kali-ctx-menu {
+  position: absolute;
+  z-index: 9999;
+  min-width: 196px;
+  padding: 0.28rem;
+  background: rgba(16, 20, 29, 0.97);
+  backdrop-filter: blur(12px);
+  border: 1px solid #2e374a;
+  border-radius: 6px;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(0, 210, 255, 0.08);
+  font-family: 'Space Grotesk', sans-serif;
+  user-select: none;
+}
+
+#monitor-os-root.is-screen-focused .kali-ctx-menu {
+  min-width: 222px;
+  padding: 0.34rem;
+}
+
+.kali-ctx-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.34rem 0.48rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+#monitor-os-root.is-screen-focused .kali-ctx-item {
+  padding: 0.4rem 0.56rem;
+  font-size: 0.75rem;
+}
+
+.kali-ctx-item:hover,
+.kali-ctx-item.is-open {
+  background: #367bf0;
+  color: #ffffff;
+}
+
+.kali-ctx-ic {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #00d2ff;
+  flex-shrink: 0;
+}
+
+.kali-ctx-ic svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kali-ctx-item:hover .kali-ctx-ic,
+.kali-ctx-item.is-open .kali-ctx-ic {
+  color: #ffffff;
+}
+
+.kali-ctx-label {
+  flex: 1;
+}
+
+.kali-ctx-arrow {
+  font-size: 0.66rem;
+  opacity: 0.78;
+}
+
+.kali-ctx-sep {
+  height: 1px;
+  margin: 0.24rem 0.32rem;
+  background: #252d3e;
+}
+
+.kali-ctx-has-sub {
+  position: relative;
+}
+
+.kali-ctx-submenu {
+  position: absolute;
+  top: -4px;
+  left: calc(100% + 4px);
+  min-width: 168px;
+  padding: 0.28rem;
+  background: rgba(16, 20, 29, 0.98);
+  backdrop-filter: blur(12px);
+  border: 1px solid #2e374a;
+  border-radius: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.76);
+}
+
+.kali-ctx-submenu.open-left {
+  left: auto;
+  right: calc(100% + 4px);
+}
+
+.kali-wp-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  flex-shrink: 0;
+}
+
+.kali-ctx-check {
+  width: 12px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: #00d2ff;
+  flex-shrink: 0;
+}
+
+.kali-ctx-item:hover .kali-ctx-check {
+  color: #ffffff;
+}
+
+.kali-ctx-wp-item.is-active {
+  background: rgba(54, 123, 240, 0.16);
+  color: #f8fafc;
+}
+
+.kali-ctx-wp-item.is-active:hover {
+  background: #367bf0;
+  color: #ffffff;
 }
 
 #monitor-os-root.is-screen-focused .desktop-icon {
