@@ -1,0 +1,2000 @@
+// Authentic Kali Linux (XFCE / Kali-Dark) Desktop embedded inside /assets/monitor.png
+// Populated with Raj Kumar's verified CV.pdf data + in-OS Firefox ESR GitHub Browser
+
+const GITHUB_USER = 'darkrazz1521';
+const GITHUB_URL = `https://github.com/${GITHUB_USER}`;
+const GITHUB_HANDLE = `@${GITHUB_USER}`;
+const EMAIL_ADDRESS = 'kumarazz1521@gmail.com';
+const MOBILE_NUMBER = '+91-9693451773';
+const MOBILE_TEL = '+919693451773';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/rajkumar1521/';
+const CV_PDF_URL = '/assets/CV.pdf';
+
+// Crisp Linux-style inline SVG icons (Papirus-Dark / Kali-inspired)
+const APP_ICONS = {
+  intro: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <path d="M7 3h13l6 6v19a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 6 28V4.5A1.5 1.5 0 0 1 7.5 3z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+      <path d="M20 3v6h6" fill="#334155" stroke="#475569" stroke-width="1.1"/>
+      <rect x="10" y="13" width="12" height="2" rx="1" fill="#367bf0"/>
+      <rect x="10" y="17.5" width="12" height="1.8" rx="0.9" fill="#94a3b8"/>
+      <rect x="10" y="21.5" width="8" height="1.8" rx="0.9" fill="#64748b"/>
+      <text x="10" y="10.8" fill="#00d2ff" font-size="5.5" font-family="monospace" font-weight="700">MD</text>
+    </svg>`,
+  projects: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h6.4l2.4 2.8H26.5A2.5 2.5 0 0 1 29 11.3v13.2a2.5 2.5 0 0 1-2.5 2.5h-21A2.5 2.5 0 0 1 3 24.5V8.5z" fill="#1d4ed8"/>
+      <path d="M3 11.5h26v13a2.5 2.5 0 0 1-2.5 2.5h-21A2.5 2.5 0 0 1 3 24.5v-13z" fill="#367bf0"/>
+      <path d="M3 11.5h26v1.6H3z" fill="#60a5fa" opacity="0.55"/>
+    </svg>`,
+  github: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <circle cx="16" cy="16" r="13.5" fill="#161b22" stroke="#58a6ff" stroke-width="1.4"/>
+      <path d="M16 7.2c-5 0-9 4-9 9 0 4 2.6 7.4 6.2 8.6.45.08.62-.2.62-.44v-1.7c-2.5.54-3-1.06-3-1.06-.4-1.04-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.37 2.1.98 2.62.75.08-.58.31-.98.57-1.2-2-.23-4.1-1-4.1-4.46 0-.98.35-1.79.93-2.42-.1-.23-.4-1.15.08-2.4 0 0 .76-.24 2.48.92a8.6 8.6 0 0 1 4.52 0c1.72-1.16 2.48-.92 2.48-.92.48 1.25.18 2.17.08 2.4.58.63.93 1.44.93 2.42 0 3.47-2.1 4.23-4.12 4.45.32.28.61.82.61 1.66v2.46c0 .24.16.52.63.44A9 9 0 0 0 25 16.2c0-5-4-9-9-9z" fill="#f0f6fc"/>
+    </svg>`,
+  resume: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <path d="M7 3h13l6 6v19a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 6 28V4.5A1.5 1.5 0 0 1 7.5 3z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+      <path d="M20 3v6h6" fill="#cbd5e1"/>
+      <rect x="6" y="16.5" width="20" height="8" fill="#dc2626"/>
+      <text x="16" y="22.8" text-anchor="middle" fill="#ffffff" font-size="6.4" font-family="sans-serif" font-weight="800" letter-spacing="0.4">PDF</text>
+      <rect x="9.5" y="9" width="8.5" height="1.6" rx="0.8" fill="#94a3b8"/>
+      <rect x="9.5" y="12.2" width="12.5" height="1.6" rx="0.8" fill="#94a3b8"/>
+    </svg>`,
+  stack: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <rect x="8" y="8" width="16" height="16" rx="2.5" fill="#182235" stroke="#00d2ff" stroke-width="1.5"/>
+      <rect x="12" y="12" width="8" height="8" rx="1" fill="#367bf0" opacity="0.85"/>
+      <g stroke="#64748b" stroke-width="1.6" stroke-linecap="round">
+        <line x1="12" y1="3.5" x2="12" y2="7"/><line x1="16" y1="3.5" x2="16" y2="7"/><line x1="20" y1="3.5" x2="20" y2="7"/>
+        <line x1="12" y1="25" x2="12" y2="28.5"/><line x1="16" y1="25" x2="16" y2="28.5"/><line x1="20" y1="25" x2="20" y2="28.5"/>
+        <line x1="3.5" y1="12" x2="7" y2="12"/><line x1="3.5" y1="16" x2="7" y2="16"/><line x1="3.5" y1="20" x2="7" y2="20"/>
+        <line x1="25" y1="12" x2="28.5" y2="12"/><line x1="25" y1="16" x2="28.5" y2="16"/><line x1="25" y1="20" x2="28.5" y2="20"/>
+      </g>
+    </svg>`,
+  terminal: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <rect x="3" y="5" width="26" height="22" rx="3" fill="#0d1117" stroke="#334155" stroke-width="1.5"/>
+      <path d="M3 8a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v2.5H3V8z" fill="#1e293b"/>
+      <path d="M8.5 15.5l4.2 3.2-4.2 3.2" fill="none" stroke="#22c55e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="14.5" y1="22" x2="22" y2="22" stroke="#22c55e" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>`,
+  contact: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <rect x="3" y="6.5" width="26" height="19" rx="2.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+      <path d="M4.2 8.2L16 17.4 27.8 8.2" fill="none" stroke="#367bf0" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="25" cy="9" r="3" fill="#00d2ff"/>
+    </svg>`,
+};
+
+// Verified CV.pdf data
+const EDUCATION = [
+  {
+    school: 'Lovely Professional University',
+    location: 'Phagwara, Punjab',
+    degree: 'B.Tech in Computer Science and Engineering',
+    score: 'CGPA: 7.98',
+    period: 'Since Aug 2024',
+  },
+  {
+    school: 'Delhi Public School',
+    location: 'Sitamarhi, Bihar',
+    degree: 'Intermediate',
+    score: '76.4%',
+    period: 'Apr 2022 – Mar 2023',
+  },
+  {
+    school: 'Jawahar Navodaya Vidyalaya',
+    location: 'Khairvi, Bihar',
+    degree: 'Matriculation',
+    score: '93%',
+    period: 'Apr 2020 – Mar 2021',
+  },
+];
+
+const TRAINING = [
+  {
+    title: 'AI Engineer Launchpad: Mastering LLMs and Agentic AI',
+    org: 'Lovely Professional University',
+    date: 'Jul 2026',
+    detail:
+      'Practiced prompt engineering, backend development, and AI API integration through an AI-powered text rewriting application; explored LLM workflows and agentic AI concepts.',
+  },
+  {
+    title: 'Infosys Springboard Virtual Intern',
+    org: 'Infosys Springboard',
+    date: 'Apr 2026',
+    detail:
+      'Applied NLP and AI techniques to customer feedback analysis through the ReviewSense project — text preprocessing, sentiment classification, and insight extraction.',
+  },
+];
+
+const CERTIFICATIONS = [
+  { title: 'Cloud Computing — IIT Kharagpur (NPTEL)', date: 'Oct 2026' },
+  {
+    title: 'Oracle Data Platform 2025 Certified Foundations Associate — Oracle University',
+    date: 'Aug 2026',
+  },
+  { title: 'C++ Programming Certification — NeoColab', date: 'Aug 2025' },
+  { title: 'C Programming Certification — NeoColab', date: 'May 2025' },
+];
+
+const ACHIEVEMENTS = [
+  {
+    text: 'Top 1% among 46,098 candidates with a 94% score in NPTEL Cloud Computing by IIT Kharagpur.',
+    date: 'Oct 2026',
+  },
+  {
+    text: 'Solved 70+ DSA problems across LeetCode and other coding platforms.',
+    date: 'Aug 2026',
+  },
+];
+
+const TECH_STACK = {
+  languages: {
+    label: 'Languages',
+    util: 92,
+    items: ['Python', 'SQL', 'C++', 'Java', 'TypeScript'],
+  },
+  libraries: {
+    label: 'Libraries',
+    util: 90,
+    items: [
+      'NumPy',
+      'Pandas',
+      'Scikit-learn',
+      'PyTorch',
+      'TensorFlow',
+      'XGBoost',
+      'OpenCV',
+      'Matplotlib',
+    ],
+  },
+  frameworks: {
+    label: 'Frameworks',
+    util: 88,
+    items: ['FastAPI', 'Flask', 'Streamlit', 'React.js', 'LLMs', 'RAG', 'Prompt Engineering'],
+  },
+  tools: {
+    label: 'Tools / Platforms',
+    util: 84,
+    items: ['Git', 'GitHub', 'MySQL', 'Postman', 'Hugging Face Hub', 'ONNX'],
+  },
+  soft: {
+    label: 'Soft Skills',
+    util: 95,
+    items: ['Problem-Solving', 'Analytical Thinking', 'Team Collaboration', 'Adaptability'],
+  },
+};
+
+const PROJECTS = [
+  {
+    id: 'mathvision',
+    name: 'MathVision: Scientific HMER Web IDE',
+    folder: 'mathvision/',
+    repoName: 'MathVision',
+    date: 'Nov 2026',
+    image: '/assets/corridor/wall-4.png',
+    tagline: '60 FPS Bezier canvas, FastAPI USCV & 6.6M-param DenseNet HMER IDE',
+    bullets: [
+      'Integrated 60 FPS Bezier canvas and Mobile QR camera sync into a FastAPI pipeline with Uncertainty-Guided Selective Verification (USCV), cutting decoding steps by >50% with SymPy validation.',
+      'Developed a 6.6M-param PyTorch DenseNet + 2D Coverage Transformer trained on 247.8k images with Dual Dirichlet Evidential heads (57.8%–67.4% ExpRate, 0.85 AUROC).',
+      'Built a production React/TypeScript Web IDE on Netlify & Render featuring sub-millisecond KaTeX typesetting and symbol/structural uncertainty inspection.',
+    ],
+    tags: ['Python', 'PyTorch', 'OpenCV', 'FastAPI', 'SymPy', 'React', 'TypeScript', 'ONNX', 'KaTeX'],
+    highlight: '57.8%–67.4% ExpRate • 0.85 AUROC • >50% Fewer Decode Steps',
+  },
+  {
+    id: 'reviewsense',
+    name: 'Customer Review Intelligence Platform (ReviewSense)',
+    folder: 'reviewsense/',
+    repoName: 'ReviewSense',
+    date: 'May 2026',
+    image: '/assets/corridor/wall-5.png',
+    tagline: 'NLP review analytics, grounded RAG Q&A & Streamlit dashboard',
+    bullets: [
+      'Engineered NLP pipelines for sentiment analysis, semantic themes, aspect detection, and feature-request classification.',
+      'Implemented a grounded RAG-based Q&A system using embeddings, hybrid retrieval, vector search, and LLM fallback mechanisms.',
+      'Delivered a Streamlit dashboard with sentiment trends, issue prioritization, product health scoring, AI recommendations, and benchmarking.',
+    ],
+    tags: ['Python', 'Streamlit', 'Pandas', 'Scikit-learn', 'NLTK', 'Sentence Transformers', 'RAG'],
+    highlight: 'Grounded RAG Q&A • Hybrid Retrieval • Infosys Springboard',
+  },
+  {
+    id: 'sentinelnet',
+    name: 'AI Network Intrusion Detection System (SentinelNet)',
+    folder: 'sentinelnet-ids/',
+    repoName: 'SentinelNet',
+    date: 'Mar 2026',
+    image: '/assets/corridor/wall-2.png',
+    tagline: '0.999858 ROC-AUC ensemble IDS with SHAP explainability & React SOC',
+    bullets: [
+      'Trained Random Forest, XGBoost, LightGBM, DNN, LSTM, and autoencoder models for network attack detection, achieving 0.999858 binary ROC-AUC.',
+      'Orchestrated ensemble and anomaly detection methods with SHAP explainability, risk scoring, and automated alert generation.',
+      'Deployed real-time inference via FastAPI with a React SOC interface processing 504k+ records at 546+ rows/sec.',
+    ],
+    tags: ['Python', 'Scikit-learn', 'XGBoost', 'TensorFlow', 'SHAP', 'FastAPI', 'React', 'Tailwind'],
+    highlight: '0.999858 ROC-AUC • 504k+ Records • 546+ rows/sec',
+  },
+  {
+    id: 'flowforge',
+    name: 'FlowForge',
+    folder: 'flowforge/',
+    repoName: 'FlowForge',
+    date: '2026',
+    image: '/assets/corridor/wall-1.png',
+    tagline: 'Distributed workflow & job orchestration engine',
+    bullets: [
+      'Fault-tolerant asynchronous job orchestration built with NestJS REST API, BullMQ worker queues, retry policies, and PostgreSQL state persistence.',
+    ],
+    tags: ['TypeScript', 'NestJS', 'BullMQ', 'PostgreSQL'],
+    highlight: 'Distributed Queues • Horizontal Workers',
+  },
+  {
+    id: 'phantomswarm',
+    name: 'PhantomSwarm',
+    folder: 'phantomswarm/',
+    repoName: 'PhantomSwarm',
+    date: '2026',
+    image: '/assets/corridor/wall-6.png',
+    tagline: '16-agent autonomous passive reconnaissance OS',
+    bullets: [
+      '4-squad, 16-agent passive security reconnaissance platform with live Neural Brain execution graph, CVE matching, and verifiable advisory drafting.',
+    ],
+    tags: ['FastAPI', 'MongoDB', 'React', 'Multi-Agent'],
+    highlight: '16 Synchronized Agents • 24/7 Passive OSINT',
+  },
+  {
+    id: 'isl-voice',
+    name: 'ISL-Voice',
+    folder: 'isl-voice/',
+    repoName: 'ISL-Voice',
+    date: '2026',
+    image: '/assets/corridor/wall-3.png',
+    tagline: 'Real-time Indian Sign Language translator (INT8 ONNX)',
+    bullets: [
+      'Edge-optimized sign language translation pipeline using MediaPipe landmarks, INT8 quantized ONNX Bi-LSTM, and quantized T5 achieving 136.7 ms CPU latency.',
+    ],
+    tags: ['ONNX', 'MediaPipe', 'PyTorch', 'T5'],
+    highlight: '136.7 ms CPU Latency • Local-First AI',
+  },
+];
+
+// Clean fallback data if GitHub API is rate-limited or offline
+const GITHUB_FALLBACK_PROFILE = {
+  login: GITHUB_USER,
+  name: 'Raj Kumar',
+  bio: 'B.Tech CSE (AI & ML) @ LPU (CGPA 7.98) • Deep Learning, NLP, RAG & Full-Stack Engineer',
+  location: 'Phagwara, Punjab, India',
+  followers: 2,
+  following: 1,
+  public_repos: 25,
+  avatar_url: '',
+  html_url: GITHUB_URL,
+};
+
+const GITHUB_FALLBACK_REPOS = [
+  {
+    name: 'MathVision',
+    description:
+      'Scientific HMER Web IDE: 6.6M-param PyTorch DenseNet + 2D Coverage Transformer, USCV FastAPI pipeline, SymPy validation & KaTeX.',
+    language: 'Python',
+    stargazers_count: 1,
+    forks_count: 0,
+    updated_at: '2026-11-18T10:00:00Z',
+    html_url: `${GITHUB_URL}`,
+    default_branch: 'main',
+    topics: ['pytorch', 'fastapi', 'hmer', 'react', 'onnx', 'katex'],
+  },
+  {
+    name: 'ReviewSense',
+    description:
+      'Customer Review Intelligence Platform: NLP sentiment/theme/aspect analysis, grounded RAG Q&A, hybrid retrieval & Streamlit dashboard.',
+    language: 'Python',
+    stargazers_count: 0,
+    forks_count: 0,
+    updated_at: '2026-05-22T10:00:00Z',
+    html_url: `${GITHUB_URL}`,
+    default_branch: 'main',
+    topics: ['nlp', 'rag', 'streamlit', 'sentence-transformers'],
+  },
+  {
+    name: 'SentinelNet-IDS',
+    description:
+      'AI Network Intrusion Detection System achieving 0.999858 binary ROC-AUC with SHAP explainability, FastAPI & React SOC UI.',
+    language: 'Python',
+    stargazers_count: 0,
+    forks_count: 0,
+    updated_at: '2026-03-14T10:00:00Z',
+    html_url: `${GITHUB_URL}`,
+    default_branch: 'main',
+    topics: ['cybersecurity', 'xgboost', 'shap', 'fastapi', 'react'],
+  },
+  {
+    name: 'FlowForge',
+    description:
+      'Distributed workflow & job orchestration engine built with NestJS REST API, BullMQ workers, and PostgreSQL.',
+    language: 'TypeScript',
+    stargazers_count: 0,
+    forks_count: 0,
+    updated_at: '2026-02-19T10:00:00Z',
+    html_url: `${GITHUB_URL}`,
+    default_branch: 'main',
+    topics: ['typescript', 'nestjs', 'bullmq', 'postgresql'],
+  },
+  {
+    name: 'PhantomSwarm',
+    description:
+      '16-agent autonomous passive reconnaissance OS with live Neural Brain execution telemetry.',
+    language: 'TypeScript',
+    stargazers_count: 0,
+    forks_count: 0,
+    updated_at: '2026-01-25T10:00:00Z',
+    html_url: `${GITHUB_URL}`,
+    default_branch: 'main',
+    topics: ['agents', 'security', 'fastapi', 'react'],
+  },
+  {
+    name: 'ISL-Voice',
+    description:
+      'Real-time Indian Sign Language translator using MediaPipe, INT8 ONNX Bi-LSTM, and quantized T5 (136.7 ms CPU latency).',
+    language: 'Python',
+    stargazers_count: 0,
+    forks_count: 0,
+    updated_at: '2025-12-20T10:00:00Z',
+    html_url: `${GITHUB_URL}`,
+    default_branch: 'main',
+    topics: ['onnx', 'mediapipe', 'nlp', 'deep-learning'],
+  },
+];
+
+const LANG_COLORS = {
+  Python: '#3572A5',
+  TypeScript: '#3178c6',
+  JavaScript: '#f1e05a',
+  'C++': '#f34b7d',
+  C: '#555555',
+  Java: '#b07219',
+  HTML: '#e34c26',
+  CSS: '#563d7c',
+  'Jupyter Notebook': '#DA5B0B',
+  Shell: '#89e051',
+};
+
+const APP_META = {
+  intro: {
+    title: 'Introduction.md — Mousepad',
+    shortLabel: 'Intro.md',
+    focusSize: { w: 630, h: 480 },
+  },
+  projects: {
+    title: 'raj@kali: /home/raj/Projects — Thunar',
+    shortLabel: 'Projects',
+    focusSize: { w: 780, h: 520 },
+  },
+  github: {
+    title: `GitHub (${GITHUB_HANDLE}) — Firefox ESR`,
+    shortLabel: 'GitHub',
+    focusSize: { w: 860, h: 540 },
+  },
+  resume: {
+    title: 'Resume_CV.pdf — Atril Document Viewer',
+    shortLabel: 'Resume.pdf',
+    focusSize: { w: 760, h: 540 },
+  },
+  stack: {
+    title: 'Task Manager — Tech_Stack.json',
+    shortLabel: 'Tech_Stack',
+    focusSize: { w: 640, h: 470 },
+  },
+  terminal: {
+    title: 'raj@kali: ~',
+    shortLabel: 'Terminal',
+    focusSize: { w: 680, h: 440 },
+  },
+  contact: {
+    title: 'Contact.sh — Connect',
+    shortLabel: 'Contact',
+    focusSize: { w: 540, h: 380 },
+  },
+};
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function formatDateShort(iso) {
+  if (!iso) return 'recently';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'recently';
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function kaliPromptHTML() {
+  return (
+    `<span class="k-br">┌──(</span><span class="k-user">raj㉿kali</span><span class="k-br">)-[</span><span class="k-path">~</span><span class="k-br">]</span>` +
+    `\n<span class="k-br">└─</span><span class="k-sig">$</span> `
+  );
+}
+
+function buildIntroHTML() {
+  return `
+    <div class="lx-editor">
+      <div class="lx-editor-meta">
+        <span>~/Introduction.md</span>
+        <span>UTF-8 • Markdown • Mousepad</span>
+      </div>
+      <div class="lx-editor-body">
+        <div class="win-badge">USER // raj㉿kali — KALI GNU/LINUX</div>
+        <h2>Hi, I'm Raj Kumar.</h2>
+        <p>
+          B.Tech CSE undergraduate at <strong>Lovely Professional University</strong> (Phagwara, Punjab •
+          <strong>CGPA 7.98</strong>, since Aug 2024) building deep learning, NLP/RAG, cybersecurity ML,
+          and full-stack web systems.
+        </p>
+        <p>
+          <strong>Top 1%</strong> among 46,098 candidates (<strong>94%</strong>) in NPTEL Cloud Computing
+          (IIT Kharagpur), Infosys Springboard Virtual Intern, and builder of MathVision, ReviewSense, and
+          SentinelNet.
+        </p>
+        <div class="win-stats">
+          <div><span>7.98</span><small>LPU CGPA</small></div>
+          <div><span>Top 1%</span><small>NPTEL Cloud (94%)</small></div>
+          <div><span>70+</span><small>DSA Solved</small></div>
+        </div>
+        <div class="lx-inline-actions">
+          <button type="button" class="lx-action-btn" data-open-app="projects">Projects →</button>
+          <button type="button" class="lx-action-btn ghost" data-open-app="github">GitHub</button>
+          <button type="button" class="lx-action-btn ghost" data-open-app="terminal">Terminal $_</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildProjectsGridHTML() {
+  const cards = PROJECTS.map(
+    (p) => `
+      <div class="proj-card" role="button" tabindex="0" data-proj-id="${escapeHtml(p.id)}">
+        <div class="proj-thumb">
+          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" />
+        </div>
+        <div class="proj-body">
+          <div class="proj-title-row">
+            <h3>${escapeHtml(p.name)}</h3>
+            <span class="proj-open-hint">${escapeHtml(p.date)}</span>
+          </div>
+          <p>${escapeHtml(p.tagline)}</p>
+          <div class="proj-metric-line">${escapeHtml(p.highlight)}</div>
+          <div class="proj-tags">
+            ${p.tags
+              .slice(0, 5)
+              .map((t) => `<span>${escapeHtml(t)}</span>`)
+              .join('')}
+          </div>
+          <div class="proj-card-actions">
+            <button type="button" class="proj-gh-btn" data-open-github="${escapeHtml(p.repoName || '')}">
+              View in GitHub
+            </button>
+          </div>
+        </div>
+      </div>
+    `
+  ).join('');
+
+  return `
+    <div class="nautilus-shell">
+      <aside class="nautilus-sidebar">
+        <button type="button" class="nb-item" data-open-app="intro">Home</button>
+        <button type="button" class="nb-item active" data-proj-back="1">Projects</button>
+        <button type="button" class="nb-item" data-open-app="resume">Resume.pdf</button>
+        <button type="button" class="nb-item" data-open-app="stack">Tech_Stack</button>
+        <button type="button" class="nb-item" data-open-app="github">GitHub</button>
+      </aside>
+      <div class="nautilus-main">
+        <div class="nautilus-pathbar">
+          <span class="nb-crumb">/home</span>
+          <span class="nb-sep">/</span>
+          <span class="nb-crumb">raj</span>
+          <span class="nb-sep">/</span>
+          <span class="nb-crumb current">Projects</span>
+          <span class="nb-count">${PROJECTS.length} items</span>
+        </div>
+        <div class="nautilus-scroll">
+          <div class="win-projects-grid">${cards}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildProjectDetailHTML(project) {
+  return `
+    <div class="nautilus-shell">
+      <aside class="nautilus-sidebar">
+        <button type="button" class="nb-item" data-open-app="intro">Home</button>
+        <button type="button" class="nb-item active" data-proj-back="1">Projects</button>
+        <button type="button" class="nb-item" data-open-app="resume">Resume.pdf</button>
+        <button type="button" class="nb-item" data-open-app="stack">Tech_Stack</button>
+        <button type="button" class="nb-item" data-open-app="github">GitHub</button>
+      </aside>
+      <div class="nautilus-main">
+        <div class="nautilus-pathbar">
+          <button type="button" class="nb-back-btn" data-proj-back="1">← Back</button>
+          <span class="nb-crumb">/home/raj/Projects/</span>
+          <span class="nb-crumb current">${escapeHtml(project.folder)}</span>
+        </div>
+        <div class="nautilus-scroll">
+          <div class="proj-detail">
+            <img class="proj-detail-img" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)}" />
+            <div class="proj-detail-head">
+              <div>
+                <h3>${escapeHtml(project.name)}</h3>
+                <p class="proj-detail-sub">${escapeHtml(project.date)} • ${escapeHtml(project.highlight)}</p>
+              </div>
+              <button type="button" class="win-btn" data-open-github="${escapeHtml(project.repoName || '')}">GitHub</button>
+            </div>
+            <ul class="proj-detail-bullets">
+              ${project.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+            </ul>
+            <div class="proj-tags">
+              ${project.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildResumeHTML() {
+  const eduHTML = EDUCATION.map(
+    (e) => `
+      <div class="cv-row">
+        <div>
+          <strong>${escapeHtml(e.school)}</strong> <span class="cv-muted">— ${escapeHtml(e.location)}</span>
+          <div class="cv-subline">${escapeHtml(e.degree)} • <strong>${escapeHtml(e.score)}</strong></div>
+        </div>
+        <span class="cv-date">${escapeHtml(e.period)}</span>
+      </div>
+    `
+  ).join('');
+
+  const projHTML = PROJECTS.slice(0, 3)
+    .map(
+      (p) => `
+        <div class="cv-proj">
+          <div class="cv-row">
+            <strong>${escapeHtml(p.name)} | <button type="button" class="cv-link-btn" data-open-github="${escapeHtml(p.repoName)}">GitHub</button></strong>
+            <span class="cv-date">${escapeHtml(p.date)}</span>
+          </div>
+          <ul>
+            ${p.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+            <li><strong>Tech stack:</strong> ${escapeHtml(p.tags.join(', '))}</li>
+          </ul>
+        </div>
+      `
+    )
+    .join('');
+
+  const trainHTML = TRAINING.map(
+    (t) => `
+      <div class="cv-proj">
+        <div class="cv-row">
+          <strong>${escapeHtml(t.title)} — <span class="cv-muted">${escapeHtml(t.org)}</span></strong>
+          <span class="cv-date">${escapeHtml(t.date)}</span>
+        </div>
+        <p class="cv-subline">${escapeHtml(t.detail)}</p>
+      </div>
+    `
+  ).join('');
+
+  const certHTML = CERTIFICATIONS.map(
+    (c) => `
+      <div class="cv-row compact">
+        <span>• ${escapeHtml(c.title)}</span>
+        <span class="cv-date">${escapeHtml(c.date)}</span>
+      </div>
+    `
+  ).join('');
+
+  const achHTML = ACHIEVEMENTS.map(
+    (a) => `
+      <div class="cv-row compact">
+        <span>• ${escapeHtml(a.text)}</span>
+        <span class="cv-date">${escapeHtml(a.date)}</span>
+      </div>
+    `
+  ).join('');
+
+  return `
+    <div class="evince-shell">
+      <div class="evince-toolbar">
+        <span class="ev-chip">Page 1 / 1</span>
+        <span class="ev-chip">CV.pdf</span>
+        <div class="ev-spacer"></div>
+        <button type="button" class="win-btn secondary ev-gh-btn" data-open-github="">GitHub (${GITHUB_HANDLE})</button>
+        <a href="${CV_PDF_URL}" download="Raj_Kumar_CV.pdf" class="win-btn ev-gh-btn">⬇ Download CV.pdf</a>
+      </div>
+      <div class="evince-scroll">
+        <article class="cv-paper">
+          <header class="cv-header">
+            <div>
+              <h2>RAJ KUMAR</h2>
+              <p>
+                LinkedIn: <a href="${LINKEDIN_URL}" target="_blank" rel="noreferrer">linkedin.com/in/rajkumar1521</a>
+                • GitHub: <button type="button" class="cv-link-btn" data-open-github="">github.com/darkrazz1521</button>
+              </p>
+            </div>
+            <div class="cv-meta">
+              <div>Email: <a href="mailto:${EMAIL_ADDRESS}">${EMAIL_ADDRESS}</a></div>
+              <div>Mobile: <a href="tel:${MOBILE_TEL}">${MOBILE_NUMBER}</a></div>
+            </div>
+          </header>
+
+          <section class="cv-section">
+            <h4>SKILLS</h4>
+            <div class="cv-skills-list">
+              <div><strong>Languages:</strong> ${escapeHtml(TECH_STACK.languages.items.join(', '))}</div>
+              <div><strong>Libraries:</strong> ${escapeHtml(TECH_STACK.libraries.items.join(', '))}</div>
+              <div><strong>Frameworks:</strong> ${escapeHtml(TECH_STACK.frameworks.items.join(', '))}</div>
+              <div><strong>Tools/Platforms:</strong> ${escapeHtml(TECH_STACK.tools.items.join(', '))}</div>
+              <div><strong>Soft Skills:</strong> ${escapeHtml(TECH_STACK.soft.items.join(', '))}</div>
+            </div>
+          </section>
+
+          <section class="cv-section">
+            <h4>PROJECTS</h4>
+            ${projHTML}
+          </section>
+
+          <section class="cv-section">
+            <h4>INTERNSHIP &amp; TRAINING</h4>
+            ${trainHTML}
+          </section>
+
+          <section class="cv-section">
+            <h4>CERTIFICATIONS</h4>
+            ${certHTML}
+          </section>
+
+          <section class="cv-section">
+            <h4>ACHIEVEMENTS</h4>
+            ${achHTML}
+          </section>
+
+          <section class="cv-section">
+            <h4>EDUCATION</h4>
+            ${eduHTML}
+          </section>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+function formatJsonColored() {
+  const payload = {
+    name: 'Raj Kumar',
+    email: EMAIL_ADDRESS,
+    mobile: MOBILE_NUMBER,
+    github: GITHUB_URL,
+    linkedin: LINKEDIN_URL,
+    education: 'B.Tech CSE, Lovely Professional University (CGPA 7.98)',
+    skills: {
+      languages: TECH_STACK.languages.items,
+      libraries: TECH_STACK.libraries.items,
+      frameworks: TECH_STACK.frameworks.items,
+      tools_platforms: TECH_STACK.tools.items,
+      soft_skills: TECH_STACK.soft.items,
+    },
+  };
+  const raw = JSON.stringify(payload, null, 2);
+  return escapeHtml(raw)
+    .replace(/(&quot;[^&]+&quot;)(\s*:)/g, '<span class="j-key">$1</span>$2')
+    .replace(/:\s*(&quot;[^&]+&quot;)/g, ': <span class="j-str">$1</span>')
+    .replace(/(\[|\s+)(&quot;[^&]+&quot;)(?=[,\n\]])/g, '$1<span class="j-str">$2</span>');
+}
+
+function buildStackHTML(mode = 'monitor') {
+  const bars = Object.values(TECH_STACK)
+    .map(
+      (grp) => `
+        <div class="sys-group">
+          <div class="sys-group-head">
+            <h4>${escapeHtml(grp.label)}</h4>
+            <span class="sys-pct">${grp.util}%</span>
+          </div>
+          <div class="sys-bar-track">
+            <div class="sys-bar-fill" style="width:${grp.util}%"></div>
+          </div>
+          <div class="stack-pills">
+            ${grp.items.map((item) => `<span>${escapeHtml(item)}</span>`).join('')}
+          </div>
+        </div>
+      `
+    )
+    .join('');
+
+  return `
+    <div class="sys-shell">
+      <div class="sys-tabs">
+        <button type="button" class="sys-tab ${mode === 'monitor' ? 'active' : ''}" data-stack-mode="monitor">
+          System Monitor
+        </button>
+        <button type="button" class="sys-tab ${mode === 'json' ? 'active' : ''}" data-stack-mode="json">
+          tech_stack.json
+        </button>
+      </div>
+      <div class="sys-body">
+        ${
+          mode === 'json'
+            ? `<pre class="json-view">${formatJsonColored()}</pre>`
+            : `<div class="win-stack">${bars}</div>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function buildContactHTML() {
+  return `
+    <div class="win-contact">
+      <p class="mono-sub">$ ./connect --with raj-kumar</p>
+      <h2>Let's Build Something Real.</h2>
+      <p>B.Tech CSE @ LPU (CGPA 7.98) — open to AI/ML, NLP/RAG, Full-Stack &amp; Research roles.</p>
+      <div class="contact-card">
+        <div class="contact-row">
+          <span class="c-label">EMAIL</span>
+          <a href="mailto:${EMAIL_ADDRESS}">${EMAIL_ADDRESS}</a>
+          <button type="button" class="c-copy-btn" data-copy-text="${EMAIL_ADDRESS}">Copy</button>
+        </div>
+        <div class="contact-row">
+          <span class="c-label">PHONE</span>
+          <a href="tel:${MOBILE_TEL}">${MOBILE_NUMBER}</a>
+          <button type="button" class="c-copy-btn" data-copy-text="${MOBILE_NUMBER}">Copy</button>
+        </div>
+        <div class="contact-row">
+          <span class="c-label">LINKEDIN</span>
+          <a href="${LINKEDIN_URL}" target="_blank" rel="noreferrer">linkedin.com/in/rajkumar1521</a>
+        </div>
+        <div class="contact-row">
+          <span class="c-label">GITHUB</span>
+          <button type="button" class="cv-link-btn dark" data-open-github="">${GITHUB_HANDLE}</button>
+        </div>
+      </div>
+      <div class="contact-links">
+        <button type="button" class="win-btn" data-open-github="">GitHub (${GITHUB_HANDLE})</button>
+        <a href="mailto:${EMAIL_ADDRESS}" class="win-btn secondary">Send Email</a>
+        <a href="${LINKEDIN_URL}" target="_blank" rel="noreferrer" class="win-btn secondary">LinkedIn ↗</a>
+      </div>
+    </div>
+  `;
+}
+
+function buildNeofetchHTML() {
+  const ascii = [
+    '        ..,          ',
+    '    ..,\';\':\'         ',
+    '  ,\'\'\'  ,,;\'\'        ',
+    ' ;\'\'\'  ,\'\'\'\'\'        ',
+    ' \'\'\'   \'\'\'\'\'\'.,      ',
+    '  .,\'\'\'\'\'\'\'\'\'\'\'\'.    ',
+    '   `"\'\'\'\'\'\'\'\'\'\'\'\'`.  ',
+    '      `"\'\'\'\'\'\'\'\'\'\'`  ',
+  ].join('\n');
+
+  return `<div class="term-neofetch">
+<pre class="nf-ascii">${escapeHtml(ascii)}</pre>
+<div class="nf-info">
+<div><span class="nf-head">raj@kali</span></div>
+<div class="nf-sep">────────────────────</div>
+<div><span class="nf-key">User:</span> raj@kali</div>
+<div><span class="nf-key">Role:</span> AI/ML &amp; Full-Stack Engineer</div>
+<div><span class="nf-key">Education:</span> B.Tech CSE (AI &amp; ML) @ LPU — CGPA 7.98</div>
+<div><span class="nf-key">Highlight:</span> NPTEL Cloud Computing Top 1% (94% / 46,098)</div>
+<div><span class="nf-key">Stack:</span> PyTorch, ONNX, FastAPI, React, TypeScript, Docker</div>
+<div><span class="nf-key">GitHub:</span> <button type="button" class="term-link-btn" data-open-github="">github.com/darkrazz1521</button></div>
+<div class="nf-palette">
+  <span style="background:#1e293b"></span><span style="background:#dc1424"></span><span style="background:#22c55e"></span><span style="background:#eab308"></span><span style="background:#367bf0"></span><span style="background:#00d2ff"></span><span style="background:#a855f7"></span><span style="background:#e2e8f0"></span>
+</div>
+</div>
+</div>`;
+}
+
+function buildTerminalHTML() {
+  return `
+    <div class="term-shell" data-term-shell="1">
+      <div class="term-output" data-term-out="1">
+        <div class="term-line dim">Kali GNU/Linux Rolling 2026 (x86_64) • tty pts/0</div>
+        <div class="term-line">Type <span class="term-hi">help</span> for commands (<span class="term-cmd">whoami</span>, <span class="term-cmd">projects</span>, <span class="term-cmd">skills</span>, <span class="term-cmd">education</span>, <span class="term-cmd">certs</span>, <span class="term-cmd">github</span>, <span class="term-cmd">contact</span>).</div>
+      </div>
+      <div class="term-input-block">
+        <div class="term-prompt-line"><span class="k-br">┌──(</span><span class="k-user">raj㉿kali</span><span class="k-br">)-[</span><span class="k-path">~</span><span class="k-br">]</span></div>
+        <div class="term-input-row">
+          <span class="term-prompt-bottom"><span class="k-br">└─</span><span class="k-sig">$</span></span>
+          <input
+            type="text"
+            class="term-input"
+            data-term-in="1"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Kali Linux terminal command input"
+          />
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// Firefox ESR In-OS GitHub Browser App shell
+function buildGitHubBrowserHTML() {
+  return `
+    <div class="fx-shell" data-fx-shell="1">
+      <div class="fx-toolbar">
+        <button type="button" class="fx-nav-btn" data-fx-back="1" title="Back" disabled>←</button>
+        <button type="button" class="fx-nav-btn" data-fx-fwd="1" title="Forward" disabled>→</button>
+        <button type="button" class="fx-nav-btn" data-fx-reload="1" title="Reload GitHub Data">↻</button>
+        <div class="fx-urlbar">
+          <svg viewBox="0 0 16 16" width="11" height="11" fill="#3fb950" aria-hidden="true">
+            <path d="M4 7V5a4 4 0 1 1 8 0v2h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1zm2 0h4V5a2 2 0 1 0-4 0v2z"/>
+          </svg>
+          <span class="fx-url-text" data-fx-url="1">${GITHUB_URL}</span>
+        </div>
+        <a href="${GITHUB_URL}" target="_blank" rel="noreferrer" class="fx-ext-btn" data-fx-ext="1" title="Open Externally in a new browser tab">
+          Open Externally ↗
+        </a>
+      </div>
+      <div class="fx-viewport" data-fx-view="1">
+        <div class="gh-loading">Loading github.com/${GITHUB_USER}...</div>
+      </div>
+    </div>
+  `;
+}
+
+export function initMonitorOS(onReplayIntro, audio = null) {
+  const osRoot = document.getElementById('monitor-os-root');
+  const screenViewport = document.getElementById('linux-screen-viewport');
+  const workspace = document.getElementById('os-workspace');
+  const taskbarTabsEl = document.getElementById('os-taskbar-tabs');
+  const clockEl = document.getElementById('os-clock');
+  const replayBtn = document.getElementById('os-replay-btn');
+  const focusToggleBtn = document.getElementById('os-focus-toggle');
+  const activitiesBtn = document.getElementById('os-activities-btn');
+  const activitiesMenu = document.getElementById('os-activities-menu');
+  const bootOverlay = document.getElementById('os-boot-overlay');
+  const soundTrayBtn = document.getElementById('os-sound-tray');
+  const cpuLineEl = document.getElementById('os-cpu-spark');
+  const desktopButtons = document.querySelectorAll('[data-desktop-app]');
+  const activityButtons = document.querySelectorAll('[data-activity-app]');
+  const wsButtons = document.querySelectorAll('[data-kali-ws]');
+
+  const windows = new Map(); // appId -> { el, body, minimized, maximized, prevRect }
+  let topZ = 20;
+  let focusedApp = null;
+  let spawnCounter = 0;
+  let isScreenFocused = false;
+  let bootTimer = null;
+
+  // Cached GitHub data across window re-opens
+  let githubCache = {
+    loaded: false,
+    live: false,
+    profile: GITHUB_FALLBACK_PROFILE,
+    repos: GITHUB_FALLBACK_REPOS,
+  };
+  let githubFetchPromise = null;
+  let githubController = null;
+
+  // Populate crisp SVG icons everywhere
+  document.querySelectorAll('[data-app-icon]').forEach((el) => {
+    const key = el.dataset.appIcon;
+    if (APP_ICONS[key]) {
+      el.innerHTML = APP_ICONS[key];
+    }
+  });
+
+  function isFocusedLayout() {
+    return isScreenFocused || window.innerWidth < 768;
+  }
+
+  function getTargetWorkspaceSize() {
+    if (isFocusedLayout()) {
+      return {
+        wsW: Math.max(window.innerWidth, 240),
+        wsH: Math.max(window.innerHeight - (window.innerWidth < 768 ? 28 : 30), 200),
+      };
+    }
+    return {
+      wsW: Math.max(workspace?.clientWidth || 820, 240),
+      wsH: Math.max(workspace?.clientHeight || 340, 180),
+    };
+  }
+
+  function syncFocusUI() {
+    const active = isFocusedLayout();
+    osRoot?.classList.toggle('is-screen-focused', active);
+    if (focusToggleBtn) {
+      if (active) {
+        focusToggleBtn.innerHTML = '<span aria-hidden="true">↩</span><span>Desk View</span>';
+        focusToggleBtn.title = 'Return to Desk View';
+      } else {
+        focusToggleBtn.innerHTML = '<span aria-hidden="true">⛶</span><span>Focus Screen</span>';
+        focusToggleBtn.title = 'Zoom into Fullscreen Kali Desktop';
+      }
+    }
+    updateClock();
+    windows.forEach((win, id) => {
+      if (win.maximized && window.innerWidth >= 768) return;
+      positionWindowForCurrentView(id, win.el, true);
+    });
+  }
+
+  function applyFocusMode(focusOn) {
+    isScreenFocused = Boolean(focusOn);
+    syncFocusUI();
+  }
+
+  function renderTaskbarTabs() {
+    if (!taskbarTabsEl) return;
+    taskbarTabsEl.innerHTML = '';
+    windows.forEach((win, id) => {
+      const meta = APP_META[id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'xfce-tab';
+      if (focusedApp === id && !win.minimized) btn.classList.add('is-active');
+      if (win.minimized) btn.classList.add('is-min');
+      btn.innerHTML = `<span class="xfce-tab-icon">${APP_ICONS[id] || ''}</span><span class="xfce-tab-label">${escapeHtml(meta.shortLabel)}</span>`;
+      btn.title = meta.title;
+      btn.addEventListener('click', () => {
+        if (win.minimized) {
+          win.minimized = false;
+          win.el.classList.remove('is-minimized');
+          focusWindow(id);
+        } else if (focusedApp === id) {
+          minimizeWindow(id);
+        } else {
+          focusWindow(id);
+        }
+      });
+      taskbarTabsEl.appendChild(btn);
+    });
+  }
+
+  function focusWindow(appId) {
+    const win = windows.get(appId);
+    if (!win || win.minimized) return;
+    focusedApp = appId;
+    topZ += 1;
+    win.el.style.zIndex = String(topZ);
+    windows.forEach((entry, id) => {
+      entry.el.classList.toggle('is-focused', id === appId);
+    });
+    renderTaskbarTabs();
+
+    if (appId === 'terminal') {
+      const input = win.body.querySelector('[data-term-in]');
+      input?.focus({ preventScroll: true });
+    }
+  }
+
+  function pickNextFocus() {
+    let bestId = null;
+    let bestZ = -1;
+    windows.forEach((win, id) => {
+      if (win.minimized) return;
+      const z = Number.parseInt(win.el.style.zIndex || '0', 10);
+      if (z > bestZ) {
+        bestZ = z;
+        bestId = id;
+      }
+    });
+    focusedApp = bestId;
+    windows.forEach((entry, id) => {
+      entry.el.classList.toggle('is-focused', id === bestId);
+    });
+    renderTaskbarTabs();
+  }
+
+  function clampWindowBounds(winEl, left, top) {
+    if (!workspace) return { left, top };
+    const wsW = workspace.clientWidth;
+    const wsH = workspace.clientHeight;
+    const winW = winEl.offsetWidth || 300;
+    const winH = winEl.offsetHeight || 200;
+    const maxLeft = Math.max(2, wsW - Math.min(winW, wsW) - 2);
+    const maxTop = Math.max(2, wsH - Math.min(winH, wsH) - 2);
+    return {
+      left: Math.max(2, Math.min(left, maxLeft)),
+      top: Math.max(2, Math.min(top, maxTop)),
+    };
+  }
+
+  function positionWindowForCurrentView(appId, winEl, isReflow = false) {
+    if (!workspace) return;
+    const meta = APP_META[appId];
+    const { wsW, wsH } = getTargetWorkspaceSize();
+
+    if (isFocusedLayout()) {
+      if (window.innerWidth < 768) {
+        winEl.classList.add('is-maximized');
+        winEl.style.left = '0px';
+        winEl.style.top = '0px';
+        winEl.style.width = '100%';
+        winEl.style.height = '100%';
+        const entry = windows.get(appId);
+        if (entry) entry.maximized = true;
+        return;
+      }
+      const w = Math.min(meta.focusSize.w, wsW - 44);
+      const h = Math.min(meta.focusSize.h, wsH - 36);
+      const idx = isReflow ? Number.parseInt(winEl.dataset.spawnIdx || '0', 10) : spawnCounter;
+      const step = (idx % 5) * 28;
+      winEl.style.width = `${w}px`;
+      winEl.style.height = `${h}px`;
+      const left = Math.max(24, Math.min(Math.round((wsW - w) * 0.5) + step - 40, wsW - w - 12));
+      const top = Math.max(14, Math.min(Math.round((wsH - h) * 0.44) + step - 20, wsH - h - 12));
+      winEl.style.left = `${left}px`;
+      winEl.style.top = `${top}px`;
+      if (isReflow) {
+        const entry = windows.get(appId);
+        if (entry) {
+          entry.maximized = false;
+          winEl.classList.remove('is-maximized');
+        }
+      }
+    } else {
+      // Desk View inside monitor bezel: keep seated person's head/headphones unobstructed!
+      const idx = isReflow ? Number.parseInt(winEl.dataset.spawnIdx || '0', 10) : spawnCounter;
+      const slot = idx % 2;
+      const laneH = Math.max(180, wsH - 14);
+      if (slot === 0) {
+        const rightLaneW = Math.max(230, Math.round(wsW * 0.355));
+        const w = Math.min(rightLaneW, wsW - 90);
+        winEl.style.width = `${w}px`;
+        winEl.style.height = `${laneH}px`;
+        winEl.style.left = `${Math.max(8, wsW - w - 8)}px`;
+        winEl.style.top = '7px';
+      } else {
+        const iconColW = 72;
+        const leftAvailW = Math.max(220, Math.round(wsW * 0.36) - iconColW + 30);
+        const w = Math.min(leftAvailW, wsW - iconColW - 10);
+        winEl.style.width = `${w}px`;
+        winEl.style.height = `${laneH}px`;
+        winEl.style.left = `${iconColW}px`;
+        winEl.style.top = '7px';
+      }
+      if (isReflow) {
+        const entry = windows.get(appId);
+        if (entry) {
+          entry.maximized = false;
+          winEl.classList.remove('is-maximized');
+        }
+      }
+    }
+  }
+
+  function toggleMaximize(appId) {
+    const win = windows.get(appId);
+    if (!win) return;
+    if (!win.maximized) {
+      win.prevRect = {
+        left: win.el.style.left,
+        top: win.el.style.top,
+        width: win.el.style.width,
+        height: win.el.style.height,
+      };
+      win.maximized = true;
+      win.el.classList.add('is-maximized');
+      win.el.style.left = '0px';
+      win.el.style.top = '0px';
+      win.el.style.width = '100%';
+      win.el.style.height = '100%';
+    } else {
+      win.maximized = false;
+      win.el.classList.remove('is-maximized');
+      if (win.prevRect) {
+        win.el.style.left = win.prevRect.left;
+        win.el.style.top = win.prevRect.top;
+        win.el.style.width = win.prevRect.width;
+        win.el.style.height = win.prevRect.height;
+      } else {
+        positionWindowForCurrentView(appId, win.el, true);
+      }
+    }
+    focusWindow(appId);
+  }
+
+  function minimizeWindow(appId) {
+    const win = windows.get(appId);
+    if (!win) return;
+    win.minimized = true;
+    win.el.classList.add('is-minimized');
+    win.el.classList.remove('is-focused');
+    if (focusedApp === appId) {
+      pickNextFocus();
+    } else {
+      renderTaskbarTabs();
+    }
+  }
+
+  function closeWindow(appId) {
+    const win = windows.get(appId);
+    if (!win) return;
+    win.el.remove();
+    windows.delete(appId);
+    if (focusedApp === appId) {
+      pickNextFocus();
+    } else {
+      renderTaskbarTabs();
+    }
+  }
+
+  // --- In-OS GitHub Browser Controller (Live API + Fallback + History Stack) ---
+  async function fetchGitHubData(force = false) {
+    if (githubCache.loaded && !force) return githubCache;
+    if (githubFetchPromise && !force) return githubFetchPromise;
+
+    githubFetchPromise = (async () => {
+      try {
+        const [uRes, rRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${GITHUB_USER}`, {
+            headers: { Accept: 'application/vnd.github+json' },
+          }),
+          fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=12`, {
+            headers: { Accept: 'application/vnd.github+json' },
+          }),
+        ]);
+        if (!uRes.ok || !rRes.ok) {
+          throw new Error(`GitHub API status ${uRes.status}/${rRes.status}`);
+        }
+        const profile = await uRes.json();
+        const repos = await rRes.json();
+        githubCache = {
+          loaded: true,
+          live: true,
+          profile: {
+            ...GITHUB_FALLBACK_PROFILE,
+            ...profile,
+            bio: profile.bio || GITHUB_FALLBACK_PROFILE.bio,
+            location: profile.location || GITHUB_FALLBACK_PROFILE.location,
+          },
+          repos: Array.isArray(repos) && repos.length > 0 ? repos : GITHUB_FALLBACK_REPOS,
+        };
+      } catch {
+        githubCache = {
+          loaded: true,
+          live: false,
+          profile: GITHUB_FALLBACK_PROFILE,
+          repos: GITHUB_FALLBACK_REPOS,
+        };
+      } finally {
+        githubFetchPromise = null;
+      }
+      return githubCache;
+    })();
+
+    return githubFetchPromise;
+  }
+
+  function renderGitHubProfile(viewEl) {
+    const { profile, repos, live } = githubCache;
+    const avatarHTML = profile.avatar_url
+      ? `<img src="${escapeHtml(profile.avatar_url)}" alt="${escapeHtml(profile.name || GITHUB_USER)}" class="gh-avatar" />`
+      : `<div class="gh-avatar-fallback">RK</div>`;
+
+    const repoCards = repos
+      .map((r) => {
+        const lang = r.language || 'Code';
+        const dot = LANG_COLORS[lang] || '#8b949e';
+        return `
+          <button type="button" class="gh-repo-card" data-gh-repo="${escapeHtml(r.name)}">
+            <div class="gh-repo-top">
+              <span class="gh-repo-name">${escapeHtml(r.name)}</span>
+              <span class="gh-visibility">Public</span>
+            </div>
+            <p class="gh-repo-desc">${escapeHtml(r.description || 'Repository by @darkrazz1521')}</p>
+            <div class="gh-repo-meta">
+              <span><i class="gh-lang-dot" style="background:${dot}"></i>${escapeHtml(lang)}</span>
+              <span>★ ${Number(r.stargazers_count || 0)}</span>
+              <span>⑂ ${Number(r.forks_count || 0)}</span>
+              <span class="gh-updated">Updated ${escapeHtml(formatDateShort(r.updated_at))}</span>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    viewEl.innerHTML = `
+      <div class="gh-page">
+        <aside class="gh-profile-col">
+          ${avatarHTML}
+          <h3 class="gh-name">${escapeHtml(profile.name || 'Raj Kumar')}</h3>
+          <div class="gh-handle">${escapeHtml(profile.login || GITHUB_USER)}</div>
+          <p class="gh-bio">${escapeHtml(profile.bio || GITHUB_FALLBACK_PROFILE.bio)}</p>
+          <div class="gh-follow-row">
+            <span><strong>${Number(profile.followers ?? 0)}</strong> followers</span>
+            <span>·</span>
+            <span><strong>${Number(profile.following ?? 0)}</strong> following</span>
+            <span>·</span>
+            <span><strong>${Number(profile.public_repos ?? repos.length)}</strong> repos</span>
+          </div>
+          <div class="gh-side-meta">
+            <div>${escapeHtml(profile.location || 'Phagwara, Punjab, India')}</div>
+            <div><a href="mailto:${EMAIL_ADDRESS}">${EMAIL_ADDRESS}</a></div>
+            <div><a href="${LINKEDIN_URL}" target="_blank" rel="noreferrer">in/rajkumar1521</a></div>
+          </div>
+          <span class="gh-status-pill ${live ? 'live' : 'cached'}">
+            ${live ? '● Live · GitHub API' : '● Cached Snapshot'}
+          </span>
+        </aside>
+        <section class="gh-repos-col">
+          <div class="gh-section-head">
+            <h4>Repositories</h4>
+            <span class="gh-repo-count">${repos.length} shown</span>
+          </div>
+          <div class="gh-repos-grid">${repoCards}</div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderGitHubRepo(viewEl, repoName) {
+    const repo =
+      githubCache.repos.find((r) => r.name.toLowerCase() === repoName.toLowerCase()) ||
+      GITHUB_FALLBACK_REPOS.find((r) => r.name.toLowerCase() === repoName.toLowerCase());
+
+    if (!repo) {
+      renderGitHubProfile(viewEl);
+      return;
+    }
+
+    const lang = repo.language || 'Code';
+    const dot = LANG_COLORS[lang] || '#8b949e';
+    const cvMatch = PROJECTS.find(
+      (p) =>
+        p.repoName.toLowerCase() === repo.name.toLowerCase() ||
+        repo.name.toLowerCase().includes(p.id.replace('-', '')) ||
+        repo.name.toLowerCase().includes(p.repoName.toLowerCase())
+    );
+    const topics = Array.isArray(repo.topics) && repo.topics.length ? repo.topics : cvMatch?.tags || [];
+
+    const readmeBody = cvMatch
+      ? `
+          <h2>${escapeHtml(cvMatch.name)}</h2>
+          <p class="gh-readme-sub">${escapeHtml(cvMatch.highlight)}</p>
+          <ul>
+            ${cvMatch.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+          </ul>
+          <div class="gh-readme-tags">
+            ${cvMatch.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
+          </div>
+        `
+      : `
+          <h2>${escapeHtml(repo.name)}</h2>
+          <p>${escapeHtml(repo.description || 'Open-source repository by Raj Kumar (@darkrazz1521).')}</p>
+          <p class="gh-readme-note">Branch: <code>${escapeHtml(repo.default_branch || 'main')}</code> • Updated ${escapeHtml(formatDateShort(repo.updated_at))}</p>
+        `;
+
+    viewEl.innerHTML = `
+      <div class="gh-repo-detail">
+        <div class="gh-detail-bar">
+          <button type="button" class="gh-back-btn" data-gh-home="1">← Back to Profile</button>
+          <a href="${escapeHtml(repo.html_url || GITHUB_URL)}" target="_blank" rel="noreferrer" class="gh-ext-inline">
+            View on GitHub.com ↗
+          </a>
+        </div>
+        <div class="gh-detail-title">
+          <span class="gh-detail-owner">${GITHUB_USER}</span> / <strong>${escapeHtml(repo.name)}</strong>
+          <span class="gh-visibility">Public</span>
+        </div>
+        <p class="gh-detail-desc">${escapeHtml(repo.description || 'Repository by @darkrazz1521')}</p>
+        <div class="gh-detail-stats">
+          <span><i class="gh-lang-dot" style="background:${dot}"></i>${escapeHtml(lang)}</span>
+          <span>★ ${Number(repo.stargazers_count || 0)} stars</span>
+          <span>⑂ ${Number(repo.forks_count || 0)} forks</span>
+          <span>Branch: ${escapeHtml(repo.default_branch || 'main')}</span>
+          <span>Updated ${escapeHtml(formatDateShort(repo.updated_at))}</span>
+        </div>
+        ${
+          topics.length
+            ? `<div class="gh-topics">${topics.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>`
+            : ''
+        }
+        <div class="gh-readme-card">
+          <div class="gh-readme-head">README.md</div>
+          <div class="gh-readme-body">${readmeBody}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindGitHubBrowser(bodyEl) {
+    const viewEl = bodyEl.querySelector('[data-fx-view]');
+    const urlEl = bodyEl.querySelector('[data-fx-url]');
+    const extEl = bodyEl.querySelector('[data-fx-ext]');
+    const backBtn = bodyEl.querySelector('[data-fx-back]');
+    const fwdBtn = bodyEl.querySelector('[data-fx-fwd]');
+    const reloadBtn = bodyEl.querySelector('[data-fx-reload]');
+    if (!viewEl) return;
+
+    const navHistory = [{ type: 'profile', repoName: '' }];
+    let navIndex = 0;
+
+    function syncNavUI() {
+      const entry = navHistory[navIndex];
+      const url =
+        entry.type === 'repo' && entry.repoName
+          ? `${GITHUB_URL}/${entry.repoName}`
+          : GITHUB_URL;
+      if (urlEl) urlEl.textContent = url;
+      if (extEl) extEl.href = url;
+      if (backBtn) backBtn.disabled = navIndex <= 0;
+      if (fwdBtn) fwdBtn.disabled = navIndex >= navHistory.length - 1;
+    }
+
+    function renderCurrent() {
+      const entry = navHistory[navIndex];
+      syncNavUI();
+      if (entry.type === 'repo' && entry.repoName) {
+        renderGitHubRepo(viewEl, entry.repoName);
+      } else {
+        renderGitHubProfile(viewEl);
+      }
+    }
+
+    function navigate(type, repoName = '') {
+      const cur = navHistory[navIndex];
+      if (cur && cur.type === type && cur.repoName === repoName) {
+        renderCurrent();
+        return;
+      }
+      navHistory.splice(navIndex + 1);
+      navHistory.push({ type, repoName });
+      navIndex = navHistory.length - 1;
+      renderCurrent();
+    }
+
+    githubController = { navigate };
+
+    backBtn?.addEventListener('click', () => {
+      if (navIndex > 0) {
+        navIndex -= 1;
+        renderCurrent();
+      }
+    });
+
+    fwdBtn?.addEventListener('click', () => {
+      if (navIndex < navHistory.length - 1) {
+        navIndex += 1;
+        renderCurrent();
+      }
+    });
+
+    reloadBtn?.addEventListener('click', async () => {
+      viewEl.innerHTML = `<div class="gh-loading">Refreshing github.com/${GITHUB_USER}...</div>`;
+      await fetchGitHubData(true);
+      renderCurrent();
+    });
+
+    bodyEl.addEventListener('click', (e) => {
+      const repoBtn = e.target.closest('[data-gh-repo]');
+      if (repoBtn) {
+        navigate('repo', repoBtn.dataset.ghRepo);
+        return;
+      }
+      const homeBtn = e.target.closest('[data-gh-home]');
+      if (homeBtn) {
+        navigate('profile', '');
+      }
+    });
+
+    fetchGitHubData(false).then(() => {
+      if (viewEl.isConnected) {
+        renderCurrent();
+      }
+    });
+  }
+
+  function openGitHubInOS(repoName = '') {
+    openApp('github');
+    if (githubController) {
+      if (repoName) {
+        githubController.navigate('repo', repoName);
+      } else {
+        githubController.navigate('profile', '');
+      }
+    }
+  }
+
+  function bindWindowBodyActions(appId, bodyEl) {
+    bodyEl.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-proj-id]')) {
+        e.preventDefault();
+        const proj = PROJECTS.find((p) => p.id === e.target.dataset.projId);
+        if (proj) {
+          bodyEl.innerHTML = buildProjectDetailHTML(proj);
+        }
+      }
+    });
+
+    bodyEl.addEventListener('click', (e) => {
+      const ghBtn = e.target.closest('[data-open-github]');
+      if (ghBtn) {
+        e.stopPropagation();
+        openGitHubInOS(ghBtn.dataset.openGithub || '');
+        return;
+      }
+      const openBtn = e.target.closest('[data-open-app]');
+      if (openBtn) {
+        openApp(openBtn.dataset.openApp);
+        return;
+      }
+      const projBtn = e.target.closest('[data-proj-id]');
+      if (projBtn) {
+        const proj = PROJECTS.find((p) => p.id === projBtn.dataset.projId);
+        if (proj) {
+          bodyEl.innerHTML = buildProjectDetailHTML(proj);
+        }
+        return;
+      }
+      const backBtn = e.target.closest('[data-proj-back]');
+      if (backBtn) {
+        bodyEl.innerHTML = buildProjectsGridHTML();
+        return;
+      }
+      const stackBtn = e.target.closest('[data-stack-mode]');
+      if (stackBtn) {
+        bodyEl.innerHTML = buildStackHTML(stackBtn.dataset.stackMode);
+        return;
+      }
+      const copyBtn = e.target.closest('[data-copy-text]');
+      if (copyBtn) {
+        const txt = copyBtn.dataset.copyText;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        window.setTimeout(() => {
+          copyBtn.textContent = orig;
+        }, 1500);
+        return;
+      }
+      if (appId === 'terminal') {
+        const input = bodyEl.querySelector('[data-term-in]');
+        input?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function arrangeSideBySide(leftId, rightId) {
+    const leftWin = windows.get(leftId);
+    const rightWin = windows.get(rightId);
+    if (!leftWin || !rightWin || !workspace) return;
+    if (window.innerWidth < 768) {
+      focusWindow(rightId);
+      return;
+    }
+    const { wsW, wsH } = getTargetWorkspaceSize();
+    const pad = 12;
+    const gap = 10;
+    const topOffset = 10;
+    const availH = Math.max(200, wsH - topOffset * 2);
+    const usableW = Math.max(460, wsW - (isFocusedLayout() ? 104 : 84) - gap - pad);
+    const leftStart = isFocusedLayout() ? 102 : 76;
+    const halfW = Math.floor(usableW * 0.5);
+
+    leftWin.maximized = false;
+    leftWin.el.classList.remove('is-maximized');
+    leftWin.el.style.left = `${leftStart}px`;
+    leftWin.el.style.top = `${topOffset}px`;
+    leftWin.el.style.width = `${Math.max(240, Math.round(halfW * 1.12))}px`;
+    leftWin.el.style.height = `${availH}px`;
+
+    const rightW = Math.max(220, usableW - Math.round(halfW * 1.12));
+    rightWin.maximized = false;
+    rightWin.el.classList.remove('is-maximized');
+    rightWin.el.style.left = `${leftStart + Math.round(halfW * 1.12) + gap}px`;
+    rightWin.el.style.top = `${topOffset}px`;
+    rightWin.el.style.width = `${rightW}px`;
+    rightWin.el.style.height = `${availH}px`;
+    focusWindow(leftId);
+    focusWindow(rightId);
+  }
+
+  function bindTerminal(bodyEl) {
+    const outEl = bodyEl.querySelector('[data-term-out]');
+    const inputEl = bodyEl.querySelector('[data-term-in]');
+    if (!outEl || !inputEl) return;
+
+    const history = [];
+    let histIdx = 0;
+
+    function appendLine(html, cls = '') {
+      const div = document.createElement('div');
+      div.className = `term-line ${cls}`.trim();
+      div.innerHTML = html;
+      outEl.appendChild(div);
+      outEl.scrollTop = outEl.scrollHeight;
+    }
+
+    function runCommand(raw) {
+      const cmd = raw.trim();
+      appendLine(`${kaliPromptHTML()}${escapeHtml(cmd)}`);
+      if (!cmd) return;
+
+      history.push(cmd);
+      histIdx = history.length;
+
+      const lower = cmd.toLowerCase();
+      switch (lower) {
+        case 'help':
+          appendLine(
+            `<span class="term-hi">Available commands:</span>\n` +
+              `  <span class="term-cmd">help</span>          show this menu\n` +
+              `  <span class="term-cmd">neofetch</span>      Kali ASCII logo + live specs\n` +
+              `  <span class="term-cmd">sudo hire-raj</span> open Resume_CV.pdf &amp; Contact\n` +
+              `  <span class="term-cmd">ls</span>            list /home/raj files\n` +
+              `  <span class="term-cmd">whoami</span>        about Raj Kumar\n` +
+              `  <span class="term-cmd">cat intro.txt</span> read introduction bio\n` +
+              `  <span class="term-cmd">education</span>     degrees, CGPA &amp; scores\n` +
+              `  <span class="term-cmd">projects</span>      real CV projects with metrics\n` +
+              `  <span class="term-cmd">skills</span>        languages, ML, frameworks &amp; tools\n` +
+              `  <span class="term-cmd">certs</span>         certifications &amp; training\n` +
+              `  <span class="term-cmd">achievements</span>  NPTEL Top 1% &amp; DSA\n` +
+              `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
+              `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
+              `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
+              `  <span class="term-cmd">clear</span>         clear terminal output\n` +
+              `  <span class="term-cmd">replay</span>        replay cinematic intro`
+          );
+          break;
+        case 'neofetch':
+          appendLine(buildNeofetchHTML());
+          break;
+        case 'sudo hire-raj':
+          appendLine(
+            `<span class="term-cmd">[sudo] access granted:</span> opening Resume_CV.pdf &amp; Contact...`
+          );
+          openApp('resume');
+          openApp('contact');
+          arrangeSideBySide('resume', 'contact');
+          break;
+        case 'ls':
+          appendLine(
+            `<span class="term-file">Introduction.md</span>  ` +
+              `<span class="term-dir">Projects/</span>  ` +
+              `<span class="term-file">Resume_CV.pdf</span>  ` +
+              `<span class="term-file">Tech_Stack.json</span>  ` +
+              `<span class="term-exec">GitHub.desktop</span>  ` +
+              `<span class="term-exec">Contact.sh</span>`
+          );
+          break;
+        case 'whoami':
+          appendLine(
+            `raj — Raj Kumar | B.Tech CSE, Lovely Professional University (CGPA: 7.98) | Phagwara, Punjab`
+          );
+          break;
+        case 'cat intro.txt':
+        case 'cat introduction.md':
+          appendLine(
+            `Raj Kumar builds deep learning, NLP/RAG, and cybersecurity ML systems (MathVision, ReviewSense, SentinelNet). Top 1% among 46,098 candidates (94%) in NPTEL Cloud Computing (IIT Kharagpur) and Infosys Springboard Virtual Intern.`
+          );
+          break;
+        case 'education':
+          appendLine(
+            EDUCATION.map(
+              (e) =>
+                `  <span class="term-hi">${escapeHtml(e.school)}</span> (${escapeHtml(e.location)}) — ${escapeHtml(e.degree)} | ${escapeHtml(e.score)} [${escapeHtml(e.period)}]`
+            ).join('\n')
+          );
+          break;
+        case 'projects':
+          appendLine(
+            PROJECTS.map(
+              (p) =>
+                `  <span class="term-dir">${escapeHtml(p.folder.padEnd(17, ' '))}</span> ${escapeHtml(p.name)} (${escapeHtml(p.date)})\n` +
+                `                    ${escapeHtml(p.highlight)}`
+            ).join('\n')
+          );
+          break;
+        case 'skills':
+          appendLine(
+            Object.values(TECH_STACK)
+              .map(
+                (g) => `<span class="term-hi">${escapeHtml(g.label)}:</span> ${escapeHtml(g.items.join(', '))}`
+              )
+              .join('\n')
+          );
+          break;
+        case 'certs':
+        case 'certifications':
+          appendLine(
+            `<span class="term-hi">Certifications:</span>\n` +
+              CERTIFICATIONS.map((c) => `  • ${escapeHtml(c.title)} (${escapeHtml(c.date)})`).join('\n') +
+              `\n<span class="term-hi">Training:</span>\n` +
+              TRAINING.map((t) => `  • ${escapeHtml(t.title)} — ${escapeHtml(t.org)} (${escapeHtml(t.date)})`).join('\n')
+          );
+          break;
+        case 'achievements':
+          appendLine(
+            ACHIEVEMENTS.map((a) => `  ★ ${escapeHtml(a.text)} (${escapeHtml(a.date)})`).join('\n')
+          );
+          break;
+        case 'github':
+          appendLine(`Launching Firefox ESR -> ${GITHUB_URL} inside monitor OS...`, 'term-hi');
+          openGitHubInOS('');
+          break;
+        case 'resume':
+          appendLine('Opening Resume_CV.pdf in Atril Document Viewer...', 'term-hi');
+          openApp('resume');
+          break;
+        case 'contact':
+          appendLine(
+            `Email:    <a href="mailto:${EMAIL_ADDRESS}" class="term-link">${EMAIL_ADDRESS}</a>\n` +
+              `Mobile:   <a href="tel:${MOBILE_TEL}" class="term-link">${MOBILE_NUMBER}</a>\n` +
+              `GitHub:   <button type="button" class="term-link-btn" data-open-github="">${GITHUB_URL}</button>\n` +
+              `LinkedIn: <a href="${LINKEDIN_URL}" target="_blank" rel="noreferrer" class="term-link">${LINKEDIN_URL}</a>`
+          );
+          break;
+        case 'clear':
+          outEl.innerHTML = '';
+          break;
+        case 'replay':
+          appendLine('Rebooting cinematic sequence...', 'term-hi');
+          window.setTimeout(() => {
+            resetDesktop();
+            osRoot?.classList.add('hidden');
+            onReplayIntro();
+          }, 260);
+          break;
+        default:
+          appendLine(
+            `zsh: command not found: ${escapeHtml(cmd)} — type <span class="term-hi">help</span>`,
+            'term-err'
+          );
+      }
+    }
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = inputEl.value;
+        inputEl.value = '';
+        runCommand(val);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (histIdx > 0) {
+          histIdx -= 1;
+          inputEl.value = history[histIdx] || '';
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (histIdx < history.length - 1) {
+          histIdx += 1;
+          inputEl.value = history[histIdx] || '';
+        } else {
+          histIdx = history.length;
+          inputEl.value = '';
+        }
+      }
+    });
+  }
+
+  function bindWindowDrag(appId, winEl, barEl) {
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+
+    barEl.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button')) return;
+      toggleMaximize(appId);
+    });
+
+    barEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      const win = windows.get(appId);
+      if (!win || win.maximized) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = Number.parseFloat(winEl.style.left || '0');
+      origTop = Number.parseFloat(winEl.style.top || '0');
+      barEl.setPointerCapture(e.pointerId);
+      focusWindow(appId);
+    });
+
+    barEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const clamped = clampWindowBounds(winEl, origLeft + dx, origTop + dy);
+      winEl.style.left = `${clamped.left}px`;
+      winEl.style.top = `${clamped.top}px`;
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try {
+        barEl.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if already released
+      }
+    };
+    barEl.addEventListener('pointerup', endDrag);
+    barEl.addEventListener('pointercancel', endDrag);
+  }
+
+  function getAppContentHTML(appId) {
+    switch (appId) {
+      case 'intro':
+        return buildIntroHTML();
+      case 'projects':
+        return buildProjectsGridHTML();
+      case 'github':
+        return buildGitHubBrowserHTML();
+      case 'resume':
+        return buildResumeHTML();
+      case 'stack':
+        return buildStackHTML('monitor');
+      case 'terminal':
+        return buildTerminalHTML();
+      case 'contact':
+        return buildContactHTML();
+      default:
+        return '';
+    }
+  }
+
+  function openApp(appId) {
+    const meta = APP_META[appId];
+    if (!meta || !workspace) return;
+
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+
+    const existing = windows.get(appId);
+    if (existing) {
+      if (existing.minimized) {
+        existing.minimized = false;
+        existing.el.classList.remove('is-minimized');
+      }
+      focusWindow(appId);
+      return;
+    }
+
+    const winEl = document.createElement('section');
+    winEl.className = 'linux-win';
+    winEl.dataset.winApp = appId;
+    winEl.dataset.spawnIdx = String(spawnCounter);
+    winEl.innerHTML = `
+      <header class="linux-win-bar">
+        <div class="lx-win-left">
+          <span class="lx-win-icon">${APP_ICONS[appId] || ''}</span>
+          <span class="linux-win-title">${escapeHtml(meta.title)}</span>
+        </div>
+        <div class="lx-win-controls">
+          <button type="button" class="lx-ctl min" data-win-action="min" title="Minimize">_</button>
+          <button type="button" class="lx-ctl max" data-win-action="max" title="Maximize">□</button>
+          <button type="button" class="lx-ctl close" data-win-action="close" title="Close">×</button>
+        </div>
+      </header>
+      <div class="linux-win-body">${getAppContentHTML(appId)}</div>
+    `;
+
+    positionWindowForCurrentView(appId, winEl, false);
+    spawnCounter += 1;
+
+    workspace.appendChild(winEl);
+
+    const barEl = winEl.querySelector('.linux-win-bar');
+    const bodyEl = winEl.querySelector('.linux-win-body');
+
+    winEl.addEventListener('pointerdown', () => focusWindow(appId));
+    winEl.querySelector('[data-win-action="min"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      minimizeWindow(appId);
+    });
+    winEl.querySelector('[data-win-action="max"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMaximize(appId);
+    });
+    winEl.querySelector('[data-win-action="close"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeWindow(appId);
+      if (appId === 'github') githubController = null;
+    });
+
+    bindWindowDrag(appId, winEl, barEl);
+    bindWindowBodyActions(appId, bodyEl);
+    if (appId === 'terminal') {
+      bindTerminal(bodyEl);
+    } else if (appId === 'github') {
+      bindGitHubBrowser(bodyEl);
+    }
+
+    windows.set(appId, {
+      el: winEl,
+      body: bodyEl,
+      minimized: false,
+      maximized: winEl.classList.contains('is-maximized'),
+      prevRect: null,
+    });
+    focusWindow(appId);
+  }
+
+  function resetDesktop() {
+    if (bootTimer) {
+      window.clearTimeout(bootTimer);
+      bootTimer = null;
+    }
+    githubController = null;
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    bootOverlay?.classList.add('hidden');
+    bootOverlay?.classList.remove('fade-out', 'is-warm-glow');
+    windows.forEach((win) => win.el.remove());
+    windows.clear();
+    focusedApp = null;
+    spawnCounter = 0;
+    isScreenFocused = false;
+    osRoot?.classList.remove('is-screen-focused');
+    renderTaskbarTabs();
+  }
+
+  function bootDesktop({ seamless = false } = {}) {
+    resetDesktop();
+    applyFocusMode(window.innerWidth < 768);
+
+    if (bootOverlay) {
+      bootOverlay.classList.remove('hidden', 'fade-out');
+      bootOverlay.classList.toggle('is-warm-glow', Boolean(seamless));
+      bootTimer = window.setTimeout(() => {
+        openApp('intro');
+        bootOverlay.classList.add('fade-out');
+        bootTimer = window.setTimeout(() => {
+          bootOverlay.classList.add('hidden');
+          bootOverlay.classList.remove('is-warm-glow');
+          bootTimer = null;
+        }, 420);
+      }, seamless ? 160 : 320);
+    } else {
+      openApp('intro');
+    }
+  }
+
+  desktopButtons.forEach((btn) => {
+    btn.addEventListener('click', () => openApp(btn.dataset.desktopApp));
+  });
+  activityButtons.forEach((btn) => {
+    btn.addEventListener('click', () => openApp(btn.dataset.activityApp));
+  });
+
+  wsButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      wsButtons.forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  if (focusToggleBtn) {
+    focusToggleBtn.addEventListener('click', () => {
+      applyFocusMode(!isFocusedLayout());
+    });
+  }
+
+  if (activitiesBtn && activitiesMenu) {
+    activitiesBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = activitiesMenu.classList.contains('hidden');
+      activitiesMenu.classList.toggle('hidden', !willOpen);
+      activitiesBtn.classList.toggle('active', willOpen);
+    });
+    document.addEventListener('click', (e) => {
+      if (
+        !activitiesMenu.classList.contains('hidden') &&
+        !activitiesMenu.contains(e.target) &&
+        !activitiesBtn.contains(e.target)
+      ) {
+        activitiesMenu.classList.add('hidden');
+        activitiesBtn.classList.remove('active');
+      }
+    });
+  }
+
+  if (soundTrayBtn && audio) {
+    const refreshSoundLabel = () => {
+      soundTrayBtn.classList.toggle('is-muted', Boolean(audio.muted));
+      soundTrayBtn.title = audio.muted ? 'Sound Muted (Click to unmute)' : 'Sound On (Click to mute)';
+    };
+    refreshSoundLabel();
+    soundTrayBtn.addEventListener('click', () => {
+      const muted = audio.toggleMute();
+      const stageSoundBtn = document.getElementById('sound-toggle');
+      if (stageSoundBtn) {
+        stageSoundBtn.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+      }
+      refreshSoundLabel();
+    });
+  }
+
+  if (replayBtn) {
+    replayBtn.addEventListener('click', () => {
+      resetDesktop();
+      osRoot?.classList.add('hidden');
+      onReplayIntro();
+    });
+  }
+
+  // Live XFCE CPU/RAM mini sparkline animation
+  const sparkData = [22, 28, 25, 34, 29, 38, 31, 26, 33, 28, 36, 30];
+  function updateSparkline() {
+    if (!cpuLineEl) return;
+    const next = Math.max(
+      12,
+      Math.min(82, sparkData[sparkData.length - 1] + Math.round((Math.random() - 0.48) * 18))
+    );
+    sparkData.shift();
+    sparkData.push(next);
+    const pts = sparkData
+      .map((val, idx) => {
+        const x = (idx / (sparkData.length - 1)) * 34;
+        const y = 13 - (val / 100) * 11;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(' ');
+    cpuLineEl.setAttribute('points', pts);
+  }
+  updateSparkline();
+  window.setInterval(updateSparkline, 1800);
+
+  function updateClock() {
+    if (!clockEl) return;
+    const now = new Date();
+    const timePart = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    if (!isFocusedLayout() || window.innerWidth <= 680) {
+      clockEl.textContent = timePart;
+      return;
+    }
+    const datePart = now.toLocaleDateString([], {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
+    clockEl.textContent = `${datePart}, ${timePart}`;
+  }
+  updateClock();
+  window.addEventListener('resize', () => {
+    if (osRoot && !osRoot.classList.contains('hidden')) {
+      syncFocusUI();
+    } else {
+      updateClock();
+    }
+  });
+  window.setInterval(updateClock, 10000);
+
+  screenViewport?.addEventListener('pointerdown', (e) => {
+    if (e.target === workspace && !activitiesMenu?.classList.contains('hidden')) {
+      activitiesMenu?.classList.add('hidden');
+      activitiesBtn?.classList.remove('active');
+    }
+  });
+
+  return {
+    openDefault: bootDesktop,
+    reset: resetDesktop,
+    openApp,
+    openGitHub: openGitHubInOS,
+    setFocusMode: applyFocusMode,
+  };
+}

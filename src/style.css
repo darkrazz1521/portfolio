@@ -1,0 +1,2975 @@
+:root {
+  --bg: #070709;
+  --red: #ff1e38;
+  --gold: #ffb800;
+  --text: #f5f5f7;
+  --muted: #8b8b99;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ================= PRELOADER ================= */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(circle at center, #18060a 0%, #050507 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-inner {
+  width: min(460px, 88vw);
+  text-align: center;
+}
+
+.loader-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.25em;
+  color: var(--red);
+  margin-bottom: 0.75rem;
+}
+
+.loader-name {
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-bottom: 1.8rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+#progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  box-shadow: 0 0 16px var(--red);
+  transition: width 0.2s ease;
+}
+
+#loader-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  margin-bottom: 2rem;
+}
+
+#enter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 2.2rem;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(255, 30, 56, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#enter-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: #ff3148;
+  box-shadow: 0 0 45px rgba(255, 30, 56, 0.85);
+}
+
+.preloader-skip-btn {
+  display: block;
+  margin: 1rem auto 0;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.preloader-skip-btn:hover {
+  color: #fff;
+  border-color: rgba(54, 123, 240, 0.72);
+  background: rgba(54, 123, 240, 0.14);
+}
+
+/* ================= INTRO STAGE ================= */
+#intro-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  overflow: hidden;
+}
+
+.stage-controls {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  z-index: 90;
+  display: flex;
+  gap: 0.65rem;
+}
+
+.stage-controls button {
+  background: rgba(10, 10, 14, 0.7);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 0.5rem 0.95rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.stage-controls button:hover {
+  border-color: var(--red);
+  color: #fff;
+  background: rgba(255, 30, 56, 0.2);
+}
+
+/* ================= SCENE 1: COMIC MONTAGE ================= */
+#comic-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+#comic-frame-wrap {
+  position: absolute;
+  inset: -4%; /* Extra bleed taaki shake/tilt par black border na dikhe */
+  width: 108%;
+  height: 108%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+#comic-img,
+#comic-video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+/* Subtle comic halftone dot texture */
+.halftone-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1px);
+  background-size: 5px 5px;
+  opacity: 0.45;
+  z-index: 10;
+}
+
+/* Dark cinematic border vignette */
+.vignette-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 52%, rgba(0, 0, 0, 0.82) 100%);
+  box-shadow: inset 0 0 0 10px #000;
+  z-index: 11;
+}
+
+/* Comic-Book Impact Callout Text (CLACK!, ZAP!, etc.) */
+#comic-sfx-text {
+  position: absolute;
+  z-index: 20;
+  font-family: 'Bangers', cursive;
+  font-size: clamp(3.5rem, 9vw, 7.5rem);
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  -webkit-text-stroke: 3px #000;
+  text-shadow:
+    6px 6px 0 #000,
+    -2px -2px 0 var(--red),
+    0 0 35px rgba(255, 184, 0, 0.7);
+  pointer-events: none;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+/* Impact Flash */
+#flash-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ================= TEMP HERO (PART 1 CHECK) ================= */
+#portfolio-root {
+  width: 100%;
+  min-height: 100vh;
+  background: radial-gradient(circle at top right, #1f060c 0%, #070709 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.temp-hero {
+  text-align: center;
+  padding: 2rem;
+}
+
+.mono-tag {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.temp-hero h1 {
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+}
+
+.temp-hero p {
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+#replay-btn {
+  padding: 0.85rem 1.8rem;
+  background: transparent;
+  color: #fff;
+  border: 1px solid var(--red);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+}
+
+#replay-btn:hover {
+  background: var(--red);
+}
+
+/* ================= SCENE 2 & REVERSE ROLL-BACK: MONITOR WARP ================= */
+#monitor-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: #000;
+  overflow: hidden;
+}
+
+#monitor-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, filter;
+}
+
+.monitor-glow {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 34vw;
+  height: 22vw;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 250, 230, 0.95) 0%,
+    rgba(255, 180, 60, 0.45) 45%,
+    transparent 75%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.speed-lines {
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 42%,
+    rgba(255, 255, 255, 0.18) 0deg 1.5deg,
+    transparent 1.5deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, transparent 18%, black 65%);
+  mask-image: radial-gradient(circle at 50% 42%, transparent 18%, black 65%);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ================= SCENE 3: 3D CORRIDOR & HUD ================= */
+#webgl-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+}
+
+#webgl-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#corridor-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 8vh;
+  transform: translateX(-50%);
+  z-index: 65;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hud-role {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+  letter-spacing: 0.38em;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 0 18px rgba(255, 30, 56, 0.8);
+}
+
+.hud-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 0.4rem;
+}
+
+#corridor-continue {
+  padding: 0.85rem 2.1rem;
+  background: rgba(255, 30, 56, 0.14);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  border: 1px solid rgba(255, 30, 56, 0.75);
+  border-radius: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  box-shadow: 0 0 28px rgba(255, 30, 56, 0.35);
+  transition: all 0.25s ease;
+}
+
+#corridor-continue:hover {
+  background: var(--red);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 0 42px rgba(255, 30, 56, 0.85);
+}
+
+/* ================= PART 3: NAVBAR & LIVE WALK-IN HERO ================= */
+html {
+  scroll-behavior: smooth;
+}
+
+#portfolio-root {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  background: #060609;
+  color: var(--text);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Sticky Minimal Navbar */
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 70px;
+  padding: 0 clamp(1.2rem, 5vw, 4rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(6, 6, 9, 0.72);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-size: 0.95rem;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: #fff;
+}
+
+.nav-replay {
+  padding: 0.48rem 0.95rem;
+  background: rgba(255, 30, 56, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 30, 56, 0.45);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-replay:hover {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+/* Hero Section */
+.hero-section {
+  position: relative;
+  min-height: 100vh;
+  padding: 96px clamp(1.2rem, 5vw, 4.5rem) 40px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.hero-bg-glow {
+  position: absolute;
+  right: -8%;
+  top: 12%;
+  width: 56vw;
+  height: 56vw;
+  max-width: 780px;
+  max-height: 780px;
+  background: radial-gradient(
+    circle,
+    rgba(220, 20, 48, 0.22) 0%,
+    rgba(130, 10, 28, 0.08) 42%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+/* Left Column: Copy */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1.6rem;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+  animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.hero-title {
+  font-size: clamp(2.6rem, 5.2vw, 4.5rem);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.35rem;
+}
+
+.accent-text {
+  background: linear-gradient(95deg, #ff2a48 0%, #ff7b54 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-desc {
+  font-size: clamp(1rem, 1.3vw, 1.14rem);
+  line-height: 1.7;
+  color: #a1a1b2;
+  max-width: 540px;
+  margin-bottom: 2.1rem;
+}
+
+.hero-desc strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2.6rem;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.9rem 1.75rem;
+  background: var(--red);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.12em;
+  border-radius: 4px;
+  box-shadow: 0 0 26px rgba(255, 30, 56, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 38px rgba(255, 30, 56, 0.7);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.9rem 1.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.1em;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stat-num {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.stat-divider {
+  width: 1px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Right Column: Live WebGL Walk-In Stage */
+.hero-visual {
+  position: relative;
+  width: 100%;
+  height: min(76vh, 640px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-ring {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 30, 56, 0.22);
+  background: radial-gradient(
+    circle,
+    rgba(255, 30, 56, 0.12) 0%,
+    rgba(255, 30, 56, 0.02) 55%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+#hero-walk-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.78));
+}
+
+#hero-walk-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+#replay-walk-btn {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  z-index: 5;
+  padding: 0.42rem 0.8rem;
+  background: rgba(10, 10, 14, 0.7);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#replay-walk-btn:hover {
+  color: #fff;
+  border-color: var(--red);
+}
+
+/* Temporary Part 4 Banner */
+.next-part-banner {
+  padding: 5rem 2rem;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: #08080c;
+}
+
+.next-part-banner h2 {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  margin-bottom: 0.75rem;
+}
+
+.next-part-banner p {
+  color: var(--muted);
+}
+
+/* Mobile Responsive */
+@media (max-width: 900px) {
+  .nav-links {
+    display: none;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .hero-desc {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-actions,
+  .hero-stats {
+    justify-content: center;
+  }
+  .hero-visual {
+    height: 52vh;
+  }
+}
+
+/* ================= SCENE 4: SYNCED WALK-ACROSS TEXT WIPE ================= */
+#walk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #dc1424;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Compact top-left white-framed [RAJ] badge echoing Scene 3 */
+#walk-raj-badge {
+  position: absolute;
+  top: clamp(1.1rem, 3vw, 2rem);
+  left: clamp(1.25rem, 3.2vw, 2.5rem);
+  z-index: 6;
+  background: #f6f5f7;
+  padding: 0.3rem 0.62rem;
+  box-shadow: 4px 4px 0 #7f0713;
+  border-radius: 1px;
+}
+
+#walk-raj-badge span {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+  line-height: 0.96;
+  letter-spacing: 0.08em;
+  color: #dc1424;
+}
+
+.walk-text-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Outgoing KUMAR title wiped left-to-right behind the walker */
+.walk-text-outgoing {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(4.2rem, 15vw, 14rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: #f6f5f7;
+  text-shadow: 6px 6px 0 #8a0816;
+  white-space: nowrap;
+  will-change: clip-path;
+  clip-path: inset(0 0% 0 0%);
+}
+
+/* Incoming stacked headline revealed left-to-right behind the walker */
+.walk-text-incoming {
+  position: absolute;
+  left: clamp(1.6rem, 6.5vw, 6.5rem);
+  top: 50%;
+  transform: translateY(-48%);
+  max-width: min(56vw, 760px);
+  will-change: clip-path;
+  clip-path: inset(0 100% 0 0%);
+}
+
+.walk-headline {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.8rem, 7.6vw, 6.9rem);
+  line-height: 0.93;
+  letter-spacing: -0.025em;
+  color: #f8f7f9;
+  text-shadow: 4px 5px 0 rgba(112, 6, 17, 0.72);
+}
+
+.walk-headline span {
+  display: block;
+}
+
+.walk-subtitle {
+  margin-top: clamp(0.85rem, 1.8vw, 1.45rem);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.75rem, 1.25vw, 1rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 240, 242, 0.9);
+  padding-left: 0.85rem;
+  border-left: 3px solid #f6f5f7;
+}
+
+#walk-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#walk-canvas-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.walk-ground-vignette {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  z-index: 5;
+  background: linear-gradient(to top, rgba(105, 6, 16, 0.34), transparent);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .walk-text-incoming {
+    left: 1.5rem;
+    right: 1.5rem;
+    top: 19%;
+    transform: none;
+    max-width: none;
+  }
+  .walk-headline {
+    font-size: clamp(2.5rem, 12vw, 3.8rem);
+  }
+  .walk-subtitle {
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+  }
+  .walk-text-outgoing {
+    top: 32%;
+    font-size: clamp(3.3rem, 19vw, 5.2rem);
+  }
+}
+
+/* ================= SCENE 5: KALI LINUX XFCE EMBEDDED INSIDE /assets/monitor.png ================= */
+#monitor-os-root {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  background: #060405;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Aspect-locked 16:9 wrapper mathematically identical to #monitor-img object-fit: cover.
+   No transform is used so position: fixed children align to the real viewport in Focus Mode / Mobile! */
+.desk-stage {
+  position: relative;
+  flex-shrink: 0;
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+}
+
+.desk-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Monitor inner bezel bounds measured directly from 2720x1530 monitor.png:
+   x=458..2262 (16.838%..83.162%), y=208..1024 (13.595%..66.928%) */
+.linux-screen-viewport {
+  position: absolute;
+  left: 16.838%;
+  top: 13.595%;
+  width: 66.324%;
+  height: 53.333%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #080d16;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+  transition:
+    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.42s ease;
+}
+
+/* Seated person head & headphones cutout composited IN FRONT of the running Kali monitor */
+.desk-person-fg {
+  position: absolute;
+  left: 40.625%;
+  top: 41.634%;
+  width: 18.934%;
+  height: 25.359%;
+  z-index: 40;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.28s ease;
+}
+
+/* Fullscreen Focus Mode (triggered by button or automatically on narrow mobile <768px) */
+#monitor-os-root.is-screen-focused .linux-screen-viewport {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  z-index: 100;
+}
+
+#monitor-os-root.is-screen-focused .desk-person-fg {
+  opacity: 0;
+}
+
+/* Authentic Kali-Dark SVG Wallpaper */
+.kali-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.kali-wallpaper svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Screen Power-On / Seamless Warm Glow Crossfade Overlay */
+.os-boot-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 180;
+  background: radial-gradient(circle at center, #0e1d33 0%, #070b14 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: opacity 0.42s ease;
+}
+
+/* When handing off straight from monitor.png's bright glowing screen, dissolve warm light into Kali! */
+.os-boot-overlay.is-warm-glow {
+  background: radial-gradient(circle at 50% 60%, #fff7e2 0%, #ffe6b8 48%, #2a3448 100%);
+}
+
+.os-boot-overlay.is-warm-glow .boot-brand,
+.os-boot-overlay.is-warm-glow .boot-log,
+.os-boot-overlay.is-warm-glow .boot-dragon,
+.os-boot-overlay.is-warm-glow .boot-bar {
+  opacity: 0;
+}
+
+.os-boot-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #f1f5f9;
+}
+
+.boot-brand span {
+  color: #367bf0;
+}
+
+.boot-log {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.boot-bar {
+  width: 150px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-top: 0.2rem;
+}
+
+.boot-bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #367bf0, #00d2ff);
+  animation: bootProgress 0.38s ease-out forwards;
+}
+
+@keyframes bootProgress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0%); }
+}
+
+/* Authentic XFCE / Kali-Dark Top Panel (28-30px tall, #12151c) */
+.xfce-topbar {
+  position: relative;
+  z-index: 60;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0 0.45rem;
+  background: rgba(18, 21, 28, 0.96);
+  border-bottom: 1px solid #232938;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: #d8dee9;
+}
+
+#monitor-os-root.is-screen-focused .xfce-topbar {
+  height: 30px;
+  padding: 0 0.65rem;
+  font-size: 0.71rem;
+}
+
+.xfce-left,
+.xfce-right {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  min-width: 0;
+}
+
+.xfce-left {
+  flex: 1;
+  overflow: hidden;
+}
+
+.xfce-apps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 0.14rem 0.4rem;
+  color: #e2e8f0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.xfce-apps-btn:hover,
+.xfce-apps-btn.active {
+  background: rgba(54, 123, 240, 0.22);
+  border-color: rgba(54, 123, 240, 0.55);
+}
+
+.xfce-ws-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0.22rem;
+  border-left: 1px solid #2b3140;
+  border-right: 1px solid #2b3140;
+  flex-shrink: 0;
+}
+
+.xfce-ws {
+  width: 17px;
+  height: 17px;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: #7c8aa0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xfce-ws:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+
+.xfce-ws.active {
+  background: #367bf0;
+  color: #ffffff;
+}
+
+.xfce-taskbar {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.xfce-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 120px;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #9aa8bd;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.xfce-tab.is-active {
+  background: rgba(54, 123, 240, 0.18);
+  border-bottom-color: #367bf0;
+  color: #f1f5f9;
+}
+
+.xfce-tab.is-min {
+  opacity: 0.55;
+}
+
+.xfce-tab-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.xfce-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xfce-cpu,
+.xfce-tray-icon,
+.xfce-battery {
+  display: inline-flex;
+  align-items: center;
+  color: #9aa8bd;
+  flex-shrink: 0;
+}
+
+.xfce-tray-btn {
+  background: none;
+  border: none;
+  color: #b4c0d3;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem;
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.xfce-tray-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.xfce-tray-btn.is-muted .sound-wave {
+  opacity: 0.2;
+}
+
+.xfce-clock {
+  font-weight: 600;
+  color: #e5e9f0;
+  white-space: nowrap;
+  padding: 0 0.18rem;
+  flex-shrink: 0;
+}
+
+.xfce-focus-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  background: rgba(54, 123, 240, 0.18);
+  color: #e2e8f0;
+  border: 1px solid rgba(54, 123, 240, 0.55);
+  border-radius: 3px;
+  padding: 0.12rem 0.42rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.xfce-focus-btn:hover {
+  background: #367bf0;
+  color: #fff;
+}
+
+.xfce-replay-btn {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #2b3140;
+  border-radius: 3px;
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.xfce-replay-btn:hover {
+  background: #367bf0;
+  border-color: #367bf0;
+  color: #fff;
+}
+
+/* Applications Whisker Menu */
+.xfce-menu {
+  position: absolute;
+  top: 30px;
+  left: 6px;
+  z-index: 150;
+  width: min(230px, calc(100% - 12px));
+  background: rgba(20, 24, 33, 0.97);
+  backdrop-filter: blur(12px);
+  border: 1px solid #2b3140;
+  border-radius: 5px;
+  padding: 0.4rem;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+}
+
+.xfce-menu-head {
+  padding: 0.35rem 0.45rem 0.45rem;
+  border-bottom: 1px solid #232938;
+  margin-bottom: 0.3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.xfce-menu-user {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #00d2ff;
+}
+
+.xfce-menu-sub {
+  font-size: 0.58rem;
+  color: #64748b;
+}
+
+.xfce-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.xfce-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.36rem 0.48rem;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: #d8dee9;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.76rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xfce-menu-list button:hover {
+  background: #367bf0;
+  color: #fff;
+}
+
+.xfce-menu-ic {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.lx-svg-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Desktop Workspace & Left Column Icons (kept clear of bottom-center head silhouette!) */
+.linux-workspace {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0.45rem;
+}
+
+.desktop-icons-grid {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.16rem;
+  height: 100%;
+  width: fit-content;
+  pointer-events: none;
+}
+
+.desktop-icon {
+  pointer-events: auto;
+  width: 62px;
+  padding: 0.18rem 0.14rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e5e9f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.52rem;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  cursor: pointer;
+}
+
+#monitor-os-root.is-screen-focused .desktop-icon {
+  width: 92px;
+  padding: 0.42rem 0.28rem;
+  gap: 0.28rem;
+  font-size: 0.67rem;
+}
+
+.desktop-icon:hover {
+  background: rgba(54, 123, 240, 0.22);
+  border-color: rgba(54, 123, 240, 0.58);
+}
+
+.di-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+#monitor-os-root.is-screen-focused .di-icon {
+  width: 36px;
+  height: 36px;
+}
+
+/* Authentic Kali-Dark / Adwaita Dark Window Chrome */
+.linux-win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: #13161e;
+  border: 1px solid #2b3140;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  min-width: 210px;
+  min-height: 140px;
+}
+
+.linux-win.is-focused {
+  border-color: #367bf0;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(54, 123, 240, 0.32);
+}
+
+.linux-win.is-minimized {
+  display: none;
+}
+
+.linux-win.is-maximized {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+}
+
+.linux-win-bar {
+  height: 26px;
+  flex-shrink: 0;
+  padding: 0 0.35rem 0 0.5rem;
+  background: #151820;
+  border-bottom: 1px solid #2b3140;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.linux-win.is-focused .linux-win-bar {
+  background: #1b1f29;
+  border-bottom-color: rgba(54, 123, 240, 0.45);
+}
+
+#monitor-os-root.is-screen-focused .linux-win-bar {
+  height: 32px;
+  padding: 0 0.5rem 0 0.7rem;
+}
+
+.linux-win-bar:active {
+  cursor: grabbing;
+}
+
+.linux-win.is-maximized .linux-win-bar {
+  cursor: default;
+}
+
+.lx-win-left {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
+}
+
+.lx-win-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+#monitor-os-root.is-screen-focused .lx-win-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.linux-win-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linux-win.is-focused .linux-win-title {
+  color: #f1f5f9;
+}
+
+#monitor-os-root.is-screen-focused .linux-win-title {
+  font-size: 0.76rem;
+}
+
+.lx-win-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.16rem;
+  flex-shrink: 0;
+}
+
+.lx-ctl {
+  width: 20px;
+  height: 18px;
+  border-radius: 3px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lx-ctl:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+.lx-ctl.close:hover {
+  background: #e11d48;
+  color: #fff;
+}
+
+.linux-win-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #13161e;
+}
+
+/* Sleek dark Kali scrollbars */
+#monitor-os-root * {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+#monitor-os-root *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#monitor-os-root *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#monitor-os-root *::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 99px;
+}
+
+#monitor-os-root *::-webkit-scrollbar-thumb:hover {
+  background: #367bf0;
+}
+
+/* --- App 1: Introduction.md (Mousepad) --- */
+.lx-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.lx-editor-meta {
+  padding: 0.34rem 0.75rem;
+  background: #171b24;
+  border-bottom: 1px solid #232938;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: #7c8aa0;
+}
+
+.lx-editor-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.62rem 0.78rem;
+}
+
+#monitor-os-root.is-screen-focused .lx-editor-body {
+  padding: 1.3rem 1.45rem;
+}
+
+.win-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  color: #00d2ff;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+}
+
+.lx-editor-body h2,
+.win-contact h2 {
+  font-size: clamp(0.98rem, 1.55vw, 1.7rem);
+  color: #f1f5f9;
+  margin-bottom: 0.34rem;
+}
+
+.lx-editor-body p,
+.win-contact p {
+  color: #9aa8bd;
+  line-height: 1.42;
+  font-size: 0.69rem;
+  margin-bottom: 0.4rem;
+  max-width: 620px;
+}
+
+#monitor-os-root.is-screen-focused .lx-editor-body p,
+#monitor-os-root.is-screen-focused .win-contact p {
+  font-size: 0.9rem;
+  line-height: 1.62;
+  margin-bottom: 0.65rem;
+}
+
+.win-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.52rem;
+  padding-top: 0.48rem;
+  border-top: 1px solid #232938;
+}
+
+.win-stats span {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+#monitor-os-root.is-screen-focused .win-stats span {
+  font-size: 1.35rem;
+}
+
+.win-stats small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.54rem;
+  color: #7c8aa0;
+}
+
+#monitor-os-root.is-screen-focused .win-stats small {
+  font-size: 0.64rem;
+}
+
+.lx-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-top: 0.55rem;
+}
+
+.lx-action-btn {
+  padding: 0.38rem 0.72rem;
+  border-radius: 4px;
+  border: 1px solid #367bf0;
+  background: #367bf0;
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.lx-action-btn:hover {
+  background: #2563eb;
+}
+
+.lx-action-btn.ghost {
+  background: #1b202c;
+  border-color: #2b3140;
+  color: #d8dee9;
+}
+
+/* --- App 2: Projects (Thunar File Manager) --- */
+.nautilus-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.nautilus-sidebar {
+  width: 112px;
+  flex-shrink: 0;
+  background: #161922;
+  border-right: 1px solid #232938;
+  padding: 0.45rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+#monitor-os-root:not(.is-screen-focused) .nautilus-sidebar {
+  display: none;
+}
+
+.nb-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 0.38rem 0.52rem;
+  color: #9aa8bd;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nb-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.nb-item.active {
+  background: rgba(54, 123, 240, 0.22);
+  color: #e2e8f0;
+}
+
+.nautilus-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nautilus-pathbar {
+  padding: 0.36rem 0.65rem;
+  background: #171b24;
+  border-bottom: 1px solid #232938;
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  color: #7c8aa0;
+}
+
+.nb-crumb.current {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.nb-count {
+  margin-left: auto;
+  font-size: 0.58rem;
+  color: #64748b;
+}
+
+.nb-back-btn {
+  background: #232938;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  border-radius: 3px;
+  padding: 0.12rem 0.42rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  cursor: pointer;
+  margin-right: 0.25rem;
+}
+
+.nautilus-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.65rem;
+}
+
+.win-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 0.68rem;
+}
+
+.proj-card {
+  width: 100%;
+  text-align: left;
+  background: #171b24;
+  border: 1px solid #2b3140;
+  border-radius: 5px;
+  overflow: hidden;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.proj-card:hover {
+  border-color: #367bf0;
+  transform: translateY(-2px);
+}
+
+.proj-thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.proj-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.proj-body {
+  padding: 0.58rem 0.65rem;
+}
+
+.proj-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.22rem;
+}
+
+.proj-body h3 {
+  font-size: 0.82rem;
+  color: #f1f5f9;
+}
+
+.proj-open-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: #00d2ff;
+}
+
+.proj-body p {
+  font-size: 0.68rem;
+  color: #8b9bb4;
+  line-height: 1.42;
+  margin-bottom: 0.34rem;
+}
+
+.proj-metric-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  color: #00d2ff;
+  line-height: 1.35;
+  margin-bottom: 0.42rem;
+}
+
+.proj-card-actions {
+  margin-top: 0.52rem;
+  display: flex;
+  align-items: center;
+}
+
+.proj-gh-btn {
+  width: 100%;
+  padding: 0.32rem 0.55rem;
+  border-radius: 4px;
+  border: 1px solid #30363d;
+  background: #1c222d;
+  color: #58a6ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.proj-gh-btn:hover {
+  background: #1f6feb;
+  border-color: #58a6ff;
+  color: #fff;
+}
+
+.proj-tags,
+.stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.proj-tags span,
+.stack-pills span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  padding: 0.15rem 0.42rem;
+  border-radius: 3px;
+  background: rgba(54, 123, 240, 0.15);
+  border: 1px solid rgba(54, 123, 240, 0.38);
+  color: #bae6fd;
+}
+
+.proj-detail-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid #2b3140;
+  margin-bottom: 0.75rem;
+}
+
+.proj-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.proj-detail-head h3 {
+  font-size: 1.12rem;
+  color: #f8fafc;
+}
+
+.proj-detail-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: #00d2ff;
+  margin-top: 0.18rem;
+}
+
+.proj-detail-copy {
+  font-size: 0.8rem;
+  line-height: 1.58;
+  color: #9aa8bd;
+  margin-bottom: 0.7rem;
+}
+
+/* --- App 3: Resume_CV.pdf (Atril Document Viewer) --- */
+.evince-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.evince-toolbar {
+  padding: 0.36rem 0.68rem;
+  background: #171b24;
+  border-bottom: 1px solid #232938;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.ev-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  padding: 0.14rem 0.42rem;
+  background: #232938;
+  border-radius: 3px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.ev-spacer {
+  flex: 1;
+}
+
+.ev-gh-btn {
+  padding: 0.24rem 0.56rem !important;
+  font-size: 0.6rem !important;
+  white-space: nowrap;
+}
+
+.evince-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.75rem;
+  background: #0d1017;
+}
+
+.cv-paper {
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 3px;
+  padding: 1.05rem 1.2rem;
+  max-width: 680px;
+  margin: 0 auto;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+
+.cv-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 2px solid #367bf0;
+  margin-bottom: 0.85rem;
+}
+
+.cv-header h2 {
+  font-size: 1.18rem;
+  letter-spacing: 0.05em;
+  color: #0f172a;
+}
+
+.cv-header p {
+  font-size: 0.72rem;
+  color: #475569;
+  margin-top: 0.15rem;
+}
+
+.cv-meta {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: #334155;
+  line-height: 1.55;
+}
+
+.cv-meta a {
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+.cv-section {
+  margin-bottom: 0.78rem;
+}
+
+.cv-section h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.13em;
+  color: #1d4ed8;
+  margin-bottom: 0.34rem;
+}
+
+.cv-section p,
+.cv-section li {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.cv-section ul {
+  padding-left: 1.05rem;
+}
+
+/* --- App 4: Tech_Stack (Task Manager / JSON) --- */
+.sys-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sys-tabs {
+  display: flex;
+  background: #171b24;
+  border-bottom: 1px solid #232938;
+  padding: 0 0.55rem;
+  gap: 0.25rem;
+}
+
+.sys-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.42rem 0.62rem;
+  color: #7c8aa0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.sys-tab.active {
+  color: #f1f5f9;
+  border-bottom-color: #367bf0;
+}
+
+.sys-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.85rem 0.95rem;
+}
+
+.sys-group {
+  margin-bottom: 0.95rem;
+}
+
+.sys-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.28rem;
+}
+
+.sys-group-head h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: #e2e8f0;
+}
+
+.sys-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: #00d2ff;
+}
+
+.sys-bar-track {
+  height: 5px;
+  border-radius: 99px;
+  background: #1e2433;
+  overflow: hidden;
+  margin-bottom: 0.48rem;
+}
+
+.sys-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #367bf0, #00d2ff);
+}
+
+.json-view {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  line-height: 1.56;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+}
+
+.j-key { color: #38bdf8; }
+.j-str { color: #86efac; }
+
+/* --- App 5: Authentic Kali Linux Terminal --- */
+.term-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0c1017;
+  padding: 0.55rem 0.68rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  line-height: 1.48;
+  color: #e2e8f0;
+}
+
+#monitor-os-root.is-screen-focused .term-shell {
+  font-size: 0.76rem;
+  padding: 0.78rem 0.9rem;
+}
+
+.term-output {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 0.35rem;
+}
+
+.term-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 0.28rem;
+}
+
+.term-line.dim { color: #64748b; }
+.term-hi { color: #00d2ff; font-weight: 600; }
+.term-cmd { color: #4ade80; }
+.term-dir { color: #367bf0; font-weight: 600; }
+.term-file { color: #e2e8f0; }
+.term-exec { color: #22c55e; }
+.term-err { color: #fb7185; }
+.term-link { color: #38bdf8; }
+
+.k-br { color: #367bf0; font-weight: 600; }
+.k-user { color: #00d2ff; font-weight: 700; }
+.k-path { color: #f8fafc; font-weight: 600; }
+.k-sig { color: #367bf0; font-weight: 700; }
+
+.term-input-block {
+  border-top: 1px solid #1e2636;
+  padding-top: 0.35rem;
+}
+
+.term-prompt-line {
+  line-height: 1.25;
+}
+
+.term-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  line-height: 1.3;
+}
+
+.term-prompt-bottom {
+  flex-shrink: 0;
+}
+
+.term-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: inherit;
+  caret-color: #00d2ff;
+}
+
+/* --- App 6: Contact --- */
+.win-contact {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+}
+
+#monitor-os-root.is-screen-focused .win-contact {
+  padding: 1.3rem 1.45rem;
+}
+
+.mono-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: #00d2ff;
+  margin-bottom: 0.42rem;
+}
+
+.contact-card {
+  margin-top: 0.78rem;
+  background: #171b24;
+  border: 1px solid #2b3140;
+  border-radius: 5px;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+}
+
+.c-copy-btn {
+  margin-left: auto;
+  padding: 0.14rem 0.48rem;
+  border-radius: 3px;
+  border: 1px solid #334155;
+  background: #232938;
+  color: #cbd5e1;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.c-copy-btn:hover {
+  border-color: #367bf0;
+  color: #fff;
+}
+
+/* Terminal neofetch layout */
+.term-neofetch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0.25rem 0 0.45rem;
+}
+
+.nf-ascii {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: #00d2ff;
+  text-shadow: 0 0 8px rgba(0, 210, 255, 0.35);
+}
+
+.nf-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  font-size: 0.68rem;
+  line-height: 1.38;
+}
+
+.nf-head {
+  color: #00d2ff;
+  font-weight: 700;
+}
+
+.nf-sep {
+  color: #367bf0;
+  margin-bottom: 0.1rem;
+}
+
+.nf-key {
+  color: #367bf0;
+  font-weight: 700;
+  margin-right: 0.25rem;
+}
+
+.nf-palette {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.35rem;
+}
+
+.nf-palette span {
+  width: 14px;
+  height: 9px;
+  border-radius: 1px;
+  display: inline-block;
+}
+
+.c-label {
+  width: 56px;
+  color: #64748b;
+  font-size: 0.6rem;
+}
+
+.contact-row a {
+  color: #f1f5f9;
+  text-decoration: none;
+}
+
+.contact-row a:hover {
+  color: #00d2ff;
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  margin-top: 0.95rem;
+}
+
+.win-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.44rem 0.82rem;
+  background: #367bf0;
+  color: #fff;
+  text-decoration: none;
+  border: none;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.win-btn:hover {
+  background: #2563eb;
+}
+
+.win-btn.secondary {
+  background: #1e2433;
+  border: 1px solid #2b3140;
+  color: #e2e8f0;
+}
+
+.proj-detail-bullets {
+  padding-left: 1.15rem;
+  margin-bottom: 0.72rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.proj-detail-bullets li {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #a8b5c9;
+}
+
+.cv-skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.cv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-bottom: 0.22rem;
+}
+
+.cv-row.compact {
+  font-size: 0.72rem;
+  color: #1e293b;
+}
+
+.cv-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: #475569;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cv-muted {
+  color: #475569;
+  font-weight: 400;
+}
+
+.cv-subline {
+  font-size: 0.7rem;
+  color: #334155;
+  line-height: 1.44;
+  margin-top: 0.1rem;
+}
+
+.cv-proj {
+  margin-bottom: 0.55rem;
+}
+
+.cv-proj ul {
+  margin-top: 0.16rem;
+  padding-left: 1.05rem;
+}
+
+.cv-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #1d4ed8;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cv-link-btn.dark {
+  color: #58a6ff;
+  text-decoration: none;
+}
+
+.cv-link-btn.dark:hover {
+  text-decoration: underline;
+}
+
+.term-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #38bdf8;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --- App 7: Firefox ESR In-OS GitHub Browser (Authentic GitHub Dark) --- */
+.fx-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0d1117;
+}
+
+.fx-toolbar {
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0 0.5rem;
+  background: #1c2029;
+  border-bottom: 1px solid #2c3342;
+  display: flex;
+  align-items: center;
+  gap: 0.34rem;
+}
+
+.fx-nav-btn {
+  width: 24px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.fx-nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.fx-nav-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.fx-urlbar {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 0.55rem;
+  border-radius: 4px;
+  background: #11151d;
+  border: 1px solid #2e3647;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  color: #e2e8f0;
+}
+
+.fx-url-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fx-ext-btn {
+  padding: 0.22rem 0.48rem;
+  border-radius: 3px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #c9d1d9;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fx-ext-btn:hover {
+  border-color: #58a6ff;
+  color: #fff;
+}
+
+.fx-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #0d1117;
+  color: #c9d1d9;
+  padding: 0.9rem;
+}
+
+.gh-loading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  color: #8b949e;
+  padding: 2rem;
+  text-align: center;
+}
+
+.gh-page {
+  display: grid;
+  grid-template-columns: 185px 1fr;
+  gap: 1.05rem;
+}
+
+#monitor-os-root:not(.is-screen-focused) .gh-page {
+  grid-template-columns: 1fr;
+}
+
+.gh-profile-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.gh-avatar,
+.gh-avatar-fallback {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid #30363d;
+  object-fit: cover;
+  margin-bottom: 0.25rem;
+}
+
+#monitor-os-root.is-screen-focused .gh-avatar,
+#monitor-os-root.is-screen-focused .gh-avatar-fallback {
+  width: 112px;
+  height: 112px;
+}
+
+.gh-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1f6feb;
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.gh-name {
+  font-size: 1.08rem;
+  color: #f0f6fc;
+  line-height: 1.2;
+}
+
+.gh-handle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: #8b949e;
+}
+
+.gh-bio {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #c9d1d9;
+  margin: 0.2rem 0;
+}
+
+.gh-follow-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+  font-size: 0.68rem;
+  color: #8b949e;
+}
+
+.gh-follow-row strong {
+  color: #f0f6fc;
+}
+
+.gh-side-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  font-size: 0.66rem;
+  color: #8b949e;
+  margin-top: 0.3rem;
+}
+
+.gh-side-meta a {
+  color: #58a6ff;
+  text-decoration: none;
+}
+
+.gh-status-pill {
+  margin-top: 0.4rem;
+  display: inline-flex;
+  width: fit-content;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 99px;
+  border: 1px solid #30363d;
+}
+
+.gh-status-pill.live {
+  color: #3fb950;
+  border-color: rgba(63, 185, 80, 0.4);
+  background: rgba(63, 185, 80, 0.1);
+}
+
+.gh-status-pill.cached {
+  color: #d29922;
+  border-color: rgba(210, 153, 34, 0.4);
+  background: rgba(210, 153, 34, 0.1);
+}
+
+.gh-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.gh-section-head h4 {
+  font-size: 0.84rem;
+  color: #f0f6fc;
+}
+
+.gh-repo-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: #8b949e;
+}
+
+.gh-repos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.6rem;
+}
+
+.gh-repo-card {
+  width: 100%;
+  text-align: left;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 0.68rem 0.74rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.gh-repo-card:hover {
+  border-color: #58a6ff;
+  background: #1c222b;
+}
+
+.gh-repo-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.gh-repo-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #58a6ff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gh-visibility {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.54rem;
+  color: #8b949e;
+  border: 1px solid #30363d;
+  border-radius: 99px;
+  padding: 0.08rem 0.38rem;
+  flex-shrink: 0;
+}
+
+.gh-repo-desc {
+  font-size: 0.68rem;
+  line-height: 1.42;
+  color: #8b949e;
+  flex: 1;
+}
+
+.gh-repo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: #8b949e;
+}
+
+.gh-lang-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.28rem;
+  vertical-align: middle;
+}
+
+.gh-updated {
+  margin-left: auto;
+}
+
+.gh-repo-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.gh-detail-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.gh-back-btn {
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 5px;
+  padding: 0.25rem 0.6rem;
+  color: #c9d1d9;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.gh-back-btn:hover {
+  border-color: #58a6ff;
+}
+
+.gh-ext-inline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: #58a6ff;
+  text-decoration: none;
+}
+
+.gh-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1rem;
+  color: #f0f6fc;
+}
+
+.gh-detail-owner {
+  color: #58a6ff;
+}
+
+.gh-detail-desc {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #c9d1d9;
+}
+
+.gh-detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  color: #8b949e;
+}
+
+.gh-topics,
+.gh-readme-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.gh-topics span,
+.gh-readme-tags span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 99px;
+  background: rgba(56, 139, 253, 0.15);
+  color: #58a6ff;
+  border: 1px solid rgba(56, 139, 253, 0.32);
+}
+
+.gh-readme-card {
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0d1117;
+}
+
+.gh-readme-head {
+  padding: 0.4rem 0.75rem;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #f0f6fc;
+}
+
+.gh-readme-body {
+  padding: 0.85rem 0.95rem;
+  font-size: 0.76rem;
+  line-height: 1.58;
+  color: #c9d1d9;
+}
+
+.gh-readme-body h2 {
+  font-size: 1.05rem;
+  color: #f0f6fc;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #21262d;
+  margin-bottom: 0.5rem;
+}
+
+.gh-readme-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  color: #3fb950;
+  margin-bottom: 0.55rem;
+}
+
+.gh-readme-body ul {
+  padding-left: 1.15rem;
+  margin-bottom: 0.65rem;
+}
+
+.gh-readme-note {
+  color: #8b949e;
+  margin-top: 0.45rem;
+}
+
+.gh-readme-note code {
+  color: #58a6ff;
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .gh-page {
+    grid-template-columns: 1fr;
+  }
+  .fx-ext-btn {
+    display: none;
+  }
+  .cv-row {
+    flex-direction: column;
+    gap: 0.08rem;
+  }
+  .xfce-apps-text,
+  .xfce-ws-group,
+  .xfce-cpu,
+  .xfce-tray-icon,
+  .xfce-focus-btn {
+    display: none;
+  }
+  .cv-meta {
+    text-align: left;
+  }
+  .contact-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12rem;
+  }
+  .c-copy-btn {
+    margin-left: 0;
+    margin-top: 0.14rem;
+  }
+  .desktop-icons-grid {
+    flex-direction: row;
+    height: auto;
+    width: 100%;
+    justify-content: space-around;
+  }
+}
+
