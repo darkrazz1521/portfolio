@@ -2604,6 +2604,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tourRunning) {
+        e.preventDefault();
+        cancelAutoTour();
+        return;
+      }
       if (e.key === 'Escape' && isVoiceListening) {
         e.preventDefault();
         stopVoiceListening();
@@ -4434,6 +4439,17 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       run: () => startVoiceListening(),
     },
     {
+      id: 'act-tour',
+      category: 'ACTION',
+      label: 'Guided Recruiter Tour',
+      subtitle: '5-stop auto-pilot walkthrough (~35s): Intro, MathVision, Graph, Shield, CV',
+      keywords: 'tour recruiter demo walkthrough autoplay guided showcase',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.5 3.8L16.2 10l-10.7 6.2V3.8z"/></svg>`,
+      run: () => {
+        launchAutoTour();
+      },
+    },
+    {
       id: 'act-replay',
       category: 'ACTION',
       label: 'Replay Cinematic Intro',
@@ -4592,6 +4608,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  let autoTourMod = null;
+  let tourRunning = false;
+  let tourBtn = null;
+
   // Inject subtle Search / ⌘K pill into the Kali Top Panel next to Applications
   if (activitiesBtn && activitiesBtn.parentElement) {
     rofiBtn = document.createElement('button');
@@ -4610,6 +4630,62 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         closeRofi({ restoreFocus: true });
       }
     });
+
+    // Mount compact ▶ Tour pill beside Search in the Kali Top Panel (lazy-loads src/features/autoTour.js)
+    tourBtn = document.createElement('button');
+    tourBtn.type = 'button';
+    tourBtn.id = 'os-tour-btn';
+    tourBtn.className = 'xfce-tour-btn';
+    tourBtn.textContent = '▶ Tour';
+    tourBtn.title = 'Start Guided Recruiter Tour (~35s)';
+    tourBtn.setAttribute('aria-label', 'Start Guided Recruiter Tour');
+    rofiBtn.insertAdjacentElement('afterend', tourBtn);
+    tourBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (tourRunning) {
+        cancelAutoTour();
+      } else {
+        launchAutoTour();
+      }
+    });
+  }
+
+  function syncTourUI(active) {
+    tourRunning = Boolean(active);
+    if (tourBtn) {
+      tourBtn.classList.toggle('is-active', tourRunning);
+      tourBtn.textContent = tourRunning ? '■ Tour' : '▶ Tour';
+      tourBtn.setAttribute(
+        'aria-label',
+        tourRunning ? 'Stop Guided Recruiter Tour' : 'Start Guided Recruiter Tour'
+      );
+    }
+  }
+
+  function cancelAutoTour() {
+    autoTourMod?.stopAutoTour?.();
+    syncTourUI(false);
+  }
+
+  async function launchAutoTour() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = autoTourMod || (await import('../features/autoTour.js'));
+      autoTourMod = mod;
+      mod.startAutoTour({
+        openApp,
+        openProjectCaseStudy,
+        setFocusMode: applyFocusMode,
+        playTick: () => audio?.copyClick?.(),
+        getWorkspaceEl: () => workspace,
+        onStateChange: syncTourUI,
+      });
+    } catch {
+      syncTourUI(false);
+    }
   }
 
   // Mount Rofi / Spotlight palette inside .linux-workspace
@@ -5736,6 +5812,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">graph</span>         open Neural_Map Skill Graph (or neural-map)\n` +
               `  <span class="term-cmd">promptguard</span>   open PromptGuard AI Shield (or guard)\n` +
               `  <span class="term-cmd">pulse</span>         open GitHub_Pulse live commits (or commits)\n` +
+              `  <span class="term-cmd">tour</span>          start 5-stop Guided Recruiter Auto-Tour\n` +
               `  <span class="term-cmd">voice</span>         toggle Voice Command Mode (Web Speech API)\n` +
               `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
               `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
@@ -5814,6 +5891,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'commits':
           appendLine('Launching GitHub_Pulse — Live Activity & Heatmap...', 'term-hi');
           openApp('pulse');
+          break;
+        case 'tour':
+          appendLine('Starting 5-stop Guided Recruiter Tour...', 'term-hi');
+          launchAutoTour();
           break;
         case 'voice':
           appendLine('Toggling Voice Command Mode (Web Speech API)...', 'term-hi');
@@ -6152,6 +6233,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
     closeContextMenu();
     closeRofi({ restoreFocus: false });
+    cancelAutoTour();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
