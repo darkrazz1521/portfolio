@@ -1002,6 +1002,256 @@ html {
   opacity: 0;
 }
 
+/* --- Feature: Interactive Desk Hotspots (Lazy-Loaded, Desk View Only) --- */
+.desk-lighting-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease, background 0.45s ease;
+}
+
+.desk-lighting-overlay[data-lighting='cyber'] {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 82% 24%, rgba(0, 210, 255, 0.24), transparent 44%),
+    radial-gradient(circle at 18% 60%, rgba(54, 123, 240, 0.22), transparent 48%),
+    rgba(6, 18, 38, 0.42);
+}
+
+.desk-lighting-overlay[data-lighting='amber'] {
+  opacity: 1;
+  background:
+    radial-gradient(circle at 82% 22%, rgba(251, 191, 36, 0.28), transparent 46%),
+    radial-gradient(circle at 20% 65%, rgba(217, 119, 6, 0.2), transparent 50%),
+    rgba(36, 18, 4, 0.34);
+}
+
+.desk-hotspots-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+#monitor-os-root.is-screen-focused .desk-hotspots-layer,
+#monitor-os-root.is-screen-focused .desk-lighting-overlay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dh-anchor {
+  position: absolute;
+  pointer-events: auto;
+}
+
+/* Outer desk margins strictly outside monitor bezel (16.8% .. 83.2%) */
+.dh-left {
+  left: clamp(10px, 3vw, 44px);
+  top: 52%;
+  transform: translateY(-50%);
+}
+
+.dh-top-right {
+  right: clamp(10px, 3vw, 44px);
+  top: 22%;
+  transform: translateY(-50%);
+}
+
+.dh-right {
+  right: clamp(10px, 3vw, 44px);
+  top: 56%;
+  transform: translateY(-50%);
+}
+
+.desk-hotspot-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(11, 16, 28, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  color: #f1f5f9;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.desk-hotspot-pin:hover,
+.desk-hotspot-pin:focus-visible {
+  background: rgba(18, 27, 46, 0.96);
+  border-color: rgba(0, 210, 255, 0.75);
+  color: #ffffff;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.desk-hotspot-pin.is-active {
+  background: rgba(15, 29, 52, 0.96);
+  border-color: #00d2ff;
+  color: #7dd3fc;
+}
+
+.dh-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00d2ff;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(0, 210, 255, 0.65);
+  animation: dh-pulse 2.2s ease-out infinite;
+}
+
+.desk-hotspot-pin.is-active .dh-dot {
+  background: #34d399;
+}
+
+@keyframes dh-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 210, 255, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(0, 210, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 210, 255, 0);
+  }
+}
+
+.dh-pin-icon {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.dh-pin-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dh-popover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  width: min(300px, calc(100vw - 32px));
+  padding: 0.9rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(12, 17, 29, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+  color: #e2e8f0;
+  z-index: 60;
+}
+
+.dh-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.dh-pop-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fbbf24;
+}
+
+.dh-pop-close {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+
+.dh-pop-close:hover {
+  color: #ffffff;
+}
+
+.dh-pop-title {
+  margin: 0.28rem 0 0.48rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.dh-pop-list {
+  margin: 0;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  font-size: 0.72rem;
+  line-height: 1.42;
+  color: #cbd5e1;
+}
+
+.dh-pop-list strong {
+  color: #f8fafc;
+}
+
+.dh-pop-actions {
+  margin-top: 0.72rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dh-btn {
+  flex: 1;
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.8);
+  color: #e2e8f0;
+  border-radius: 7px;
+  padding: 0.34rem 0.55rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.dh-btn:hover {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: #64748b;
+  color: #ffffff;
+}
+
+.dh-btn-primary {
+  background: #367bf0;
+  border-color: #367bf0;
+  color: #ffffff;
+}
+
+.dh-btn-primary:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+@media (max-width: 768px) {
+  .desk-hotspots-layer,
+  .desk-lighting-overlay {
+    display: none !important;
+  }
+}
+
 /* Authentic Kali-Dark SVG Wallpaper + Live Theme Cross-Fade */
 .kali-wallpaper {
   position: absolute;
@@ -6185,8 +6435,14 @@ html {
   .xfce-clean-btn,
   .cm-btn,
   .cm-card,
-  .at-btn {
+  .at-btn,
+  .desk-hotspot-pin,
+  .desk-lighting-overlay {
     transition-duration: 0.01ms !important;
+  }
+
+  .dh-dot {
+    animation: none !important;
   }
 }
 

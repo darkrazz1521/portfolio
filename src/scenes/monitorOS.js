@@ -2362,6 +2362,54 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   let isScreenFocused = false;
   let bootTimer = null;
   let currentWallpaper = 'kali';
+  let deskHotspotsMod = null;
+  let deskHotspotsLoading = false;
+
+  async function ensureDeskHotspots() {
+    if (isFocusedLayout() || window.innerWidth <= 768) return;
+    if (!osRoot || osRoot.classList.contains('hidden')) return;
+    if (deskHotspotsMod) {
+      if (!document.getElementById('desk-hotspots-layer')) {
+        deskHotspotsMod.initDeskHotspots({
+          getRootEl: () => osRoot,
+          openResume: () => {
+            applyFocusMode(true);
+            openApp('resume');
+          },
+          openContact: () => openApp('contact'),
+          playTick: () => audio?.copyClick?.(),
+          isMuted: () => Boolean(audio?.muted),
+        });
+      }
+      return;
+    }
+    if (deskHotspotsLoading) return;
+    deskHotspotsLoading = true;
+    try {
+      const mod = await import('../features/deskHotspots.js');
+      deskHotspotsMod = mod;
+      if (osRoot && !osRoot.classList.contains('hidden') && !isFocusedLayout() && window.innerWidth > 768) {
+        mod.initDeskHotspots({
+          getRootEl: () => osRoot,
+          openResume: () => {
+            applyFocusMode(true);
+            openApp('resume');
+          },
+          openContact: () => openApp('contact'),
+          playTick: () => audio?.copyClick?.(),
+          isMuted: () => Boolean(audio?.muted),
+        });
+      }
+    } catch {
+      // Ignore dynamic load failure
+    } finally {
+      deskHotspotsLoading = false;
+    }
+  }
+
+  function teardownDeskHotspots() {
+    deskHotspotsMod?.destroyDeskHotspots?.();
+  }
 
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
@@ -2604,6 +2652,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && deskHotspotsMod?.closeHotspotPopover?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && cleanModeOpen) {
         e.preventDefault();
         dismissCleanMode();
@@ -3381,6 +3433,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       soundTrayBtn.title = label;
       soundTrayBtn.setAttribute('aria-label', label);
     }
+    deskHotspotsMod?.syncMute?.(Boolean(audio.muted));
   }
 
   function showVoiceToast(text, kind = 'info', autoHideMs = 2500) {
@@ -4961,6 +5014,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       if (win.maximized && window.innerWidth >= 768) return;
       positionWindowForCurrentView(id, win.el, true);
     });
+    if (active) {
+      deskHotspotsMod?.closeHotspotPopover?.();
+    } else if (window.innerWidth > 768) {
+      ensureDeskHotspots();
+    }
   }
 
   function applyFocusMode(focusOn) {
@@ -6349,6 +6407,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     closeRofi({ restoreFocus: false });
     cancelAutoTour();
     dismissCleanMode();
+    teardownDeskHotspots();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
