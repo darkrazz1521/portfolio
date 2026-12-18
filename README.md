@@ -62,6 +62,7 @@ A dark **XFCE / Kali-Dark** desktop environment with draggable multi-window Chro
 - **Right-Click Context Menu & Live Wallpaper Switcher** — Right-click the desktop background for `Open Terminal Here`, `Change Wallpaper ▸` (`Kali Blue`, `Marvel Crimson`, `Matrix Dark`, `Midnight Obsidian`, persisted in `localStorage` as `raj_kali_wallpaper`), `Ask Raj AI`, `Toggle Focus Screen`, and `Download Resume (CV.pdf)`.
 - **Rofi / Spotlight Quick Launcher (`Ctrl + K` / `Cmd + K`)** — Top-bar `Search ⌘K` pill and keyboard-driven palette with fuzzy/substring filtering across apps, projects, quick actions (`Start Kali CTF Challenge`, `Run neofetch`, `sudo hire-raj`, `Download Resume`), and wallpapers.
 - **`htop` System Monitor & DevOps Telemetry** — Live top-panel **`FPS • CPU%`** pill, Rofi/Applications entry, and `htop` terminal command opening `#win-htop` with real `rAF`-measured FPS, uptime, ASCII CPU/GPU/RAM bars scaled by open windows & Matrix Rain load, DevOps/AI daemon table (`pytorch-mathvision-worker`, `onnx-isl-inference`, `sentinelnet-tgnn-ids`, `dockerd / k8s-kubelet`, etc.), and `F1` / `F5` / `F10 (Esc)` controls.
+- **`Neural_Map` (Interactive Skill & Project Graph)** — Obsidian-style zero-dependency 60 FPS force-directed canvas (`#win-neural-map`, `/#graph`) mapping `Raj Kumar`, 8 projects, 8 core skills, and achievements with hover dimming, drag-and-drop nodes, category filter pills, `Reset Layout`, bottom Inspector Bar (project `Open Case Study →` / `Live Demo ↗` and skill connected-project chips), and `prefers-reduced-motion` static settling.
 - **`Terminal` (`raj㉿kali`)** — Interactive shell with command history (`↑`/`↓`), authentic two-line Kali prompt, and an unlockable **Mini Kali CTF** that activates a 60 FPS **Matrix Rain** wallpaper canvas + persistent **`CTF ✓`** top-panel toggle (`raj_kali_ctf_solved`).
 
 ### Shareable Deep Links
@@ -79,6 +80,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `/#github` | In-OS Firefox ESR GitHub Browser |
 | `/#terminal` | `raj@kali` Terminal |
 | `/#ctf` | `raj@kali` Terminal + auto-runs `ctf` briefing |
+| `/#graph` | Focus Screen + `Neural_Map` Skill & Project Graph |
 
 ### Terminal Commands
 
@@ -86,6 +88,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | :--- | :--- |
 | `neofetch` | Displays cyan/blue Kali ASCII art side-by-side with live specs |
 | `htop` | Opens the live System Monitor & DevOps Telemetry window (`#win-htop`) |
+| `graph` / `neural-map` | Opens the interactive Obsidian-style `Neural_Map` Skill & Project Graph |
 | `raj-ai` | Launches `Ask_Raj_AI` recruiter assistant |
 | `sudo hire-raj` | Grants access and opens `Resume_CV.pdf` & `Contact.sh` side-by-side |
 | `ctf` / `nmap raj.local` / `ls -a` / `decode` / `submit` | Play the 3-step Mini Kali CTF to unlock Root Matrix Rain Mode |

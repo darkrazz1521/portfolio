@@ -192,6 +192,22 @@ const APP_ICONS = {
       <rect x="22.6" y="8" width="3.5" height="16" rx="0.8" fill="#4ade80"/>
       <line x1="6.5" y1="8.5" x2="18" y2="8.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/>
     </svg>`,
+  neural: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <rect x="3" y="3" width="26" height="26" rx="6" fill="#090c14" stroke="#dc1424" stroke-width="1.4"/>
+      <g stroke="#475569" stroke-width="1.4" stroke-linecap="round">
+        <line x1="16" y1="16" x2="9" y2="9.5"/>
+        <line x1="16" y1="16" x2="23.5" y2="10"/>
+        <line x1="16" y1="16" x2="9" y2="22.5"/>
+        <line x1="16" y1="16" x2="23.5" y2="22"/>
+        <line x1="9" y1="9.5" x2="23.5" y2="10" stroke-opacity="0.5"/>
+      </g>
+      <circle cx="16" cy="16" r="3.8" fill="#dc1424"/>
+      <circle cx="9" cy="9.5" r="2.6" fill="#2ea3f2"/>
+      <circle cx="23.5" cy="10" r="2.6" fill="#22c55e"/>
+      <circle cx="9" cy="22.5" r="2.4" fill="#f59e0b"/>
+      <circle cx="23.5" cy="22" r="2.6" fill="#2ea3f2"/>
+    </svg>`,
 };
 
 // Verified CV.pdf data
@@ -675,7 +691,108 @@ const APP_META = {
     shortLabel: 'htop',
     focusSize: { w: 740, h: 490 },
   },
+  neural: {
+    title: 'Neural_Map — Skill & Project Graph',
+    shortLabel: 'Neural_Map',
+    focusSize: { w: 860, h: 560 },
+  },
 };
+
+const NEURAL_COLORS = {
+  core: '#dc1424',
+  project: '#2ea3f2',
+  skill: '#22c55e',
+  achievement: '#f59e0b',
+};
+
+const NEURAL_BASE_NODES = [
+  // Core Hub
+  { id: 'raj', label: 'Raj Kumar', type: 'core', r: 17, desc: 'AI/ML & Full-Stack Engineer • B.Tech CSE @ LPU (CGPA 7.98)' },
+  // Projects (mapped to PROJECTS IDs)
+  { id: 'mathvision', label: 'MathVision', type: 'project', projId: 'mathvision', r: 12 },
+  { id: 'reviewsense', label: 'ReviewSense', type: 'project', projId: 'reviewsense', r: 11.5 },
+  { id: 'sentinelnet', label: 'SentinelNet', type: 'project', projId: 'sentinelnet', r: 12 },
+  { id: 'flowforge', label: 'FlowForge', type: 'project', projId: 'flowforge', r: 10.5 },
+  { id: 'phantomswarm', label: 'PhantomSwarm', type: 'project', projId: 'phantomswarm', r: 11.5 },
+  { id: 'isl-voice', label: 'ISL-Voice', type: 'project', projId: 'isl-voice', r: 11 },
+  { id: 'cadence', label: 'Cadence', type: 'project', projId: 'cadence', r: 10.5 },
+  { id: 'devyntra', label: 'Devyntra', type: 'project', projId: 'devyntra', r: 10 },
+  // Skills
+  { id: 'sk-pytorch', label: 'PyTorch', type: 'skill', r: 10.5, desc: 'Custom DenseNet, 2D Coverage Transformer & deep learning models.' },
+  { id: 'sk-onnx', label: 'ONNX', type: 'skill', r: 9.5, desc: 'INT8 quantized CPU inference pipelines (136.7 ms latency on ISL-Voice).' },
+  { id: 'sk-fastapi', label: 'FastAPI', type: 'skill', r: 10.5, desc: 'High-throughput ML & REST inference APIs (MathVision, SentinelNet, PhantomSwarm).' },
+  { id: 'sk-react', label: 'React', type: 'skill', r: 10.5, desc: 'Interactive web IDEs, SOC dashboards, PWAs & live UIs.' },
+  { id: 'sk-docker', label: 'Docker & K8s', type: 'skill', r: 10, desc: 'DevOps open minor, containerized workers & cloud-native deployment.' },
+  { id: 'sk-nestjs', label: 'NestJS / SQL', type: 'skill', r: 9.5, desc: 'Modular TypeScript REST services, BullMQ queues & PostgreSQL/MySQL.' },
+  { id: 'sk-nlp', label: 'NLP & RAG', type: 'skill', r: 10, desc: 'Embeddings, hybrid retrieval, sentiment/aspect pipelines & LLM Q&A.' },
+  { id: 'sk-cyber', label: 'Cybersecurity', type: 'skill', r: 10, desc: '0.999858 ROC-AUC network IDS ensembles & passive multi-agent OSINT.' },
+  // Achievements
+  { id: 'ach-nptel', label: 'NPTEL Top 1% (94%)', type: 'achievement', r: 11, desc: 'Ranked Top 1% among 46,098 candidates in Cloud Computing — IIT Kharagpur (Oct 2026).' },
+  { id: 'ach-lpu', label: 'LPU CSE (7.98)', type: 'achievement', r: 11, desc: 'B.Tech Computer Science & Engineering (AI & ML, DevOps minor) — since Aug 2024.' },
+];
+
+const NEURAL_EDGES = [
+  // Core Hub connections
+  ['raj', 'ach-nptel'],
+  ['raj', 'ach-lpu'],
+  ['raj', 'sk-pytorch'],
+  ['raj', 'sk-fastapi'],
+  ['raj', 'sk-react'],
+  ['raj', 'sk-docker'],
+  ['raj', 'sk-nlp'],
+  ['raj', 'sk-cyber'],
+  ['ach-nptel', 'sk-docker'],
+  ['ach-lpu', 'sk-pytorch'],
+  // Project <-> Skill verified connections
+  ['mathvision', 'sk-pytorch'],
+  ['mathvision', 'sk-onnx'],
+  ['mathvision', 'sk-fastapi'],
+  ['mathvision', 'sk-react'],
+  ['reviewsense', 'sk-nlp'],
+  ['reviewsense', 'sk-fastapi'],
+  ['sentinelnet', 'sk-pytorch'],
+  ['sentinelnet', 'sk-fastapi'],
+  ['sentinelnet', 'sk-react'],
+  ['sentinelnet', 'sk-cyber'],
+  ['flowforge', 'sk-nestjs'],
+  ['flowforge', 'sk-docker'],
+  ['phantomswarm', 'sk-fastapi'],
+  ['phantomswarm', 'sk-react'],
+  ['phantomswarm', 'sk-cyber'],
+  ['isl-voice', 'sk-pytorch'],
+  ['isl-voice', 'sk-onnx'],
+  ['isl-voice', 'sk-react'],
+  ['cadence', 'sk-react'],
+  ['devyntra', 'sk-react'],
+];
+
+function buildNeuralMapHTML() {
+  return `
+    <div class="nm-shell" data-nm-shell="1">
+      <div class="nm-toolbar">
+        <div class="nm-filters" role="group" aria-label="Filter graph nodes">
+          <button type="button" class="nm-pill is-active" data-nm-filter="all">All</button>
+          <button type="button" class="nm-pill" data-nm-filter="project">Projects</button>
+          <button type="button" class="nm-pill" data-nm-filter="skill">Skills</button>
+          <button type="button" class="nm-pill" data-nm-filter="achievement">Achievements</button>
+        </div>
+        <button type="button" class="nm-reset-btn" data-nm-reset="1">Reset Layout</button>
+      </div>
+      <div class="nm-canvas-wrap" data-nm-wrap="1">
+        <canvas class="nm-canvas" data-nm-canvas="1" aria-label="Interactive Neural Skill and Project Graph"></canvas>
+      </div>
+      <div class="nm-inspector" data-nm-inspector="1">
+        <span class="nm-ins-hint">Click any node to inspect connections • Drag to rearrange • Hover to highlight</span>
+        <span class="nm-legend" aria-hidden="true">
+          <span><i style="background:#dc1424"></i>Core</span>
+          <span><i style="background:#2ea3f2"></i>Projects</span>
+          <span><i style="background:#22c55e"></i>Skills</span>
+          <span><i style="background:#f59e0b"></i>Achievements</span>
+        </span>
+      </div>
+    </div>
+  `;
+}
 
 const HTOP_DAEMONS = [
   { pid: 1042, user: 'root', baseCpu: 4.8, baseMem: 14.2, status: 'RUN', cmd: 'pytorch-mathvision-worker --uscv --fp16' },
@@ -2264,7 +2381,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     syncTelemetryPill();
   }
 
-  // Add System Monitor (htop) entry into the Applications popover menu
+  // Add System Monitor (htop) and Neural_Map entries into Applications popover menu
   const menuListEl = activitiesMenu?.querySelector('.xfce-menu-list');
   if (menuListEl) {
     const htopMenuBtn = document.createElement('button');
@@ -2273,6 +2390,569 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     htopMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.htop}</span><span>System Monitor (htop)</span>`;
     htopMenuBtn.addEventListener('click', () => openApp('htop'));
     menuListEl.appendChild(htopMenuBtn);
+
+    const neuralMenuBtn = document.createElement('button');
+    neuralMenuBtn.type = 'button';
+    neuralMenuBtn.dataset.activityApp = 'neural';
+    neuralMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.neural}</span><span>Neural_Map (Skill Graph)</span>`;
+    neuralMenuBtn.addEventListener('click', () => openApp('neural'));
+    menuListEl.appendChild(neuralMenuBtn);
+  }
+
+  // Interactive Force-Directed Neural Skill & Project Graph Controller
+  let neuralController = null;
+
+  function bindNeuralGraph(bodyEl) {
+    const wrapEl = bodyEl.querySelector('[data-nm-wrap]');
+    const canvas = bodyEl.querySelector('[data-nm-canvas]');
+    const inspectorEl = bodyEl.querySelector('[data-nm-inspector]');
+    if (!wrapEl || !canvas || !inspectorEl) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let filterType = 'all';
+    let selectedId = null;
+    let hoveredId = null;
+    let dragNode = null;
+    let dragMoved = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let rafId = null;
+    let width = 640;
+    let height = 380;
+    let dpr = 1;
+    let energyTicks = 220;
+
+    const nodes = NEURAL_BASE_NODES.map((n) => ({ ...n, x: 0, y: 0, vx: 0, vy: 0 }));
+    const nodeById = new Map(nodes.map((n) => [n.id, n]));
+
+    // Build adjacency lookup
+    const adj = new Map();
+    nodes.forEach((n) => adj.set(n.id, new Set()));
+    NEURAL_EDGES.forEach(([a, b]) => {
+      adj.get(a)?.add(b);
+      adj.get(b)?.add(a);
+    });
+
+    function isNodeVisible(n) {
+      return filterType === 'all' || n.type === filterType;
+    }
+
+    function seedLayout() {
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const minDim = Math.min(width, height);
+      const rSkill = Math.max(58, minDim * 0.25);
+      const rProj = Math.max(92, minDim * 0.41);
+
+      const core = nodeById.get('raj');
+      if (core) {
+        core.x = cx;
+        core.y = cy;
+        core.vx = 0;
+        core.vy = 0;
+      }
+
+      const skills = nodes.filter((n) => n.type === 'skill');
+      skills.forEach((n, i) => {
+        const ang = (i / skills.length) * Math.PI * 2 - Math.PI / 2;
+        n.x = cx + Math.cos(ang) * rSkill;
+        n.y = cy + Math.sin(ang) * rSkill;
+        n.vx = 0;
+        n.vy = 0;
+      });
+
+      const projs = nodes.filter((n) => n.type === 'project');
+      projs.forEach((n, i) => {
+        const ang = (i / projs.length) * Math.PI * 2 - Math.PI / 3;
+        n.x = cx + Math.cos(ang) * rProj * (width > height * 1.15 ? 1.18 : 0.96);
+        n.y = cy + Math.sin(ang) * rProj * 0.92;
+        n.vx = 0;
+        n.vy = 0;
+      });
+
+      const achs = nodes.filter((n) => n.type === 'achievement');
+      achs.forEach((n, i) => {
+        const side = i === 0 ? -1 : 1;
+        n.x = cx + side * Math.max(66, width * 0.22);
+        n.y = cy - Math.max(46, height * 0.3);
+        n.vx = 0;
+        n.vy = 0;
+      });
+
+      if (filterType !== 'all') {
+        const vis = nodes.filter(isNodeVisible);
+        const ring = Math.max(48, Math.min(width, height) * 0.28);
+        vis.forEach((n, i) => {
+          if (vis.length === 1) {
+            n.x = cx;
+            n.y = cy;
+          } else if (vis.length === 2) {
+            n.x = cx + (i === 0 ? -ring * 0.9 : ring * 0.9);
+            n.y = cy;
+          } else {
+            const ang = (i / vis.length) * Math.PI * 2 - Math.PI / 2;
+            n.x = cx + Math.cos(ang) * ring * (width > height * 1.2 ? 1.25 : 0.95);
+            n.y = cy + Math.sin(ang) * ring * 0.88;
+          }
+          n.vx = 0;
+          n.vy = 0;
+        });
+      }
+      clampAll();
+    }
+
+    function clampAll() {
+      const padX = width < 340 ? 32 : 48;
+      const padY = 26;
+      nodes.forEach((n) => {
+        n.x = Math.max(padX, Math.min(width - padX, n.x));
+        n.y = Math.max(padY, Math.min(height - padY - 12, n.y));
+      });
+    }
+
+    function stepPhysics() {
+      const vis = nodes.filter(isNodeVisible);
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const repulse = width < 420 ? 3600 : 6200;
+      const springLen = width < 420 ? 118 : 142;
+      const springK = 0.028;
+      const grav = width < 420 ? 0.008 : 0.01;
+
+      for (let i = 0; i < vis.length; i++) {
+        const a = vis[i];
+        for (let j = i + 1; j < vis.length; j++) {
+          const b = vis[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let distSq = dx * dx + dy * dy;
+          if (distSq < 16) distSq = 16;
+          const force = repulse / distSq;
+          const dist = Math.sqrt(distSq);
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+          if (a !== dragNode) {
+            a.vx -= fx;
+            a.vy -= fy;
+          }
+          if (b !== dragNode) {
+            b.vx += fx;
+            b.vy += fy;
+          }
+        }
+      }
+
+      NEURAL_EDGES.forEach(([idA, idB]) => {
+        const a = nodeById.get(idA);
+        const b = nodeById.get(idB);
+        if (!a || !b || !isNodeVisible(a) || !isNodeVisible(b)) return;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+        const target = a.type === 'core' || b.type === 'core' ? springLen * 1.06 : springLen;
+        const f = (dist - target) * springK;
+        const fx = (dx / dist) * f;
+        const fy = (dy / dist) * f;
+        if (a !== dragNode) {
+          a.vx += fx;
+          a.vy += fy;
+        }
+        if (b !== dragNode) {
+          b.vx -= fx;
+          b.vy -= fy;
+        }
+      });
+
+      vis.forEach((n) => {
+        if (n === dragNode) return;
+        const gMult = n.type === 'core' ? 4.5 : 1;
+        n.vx += (cx - n.x) * grav * gMult;
+        n.vy += (cy - n.y) * grav * gMult;
+        n.vx *= 0.84;
+        n.vy *= 0.84;
+        const speed = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+        if (speed > 7) {
+          n.vx = (n.vx / speed) * 7;
+          n.vy = (n.vy / speed) * 7;
+        }
+        n.x += n.vx;
+        n.y += n.vy;
+      });
+      clampAll();
+    }
+
+    function draw() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      // Subtle Obsidian radial glow + dot grid
+      const grad = ctx.createRadialGradient(width * 0.5, height * 0.5, 10, width * 0.5, height * 0.5, Math.max(width, height) * 0.65);
+      grad.addColorStop(0, 'rgba(30, 41, 59, 0.28)');
+      grad.addColorStop(0.55, 'rgba(11, 15, 25, 0.12)');
+      grad.addColorStop(1, 'rgba(5, 7, 12, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.11)';
+      const step = 28;
+      for (let gx = step; gx < width; gx += step) {
+        for (let gy = step; gy < height; gy += step) {
+          ctx.fillRect(gx, gy, 1.2, 1.2);
+        }
+      }
+
+      const activeId = hoveredId || selectedId;
+      const activeNeighbors = activeId ? adj.get(activeId) : null;
+
+      // Edges
+      NEURAL_EDGES.forEach(([idA, idB]) => {
+        const a = nodeById.get(idA);
+        const b = nodeById.get(idB);
+        if (!a || !b || !isNodeVisible(a) || !isNodeVisible(b)) return;
+        const isLinked = activeId && (idA === activeId || idB === activeId);
+        const dimmed = activeId && !isLinked;
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        if (isLinked) {
+          const focusNode = nodeById.get(activeId);
+          ctx.strokeStyle = NEURAL_COLORS[focusNode?.type] || '#2ea3f2';
+          ctx.globalAlpha = 0.88;
+          ctx.lineWidth = 2.0;
+        } else {
+          ctx.strokeStyle = '#64748b';
+          ctx.globalAlpha = dimmed ? 0.1 : 0.34;
+          ctx.lineWidth = 1.05;
+        }
+        ctx.stroke();
+      });
+
+      ctx.globalAlpha = 1;
+
+      // Pass 1: Nodes
+      const compact = width < 360;
+      nodes.forEach((n) => {
+        if (!isNodeVisible(n)) return;
+        const color = NEURAL_COLORS[n.type] || '#2ea3f2';
+        const isFocused = n.id === activeId;
+        const isNeighbor = activeNeighbors?.has(n.id);
+        const dimmed = activeId && !isFocused && !isNeighbor;
+        const rad = compact ? n.r * 0.78 : n.r;
+
+        ctx.save();
+        ctx.globalAlpha = dimmed ? 0.2 : 1;
+
+        if (isFocused || n.type === 'core') {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, rad + (isFocused ? 8 : 6), 0, Math.PI * 2);
+          ctx.fillStyle = `${color}${isFocused ? '40' : '26'}`;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = isFocused ? 2.4 : 1.4;
+        ctx.strokeStyle = isFocused ? '#f8fafc' : 'rgba(248, 250, 252, 0.45)';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Pass 2: Labels on top of all circles (focused/neighbor labels drawn last)
+      const labelOrder = nodes
+        .filter(isNodeVisible)
+        .sort((a, b) => {
+          const rank = (n) =>
+            n.id === activeId ? 3 : activeNeighbors?.has(n.id) ? 2 : n.type === 'core' ? 1 : 0;
+          return rank(a) - rank(b);
+        });
+      labelOrder.forEach((n) => {
+        const isFocused = n.id === activeId;
+        const isNeighbor = activeNeighbors?.has(n.id);
+        const dimmed = activeId && !isFocused && !isNeighbor;
+        const rad = compact ? n.r * 0.78 : n.r;
+
+        ctx.save();
+        ctx.globalAlpha = dimmed ? 0.24 : 1;
+        const fontSize = n.type === 'core' ? (compact ? 9 : 12) : compact ? 7.6 : 10.2;
+        ctx.font = `${n.type === 'core' || isFocused ? '700' : '500'} ${fontSize}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const tw = ctx.measureText(n.label).width;
+        const ly = n.y + rad + 4;
+        ctx.fillStyle = 'rgba(7, 10, 18, 0.84)';
+        ctx.fillRect(n.x - tw * 0.5 - 4, ly - 1.5, tw + 8, fontSize + 3.5);
+        ctx.fillStyle = isFocused ? '#ffffff' : '#e2e8f0';
+        ctx.fillText(n.label, n.x, ly);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function updateInspector() {
+      if (!selectedId) {
+        inspectorEl.innerHTML = `
+          <span class="nm-ins-hint">Click any node to inspect connections • Drag to rearrange • Hover to highlight</span>
+          <span class="nm-legend" aria-hidden="true">
+            <span><i style="background:#dc1424"></i>Core</span>
+            <span><i style="background:#2ea3f2"></i>Projects</span>
+            <span><i style="background:#22c55e"></i>Skills</span>
+            <span><i style="background:#f59e0b"></i>Achievements</span>
+          </span>`;
+        return;
+      }
+      const node = nodeById.get(selectedId);
+      if (!node) return;
+      const color = NEURAL_COLORS[node.type] || '#2ea3f2';
+
+      if (node.type === 'project') {
+        const proj = PROJECTS.find((p) => p.id === node.projId);
+        const liveUrl = proj?.liveUrl ? String(proj.liveUrl).trim() : '';
+        inspectorEl.innerHTML = `
+          <div class="nm-ins-info">
+            <span class="nm-ins-title"><i class="nm-ins-dot" style="background:${color}"></i>${escapeHtml(proj ? proj.name : node.label)}</span>
+            <span class="nm-ins-sub">${escapeHtml(proj ? proj.tagline : '')}</span>
+          </div>
+          <div class="nm-ins-actions">
+            <button type="button" class="nm-act-btn primary" data-nm-open-proj="${escapeHtml(node.projId)}">Open Case Study →</button>
+            ${
+              liveUrl
+                ? `<a href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener noreferrer" class="nm-act-btn live">Live Demo ↗</a>`
+                : ''
+            }
+          </div>`;
+        return;
+      }
+
+      if (node.type === 'skill') {
+        const linkedProjs = Array.from(adj.get(node.id) || [])
+          .map((nid) => nodeById.get(nid))
+          .filter((n) => n && n.type === 'project');
+        const chips = linkedProjs
+          .map(
+            (p) =>
+              `<button type="button" class="nm-proj-chip" data-nm-open-proj="${escapeHtml(p.projId)}">${escapeHtml(p.label)}</button>`
+          )
+          .join('');
+        inspectorEl.innerHTML = `
+          <div class="nm-ins-info">
+            <span class="nm-ins-title"><i class="nm-ins-dot" style="background:${color}"></i>${escapeHtml(node.label)} <small>(${linkedProjs.length} connected projects)</small></span>
+            <span class="nm-ins-sub">${escapeHtml(node.desc || '')}</span>
+          </div>
+          <div class="nm-ins-chips">${chips || '<span class="nm-ins-sub">Core stack domain</span>'}</div>`;
+        return;
+      }
+
+      // Core or Achievement
+      inspectorEl.innerHTML = `
+        <div class="nm-ins-info">
+          <span class="nm-ins-title"><i class="nm-ins-dot" style="background:${color}"></i>${escapeHtml(node.label)}</span>
+          <span class="nm-ins-sub">${escapeHtml(node.desc || '')}</span>
+        </div>
+        <div class="nm-ins-actions">
+          <button type="button" class="nm-act-btn primary" data-nm-open-app="${node.type === 'achievement' ? 'resume' : 'projects'}">${node.type === 'achievement' ? 'Open Resume_CV.pdf' : 'Explore Projects'}</button>
+        </div>`;
+    }
+
+    function resize(reseed = false) {
+      const prevW = width;
+      const prevH = height;
+      const rect = wrapEl.getBoundingClientRect();
+      width = Math.max(200, Math.round(rect.width || wrapEl.clientWidth || 640));
+      height = Math.max(160, Math.round(rect.height || wrapEl.clientHeight || 360));
+      const bigResize = Math.abs(width - prevW) > 120 || Math.abs(height - prevH) > 120;
+      const shouldSeed = reseed || bigResize;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (shouldSeed) {
+        seedLayout();
+      } else {
+        clampAll();
+      }
+      if (prefersReducedMotion()) {
+        if (shouldSeed) {
+          for (let i = 0; i < 120; i++) stepPhysics();
+        }
+        draw();
+      } else {
+        energyTicks = Math.max(energyTicks, shouldSeed ? 180 : 60);
+        startLoop();
+      }
+    }
+
+    function tick() {
+      rafId = null;
+      if (!canvas.isConnected) return;
+      if (dragNode || energyTicks > 0) {
+        stepPhysics();
+        if (!dragNode) energyTicks -= 1;
+      }
+      draw();
+      if (!prefersReducedMotion() && (dragNode || energyTicks > 0)) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function startLoop() {
+      if (prefersReducedMotion()) {
+        draw();
+        return;
+      }
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function hitTest(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        if (!isNodeVisible(n)) continue;
+        const dx = mx - n.x;
+        const dy = my - n.y;
+        const hitR = n.r + 10;
+        if (dx * dx + dy * dy <= hitR * hitR) {
+          return { node: n, mx, my };
+        }
+      }
+      return { node: null, mx, my };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const { node, mx, my } = hitTest(e.clientX, e.clientY);
+      dragMoved = false;
+      if (node) {
+        dragNode = node;
+        dragOffsetX = node.x - mx;
+        dragOffsetY = node.y - my;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        if (!prefersReducedMotion()) startLoop();
+      } else {
+        selectedId = null;
+        updateInspector();
+        draw();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const { node, mx, my } = hitTest(e.clientX, e.clientY);
+      if (dragNode) {
+        dragMoved = true;
+        dragNode.x = mx + dragOffsetX;
+        dragNode.y = my + dragOffsetY;
+        dragNode.vx = 0;
+        dragNode.vy = 0;
+        clampAll();
+        if (prefersReducedMotion()) {
+          draw();
+        } else {
+          energyTicks = Math.max(energyTicks, 60);
+          startLoop();
+        }
+        return;
+      }
+      const nextHover = node ? node.id : null;
+      if (nextHover !== hoveredId) {
+        hoveredId = nextHover;
+        canvas.style.cursor = hoveredId ? 'pointer' : 'grab';
+        draw();
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!dragNode) return;
+      const released = dragNode;
+      dragNode = null;
+      canvas.style.cursor = hoveredId ? 'pointer' : 'grab';
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if released
+      }
+      if (!dragMoved) {
+        selectedId = selectedId === released.id ? null : released.id;
+        updateInspector();
+        draw();
+      } else if (!prefersReducedMotion()) {
+        energyTicks = 80;
+        startLoop();
+      }
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('pointerleave', () => {
+      if (!dragNode && hoveredId !== null) {
+        hoveredId = null;
+        draw();
+      }
+    });
+
+    bodyEl.addEventListener('click', (e) => {
+      const filterBtn = e.target.closest('[data-nm-filter]');
+      if (filterBtn) {
+        filterType = filterBtn.dataset.nmFilter;
+        bodyEl.querySelectorAll('[data-nm-filter]').forEach((b) => {
+          b.classList.toggle('is-active', b === filterBtn);
+        });
+        if (selectedId && !isNodeVisible(nodeById.get(selectedId))) {
+          selectedId = null;
+          updateInspector();
+        }
+        resize(true);
+        return;
+      }
+      if (e.target.closest('[data-nm-reset]')) {
+        selectedId = null;
+        hoveredId = null;
+        updateInspector();
+        resize(true);
+        return;
+      }
+      const projBtn = e.target.closest('[data-nm-open-proj]');
+      if (projBtn) {
+        openProjectCaseStudy(projBtn.dataset.nmOpenProj);
+        return;
+      }
+      const appBtn = e.target.closest('[data-nm-open-app]');
+      if (appBtn) {
+        openApp(appBtn.dataset.nmOpenApp);
+      }
+    });
+
+    let resizeObs = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => resize(false));
+      resizeObs.observe(wrapEl);
+    }
+
+    resize(true);
+    updateInspector();
+
+    neuralController = {
+      pause: () => stopLoop(),
+      resume: () => resize(false),
+      destroy: () => {
+        stopLoop();
+        resizeObs?.disconnect();
+        resizeObs = null;
+      },
+    };
   }
 
   // Rofi / Spotlight Quick Launcher (Ctrl + K / Cmd + K)
@@ -2385,6 +3065,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'htop system monitor cpu ram gpu fps telemetry devops top',
       iconHTML: APP_ICONS.htop,
       run: () => openApp('htop'),
+    },
+    {
+      id: 'app-neural',
+      category: 'APP',
+      label: 'Neural Skill Graph',
+      subtitle: 'Interactive Obsidian-style map of projects, skills & achievements',
+      keywords: 'neural map skill graph obsidian nodes connections projects',
+      iconHTML: APP_ICONS.neural,
+      run: () => openApp('neural'),
     },
     // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
@@ -2968,6 +3657,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     const win = windows.get(appId);
     if (!win) return;
     if (appId === 'htop') stopHtopTelemetry();
+    if (appId === 'neural') neuralController?.pause();
     win.minimized = true;
     win.el.classList.add('is-minimized');
     win.el.classList.remove('is-focused');
@@ -2982,6 +3672,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     const win = windows.get(appId);
     if (!win) return;
     if (appId === 'htop') stopHtopTelemetry();
+    if (appId === 'neural') {
+      neuralController?.destroy();
+      neuralController = null;
+    }
     audio?.windowClose?.();
     win.el.remove();
     windows.delete(appId);
@@ -3737,6 +4431,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">help</span>          show this menu\n` +
               `  <span class="term-cmd">neofetch</span>      Kali ASCII logo + live specs\n` +
               `  <span class="term-cmd">htop</span>          open live System Monitor &amp; telemetry\n` +
+              `  <span class="term-cmd">graph</span>         open Neural_Map Skill Graph (or neural-map)\n` +
               `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
               `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
               `  <span class="term-cmd">decode</span>        decode Base64 string (or base64 -d)\n` +
@@ -3799,6 +4494,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'htop':
           appendLine('Launching htop System Monitor...', 'term-hi');
           openApp('htop');
+          break;
+        case 'graph':
+        case 'neural-map':
+          appendLine('Launching Neural_Map Skill & Project Graph...', 'term-hi');
+          openApp('neural');
           break;
         case 'raj-ai':
           appendLine('Launching Ask_Raj_AI recruiter assistant...', 'term-hi');
@@ -4008,6 +4708,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return buildAskRajAIHTML();
       case 'htop':
         return buildHtopHTML();
+      case 'neural':
+        return buildNeuralMapHTML();
       default:
         return '';
     }
@@ -4028,6 +4730,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         existing.el.classList.remove('is-minimized');
         audio?.windowOpen?.();
         if (appId === 'htop') startHtopTelemetry();
+        if (appId === 'neural') neuralController?.resume();
       }
       focusWindow(appId);
       return;
@@ -4038,6 +4741,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     winEl.className = 'linux-win';
     if (appId === 'htop') {
       winEl.id = 'win-htop';
+    } else if (appId === 'neural') {
+      winEl.id = 'win-neural-map';
     }
     winEl.dataset.winApp = appId;
     winEl.dataset.spawnIdx = String(spawnCounter);
@@ -4092,6 +4797,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       bindContactForm(bodyEl);
     } else if (appId === 'htop') {
       bindHtop(bodyEl);
+    } else if (appId === 'neural') {
+      bindNeuralGraph(bodyEl);
     }
 
     windows.set(appId, {
@@ -4116,6 +4823,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     closeRofi({ restoreFocus: false });
     setMatrixMode(false);
     stopHtopTelemetry();
+    neuralController?.destroy();
+    neuralController = null;
     terminalRunner = null;
     githubController = null;
     activitiesMenu?.classList.add('hidden');
@@ -4157,6 +4866,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     if (clean === 'github') return { hash: '#github', type: 'github' };
     if (clean === 'terminal') return { hash: '#terminal', type: 'app', appId: 'terminal' };
     if (clean === 'ctf') return { hash: '#ctf', type: 'ctf' };
+    if (clean === 'graph' || clean === 'neural-map') {
+      return { hash: '#graph', type: 'app', appId: 'neural', focusMode: true };
+    }
     return null;
   }
 
