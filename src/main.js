@@ -1,12 +1,6 @@
-import gsap from 'gsap';
 import { inject } from '@vercel/analytics';
 import './style.css';
 import { SoundEngine } from './audio.js';
-import { playComicMontage } from './scenes/comicMontage.js';
-import { playMonitorDive, playMonitorRollback } from './scenes/monitorDive.js';
-import { createCorridor3D } from './scenes/corridor3D.js';
-import { playWalkOverlay } from './scenes/walkOverlay.js';
-import { initMonitorOS } from './scenes/monitorOS.js';
 
 const PRELOAD_IMAGES = [
   '/assets/eyes.webp',
@@ -18,6 +12,24 @@ const PRELOAD_IMAGES = [
   '/assets/monitor.webp',
   '/assets/monitor-person.webp',
 ];
+
+const DEEP_LINK_ROUTES = new Set([
+  'os',
+  'resume',
+  'cv',
+  'projects',
+  'contact',
+  'ai',
+  'github',
+  'terminal',
+  'ctf',
+  'graph',
+  'neural-map',
+  'promptguard',
+  'guard',
+  'pulse',
+  'commits',
+]);
 
 const preloader = document.getElementById('preloader');
 const progressFill = document.getElementById('progress-fill');
@@ -36,6 +48,9 @@ const OS_SESSION_KEY = 'raj_os_active';
 inject();
 
 const audio = new SoundEngine();
+let gsapRef = null;
+let monitorOS = null;
+let monitorOSPromise = null;
 let activeScene = null;
 let activeCorridor = null;
 let activeWalk = null;
@@ -43,7 +58,51 @@ let rollbackCleanupTimer = null;
 let autoLaunchTimer = null;
 let preloaderHideTimer = null;
 let sequenceAborted = false;
+let osEnterToken = 0;
 let userInteractedAudio = false;
+
+function normalizeHash(rawHash) {
+  return String(rawHash || '')
+    .trim()
+    .replace(/^#/, '')
+    .replace(/^\/+/, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+function hasKnownDeepLink(rawHash) {
+  const clean = normalizeHash(rawHash);
+  if (!clean) return false;
+  if (DEEP_LINK_ROUTES.has(clean)) return true;
+  return clean.startsWith('projects/');
+}
+
+function loadGsap() {
+  if (gsapRef) return Promise.resolve(gsapRef);
+  return import('gsap').then((mod) => {
+    gsapRef = mod.default || mod;
+    return gsapRef;
+  });
+}
+
+function loadMonitorOS() {
+  if (monitorOS) return Promise.resolve(monitorOS);
+  if (!monitorOSPromise) {
+    monitorOSPromise = import('./scenes/monitorOS.js')
+      .then(({ initMonitorOS }) => {
+        monitorOS = initMonitorOS(() => {
+          clearOSActive();
+          startSequence();
+        }, audio);
+        return monitorOS;
+      })
+      .catch((err) => {
+        monitorOSPromise = null;
+        throw err;
+      });
+  }
+  return monitorOSPromise;
+}
 
 function pauseIntroVideos() {
   comicVideo?.pause?.();
@@ -55,7 +114,7 @@ function prefersReducedMotion() {
 }
 
 function shouldResumeOS() {
-  if (monitorOS.parseDeepLink(window.location.hash)) {
+  if (hasKnownDeepLink(window.location.hash)) {
     return true;
   }
   if (prefersReducedMotion()) {
@@ -68,14 +127,19 @@ function shouldResumeOS() {
   }
 }
 
-function markOSActive(preferredHash = '') {
+function markOSActive(preferredHash = '', osInstance = monitorOS) {
   try {
     window.sessionStorage.setItem(OS_SESSION_KEY, '1');
   } catch {
     // Ignore storage access errors
   }
-  const route = monitorOS.parseDeepLink(preferredHash || window.location.hash);
-  const nextHash = route ? route.hash : '#os';
+  const candidateHash = preferredHash || window.location.hash;
+  const route = osInstance ? osInstance.parseDeepLink(candidateHash) : null;
+  const nextHash = route
+    ? route.hash
+    : hasKnownDeepLink(candidateHash)
+      ? `#${normalizeHash(candidateHash)}`
+      : '#os';
   if (window.location.hash.toLowerCase() !== nextHash.toLowerCase()) {
     try {
       window.history.replaceState(null, '', nextHash);
@@ -119,11 +183,6 @@ window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
 window.addEventListener('keydown', unlockAudioOnGesture);
 window.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
 
-const monitorOS = initMonitorOS(() => {
-  clearOSActive();
-  startSequence();
-}, audio);
-
 function preloadAssets() {
   let loaded = 0;
   const total = PRELOAD_IMAGES.length;
@@ -159,7 +218,7 @@ function cleanupAllIntroScenes() {
     rollbackCleanupTimer = null;
   }
   pauseIntroVideos();
-  gsap.killTweensOf(flash);
+  gsapRef?.killTweensOf?.(flash);
   if (activeScene) {
     activeScene.kill?.();
     activeScene = null;
@@ -178,10 +237,11 @@ function cleanupAllIntroScenes() {
   document.getElementById('walk-overlay')?.classList.add('hidden');
 }
 
-function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
+async function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
   sequenceAborted = true;
+  const token = ++osEnterToken;
   const resolvedHash = deepLinkHash || window.location.hash;
-  markOSActive(resolvedHash);
+
   if (!seamless) {
     cleanupAllIntroScenes();
     preloader.classList.add('hidden');
@@ -205,8 +265,12 @@ function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
     flash.style.opacity = '0';
   }
 
+  const os = await loadMonitorOS();
+  if (token !== osEnterToken) return;
+
+  markOSActive(resolvedHash, os);
   monitorOSRoot.classList.remove('hidden');
-  monitorOS.openDefault({ seamless, initialHash: resolvedHash });
+  os.openDefault({ seamless, initialHash: resolvedHash });
 
   if (seamless) {
     // Double-rAF guarantees Scene 5's identical monitor.webp frame paints before hiding #monitor-layer
@@ -225,8 +289,9 @@ function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
 
 async function startSequence({ fadePreloader = false } = {}) {
   sequenceAborted = false;
+  osEnterToken += 1;
   cleanupAllIntroScenes();
-  monitorOS.reset();
+  monitorOS?.reset();
   if (userInteractedAudio) {
     try {
       audio.init();
@@ -254,21 +319,36 @@ async function startSequence({ fadePreloader = false } = {}) {
     preloader.classList.remove('is-fading-out');
   }
 
-  // Scene 1: Comic Montage
+  // Prefetch Monitor OS chunk silently in background during intro for zero-stutter Scene 5 handoff
+  loadMonitorOS().catch(() => {});
+
+  // Scene 1: Comic Montage (lazy load comicMontage + gsap on demand)
+  const [{ playComicMontage }] = await Promise.all([
+    import('./scenes/comicMontage.js'),
+    loadGsap(),
+  ]);
+  if (sequenceAborted) return;
+
   activeScene = playComicMontage(audio);
   await activeScene.promise;
   if (sequenceAborted) return;
 
-  // Build Scene 3 in background during Scene 2
-  const corridorPromise = createCorridor3D(audio);
+  // Build Scene 3 (Three.js corridor) in background during Scene 2
+  const corridorPromise = import('./scenes/corridor3D.js').then(({ createCorridor3D }) =>
+    sequenceAborted ? null : createCorridor3D(audio)
+  );
 
   // Scene 2: Monitor Warp Dive
+  const { playMonitorDive, playMonitorRollback } = await import('./scenes/monitorDive.js');
+  if (sequenceAborted) return;
+
   activeScene = playMonitorDive(audio);
   await activeScene.promise;
   if (sequenceAborted) return;
 
   // Scene 3: 3D Corridor -> [RAJ] KUMAR Reveal (corridor3D stays intact!)
   const corridor = await corridorPromise;
+  if (!corridor) return;
   if (sequenceAborted) {
     corridor.kill();
     return;
@@ -280,6 +360,9 @@ async function startSequence({ fadePreloader = false } = {}) {
   if (sequenceAborted) return;
 
   // Scene 4: Synced Walk-Across Text Wipe on crimson Hero stage (freezes 1.0s on final pose)
+  const { playWalkOverlay } = await import('./scenes/walkOverlay.js');
+  if (sequenceAborted) return;
+
   const walk = playWalkOverlay();
   activeWalk = walk;
   activeScene = walk;
@@ -306,7 +389,7 @@ async function startSequence({ fadePreloader = false } = {}) {
   if (sequenceAborted) return;
 
   // Scene 5: Seamless Kali Linux XFCE Desktop right inside that exact same monitor.webp frame
-  enterMonitorOS({ seamless: true });
+  await enterMonitorOS({ seamless: true });
 }
 
 preloaderSkipBtn?.addEventListener('click', () => enterMonitorOS({ seamless: false }));
@@ -320,14 +403,17 @@ soundToggle.addEventListener('click', () => {
 // Prevent hidden autoplay video decode while waiting on preloader / straight-to-OS refresh
 pauseIntroVideos();
 
-window.addEventListener('hashchange', () => {
-  const route = monitorOS.parseDeepLink(window.location.hash);
-  if (!route) return;
+window.addEventListener('hashchange', async () => {
+  if (!hasKnownDeepLink(window.location.hash)) return;
+  const targetHash = window.location.hash;
   if (monitorOSRoot.classList.contains('hidden')) {
-    enterMonitorOS({ seamless: false, deepLinkHash: route.hash });
+    await enterMonitorOS({ seamless: false, deepLinkHash: targetHash });
   } else {
-    markOSActive(route.hash);
-    monitorOS.openDeepLink(route.hash);
+    const os = await loadMonitorOS();
+    const route = os.parseDeepLink(targetHash);
+    if (!route) return;
+    markOSActive(route.hash, os);
+    os.openDeepLink(route.hash);
   }
 });
 
