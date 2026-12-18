@@ -65,6 +65,13 @@ const APP_ICONS = {
       <path d="M4.2 8.2L16 17.4 27.8 8.2" fill="none" stroke="#367bf0" stroke-width="2" stroke-linejoin="round"/>
       <circle cx="25" cy="9" r="3" fill="#00d2ff"/>
     </svg>`,
+  ai: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <rect x="3" y="3" width="26" height="26" rx="7" fill="#0d1b2a" stroke="#00d2ff" stroke-width="1.5"/>
+      <path d="M16 6.8l2.2 6.4 6.4 2.2-6.4 2.2L16 24l-2.2-6.4-6.4-2.2 6.4-2.2L16 6.8z" fill="#00d2ff"/>
+      <circle cx="23.5" cy="8.8" r="1.7" fill="#367bf0"/>
+      <circle cx="8.8" cy="23.2" r="1.4" fill="#dc1424"/>
+    </svg>`,
 };
 
 // Verified CV.pdf data
@@ -397,7 +404,263 @@ const APP_META = {
     shortLabel: 'Contact',
     focusSize: { w: 540, h: 380 },
   },
+  ai: {
+    title: 'Ask_Raj_AI — Recruiter Assistant',
+    shortLabel: 'Ask_Raj_AI',
+    focusSize: { w: 690, h: 520 },
+  },
 };
+
+const AI_QUICK_PROMPTS = [
+  "Summarize Raj's AI/ML projects",
+  'Tell me about MathVision',
+  'Education & NPTEL achievement',
+  'Why hire Raj / Contact info',
+];
+
+function answerRajAI(rawQuery) {
+  const q = String(rawQuery || '').toLowerCase().trim();
+  const hasAny = (words) => words.some((w) => q.includes(w));
+
+  if (!q) {
+    return {
+      text: 'Ask me anything about Raj Kumar — projects, MathVision metrics, CGPA, NPTEL achievement, skills, internships, or contact details.',
+      actions: [],
+    };
+  }
+
+  // Specific project: MathVision
+  if (hasAny(['mathvision', 'math vision', 'hmer', 'latex', 'katex', 'sympy', 'densenet', 'uscv', 'dirichlet', 'exprate', 'auroc'])) {
+    return {
+      text:
+        "MathVision: Scientific HMER Web IDE (Nov 2026) is Raj's flagship deep learning + full-stack project:\n\n" +
+        '• Architecture: 6.6M-parameter PyTorch DenseNet + 2D Coverage Transformer trained from scratch on 247.8k images with Dual Dirichlet Evidential heads.\n' +
+        '• Benchmarks: 57.8%–67.4% ExpRate and 0.85 AUROC; Uncertainty-Guided Selective Verification (USCV) cuts decoding steps by >50% with SymPy validation.\n' +
+        '• Product: 60 FPS Bezier canvas, Mobile QR camera sync, FastAPI + ONNX inference, and React/TypeScript Web IDE with sub-millisecond KaTeX typesetting.',
+      actions: [
+        { label: 'View MathVision on GitHub', github: 'MathVision' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  // Specific project: ReviewSense
+  if (hasAny(['reviewsense', 'review sense', 'review intelligence', 'rag', 'sentiment', 'streamlit', 'infosys', 'springboard'])) {
+    return {
+      text:
+        'ReviewSense — Customer Review Intelligence Platform (May 2026), built during the Infosys Springboard Virtual Internship:\n\n' +
+        '• NLP pipelines for sentiment analysis, semantic themes, aspect detection, and feature-request classification.\n' +
+        '• Grounded RAG Q&A using embeddings, hybrid retrieval, vector search, and LLM fallback mechanisms.\n' +
+        '• Streamlit dashboard delivering sentiment trends, issue prioritization, product health scoring, and benchmarking.',
+      actions: [
+        { label: 'View ReviewSense on GitHub', github: 'ReviewSense' },
+        { label: 'Open Resume_CV.pdf', app: 'resume' },
+      ],
+    };
+  }
+
+  // Specific project: SentinelNet / IDS / Cybersecurity
+  if (hasAny(['sentinelnet', 'sentinel', 'intrusion', 'ids', 'roc-auc', 'roc', '0.999', 'shap', 'cyber', 'security', 'soc', 'xgboost', 'lightgbm'])) {
+    return {
+      text:
+        'SentinelNet — AI Network Intrusion Detection System (Mar 2026):\n\n' +
+        '• Models: Random Forest, XGBoost, LightGBM, DNN, LSTM, and autoencoder achieving 0.999858 binary ROC-AUC.\n' +
+        '• Explainability: SHAP-style attribution, risk scoring, and automated alert generation.\n' +
+        '• Real-time Stack: FastAPI + React SOC interface processing 504k+ network records at 546+ rows/sec.',
+      actions: [
+        { label: 'View SentinelNet on GitHub', github: 'SentinelNet' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  // FlowForge / PhantomSwarm / ISL-Voice
+  if (hasAny(['flowforge', 'nestjs', 'bullmq', 'queue', 'orchestration'])) {
+    return {
+      text:
+        'FlowForge is a distributed workflow and job orchestration engine built with TypeScript, NestJS REST API, BullMQ worker queues, retry policies, and PostgreSQL state persistence.',
+      actions: [
+        { label: 'View FlowForge on GitHub', github: 'FlowForge' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  if (hasAny(['phantomswarm', 'phantom', 'recon', 'bug bounty', 'multi-agent', '16-agent'])) {
+    return {
+      text:
+        'PhantomSwarm is a 16-agent (4-squad) autonomous passive reconnaissance OS featuring a live Neural Brain execution graph, CVE matching, and verifiable advisory drafting.',
+      actions: [
+        { label: 'View PhantomSwarm on GitHub', github: 'PhantomSwarm' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  if (hasAny(['isl-voice', 'isl voice', 'sign language', 'mediapipe', 'bi-lstm', 't5'])) {
+    return {
+      text:
+        'ISL-Voice is a real-time Indian Sign Language to speech translator combining MediaPipe landmarks, an INT8 quantized ONNX Bi-LSTM, and a quantized T5 decoder — running at 136.7 ms CPU latency.',
+      actions: [
+        { label: 'View ISL-Voice on GitHub', github: 'ISL-Voice' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  // Summary of AI/ML projects
+  if (hasAny(['summarize', 'summary', 'project', 'built', 'portfolio', 'ai/ml', 'ml project'])) {
+    return {
+      text:
+        "Here are Raj's top AI/ML & full-stack systems:\n\n" +
+        '1. MathVision (Nov 2026) — 6.6M-param PyTorch DenseNet + 2D Coverage Transformer HMER Web IDE (247.8k images, 57.8%–67.4% ExpRate, 0.85 AUROC, USCV >50% faster decoding).\n' +
+        '2. ReviewSense (May 2026) — NLP sentiment/aspect intelligence + grounded RAG Q&A + Streamlit dashboard.\n' +
+        '3. SentinelNet (Mar 2026) — Network IDS hitting 0.999858 ROC-AUC, SHAP explainability, 504k+ records @ 546+ rows/sec.\n' +
+        '4. Also: ISL-Voice (INT8 ONNX), FlowForge (NestJS/BullMQ/PostgreSQL), and PhantomSwarm (16-agent recon).',
+      actions: [
+        { label: 'Open Projects', app: 'projects' },
+        { label: 'Open Resume_CV.pdf', app: 'resume' },
+      ],
+    };
+  }
+
+  // Education, CGPA, NPTEL, Certifications, Achievements
+  if (hasAny(['education', 'lpu', 'lovely professional', 'cgpa', 'college', 'degree', 'school', 'dps', 'jnv', 'nptel', 'cloud', 'top 1', '94%', 'achievement', 'cert', 'oracle', 'neocolab', 'dsa', 'leetcode'])) {
+    return {
+      text:
+        'Education & Achievements:\n\n' +
+        '• B.Tech CSE (AI & ML specialization, DevOps open minor) — Lovely Professional University, Phagwara, Punjab | CGPA: 7.98 (since Aug 2024).\n' +
+        '• Intermediate — Delhi Public School, Sitamarhi: 76.4% (Apr 2022 – Mar 2023).\n' +
+        '• Matriculation — Jawahar Navodaya Vidyalaya, Khairvi: 93% (Apr 2020 – Mar 2021).\n' +
+        '• Top 1% among 46,098 candidates (94% score) in NPTEL Cloud Computing by IIT Kharagpur (Oct 2026).\n' +
+        '• Oracle Data Platform 2025 Certified Foundations Associate, NeoColab C++ & C certifications, and 70+ DSA problems solved.',
+      actions: [
+        { label: 'Open Resume_CV.pdf', app: 'resume' },
+      ],
+    };
+  }
+
+  // Internships & Training
+  if (hasAny(['intern', 'internship', 'training', 'launchpad', 'agentic', 'llm', 'work history'])) {
+    return {
+      text:
+        'Internship & Training:\n\n' +
+        '• Infosys Springboard Virtual Intern (Apr 2026) — Applied NLP/AI to customer feedback analysis via ReviewSense (preprocessing, sentiment classification, insight extraction).\n' +
+        '• AI Engineer Launchpad: Mastering LLMs and Agentic AI — LPU (Jul 2026) — Built an AI-powered text rewriting app exploring prompt engineering, API automation, and agentic workflows.',
+      actions: [
+        { label: 'Open Resume_CV.pdf', app: 'resume' },
+        { label: 'View ReviewSense on GitHub', github: 'ReviewSense' },
+      ],
+    };
+  }
+
+  // Why hire Raj / Contact info
+  if (hasAny(['hire', 'why', 'contact', 'email', 'phone', 'mobile', 'linkedin', 'github', 'reach', 'connect', 'call'])) {
+    return {
+      text:
+        'Why hire Raj?\n' +
+        'He ships complete, measured AI + Full-Stack products end-to-end — from training custom 6.6M-param PyTorch models and 0.999858 ROC-AUC IDS ensembles to deploying FastAPI + React/ONNX production UIs — backed by NPTEL Cloud Top 1% (94%) and LPU CSE CGPA 7.98.\n\n' +
+        `• Email: ${EMAIL_ADDRESS}\n` +
+        `• Phone: ${MOBILE_NUMBER}\n` +
+        `• GitHub: github.com/${GITHUB_USER}\n` +
+        '• LinkedIn: linkedin.com/in/rajkumar1521/',
+      actions: [
+        { label: 'Open Contact.sh', app: 'contact' },
+        { label: 'Open Resume_CV.pdf', app: 'resume' },
+        { label: 'Open GitHub', github: '' },
+      ],
+    };
+  }
+
+  // Docker / Kubernetes / DevOps / PyTorch / Skills / Stack
+  if (hasAny(['docker', 'kubernetes', 'k8s', 'devops', 'pytorch', 'tensorflow', 'onnx', 'fastapi', 'react', 'typescript', 'python', 'java', 'c++', 'sql', 'skill', 'stack', 'tech', 'know', 'flask', 'opencv'])) {
+    return {
+      text:
+        "Raj's core stack spans AI/ML, Full-Stack, and DevOps (open minor):\n\n" +
+        '• Languages: Python, SQL, C++, Java, TypeScript.\n' +
+        '• AI/ML: PyTorch, TensorFlow, ONNX, Scikit-learn, XGBoost, NumPy, Pandas, OpenCV, Matplotlib, LLMs, RAG.\n' +
+        '• Web & Backend: FastAPI, Flask, Streamlit, React.js.\n' +
+        '• DevOps & Platforms: Docker, Kubernetes, Git, GitHub, MySQL, Postman, Hugging Face Hub.\n\n' +
+        'Yes — he actively uses PyTorch (MathVision), ONNX (MathVision & ISL-Voice), FastAPI/React, and has a DevOps minor with Docker, Kubernetes, and NPTEL Cloud Top 1% (94%).',
+      actions: [
+        { label: 'Open Tech_Stack', app: 'stack' },
+        { label: 'View MathVision on GitHub', github: 'MathVision' },
+      ],
+    };
+  }
+
+  // Resume / CV
+  if (hasAny(['resume', 'cv', 'pdf', 'download'])) {
+    return {
+      text:
+        "You can inspect Raj's complete single-page CV right inside Atril Document Viewer (or download /assets/CV.pdf directly from its toolbar).",
+      actions: [
+        { label: 'Open Resume_CV.pdf', app: 'resume' },
+      ],
+    };
+  }
+
+  // Greeting
+  if (hasAny(['hi', 'hello', 'hey', 'hola', 'namaste', 'yo'])) {
+    return {
+      text:
+        "Hey! I'm Ask Raj AI — a zero-latency assistant grounded in Raj Kumar's verified CV and projects. Pick one of the quick prompts below or ask about Docker, PyTorch, CGPA, internships, or any project!",
+      actions: [
+        { label: 'Open Resume_CV.pdf', app: 'resume' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  // Grounded polite fallback
+  return {
+    text:
+      "I'm grounded strictly in Raj Kumar's verified portfolio profile, so I don't have information on that topic. Try one of the quick prompts below — or ask about MathVision, SentinelNet, ReviewSense, PyTorch/Docker, CGPA, NPTEL, internships, or contact info!",
+    actions: [
+      { label: 'Open Resume_CV.pdf', app: 'resume' },
+      { label: 'Open Contact.sh', app: 'contact' },
+    ],
+  };
+}
+
+function buildAskRajAIHTML() {
+  const chips = AI_QUICK_PROMPTS.map(
+    (prompt) =>
+      `<button type="button" class="ai-chip" data-ai-prompt="${escapeHtml(prompt)}">${escapeHtml(prompt)}</button>`
+  ).join('');
+
+  return `
+    <div class="ai-shell" data-ai-shell="1">
+      <div class="ai-header">
+        <div class="ai-id">
+          <span class="ai-avatar">${APP_ICONS.ai}</span>
+          <div>
+            <div class="ai-title">Ask Raj AI <span class="ai-online">● Offline KB · 0ms</span></div>
+            <div class="ai-sub">Grounded in verified CV, projects &amp; credentials</div>
+          </div>
+        </div>
+        <button type="button" class="ai-clear-btn" data-ai-clear="1">Clear</button>
+      </div>
+      <div class="ai-messages" data-ai-msgs="1">
+        <div class="ai-msg bot">
+          <div class="ai-bubble">Hi! I'm <strong>Ask Raj AI</strong>. Ask me anything about Raj Kumar's AI/ML projects, MathVision metrics, LPU CGPA, NPTEL Top 1%, skills, or contact details.</div>
+        </div>
+      </div>
+      <div class="ai-chips-bar" aria-label="Quick recruiter prompts">${chips}</div>
+      <form class="ai-input-row" data-ai-form="1">
+        <input
+          type="text"
+          class="ai-input"
+          data-ai-input="1"
+          placeholder="Ask about Docker, PyTorch, CGPA, MathVision, internships..."
+          autocomplete="off"
+          aria-label="Ask Raj AI a question"
+        />
+        <button type="submit" class="ai-send-btn">Send</button>
+      </form>
+    </div>
+  `;
+}
 
 function escapeHtml(str) {
   return String(str)
@@ -449,6 +712,7 @@ function buildIntroHTML() {
         </div>
         <div class="lx-inline-actions">
           <button type="button" class="lx-action-btn" data-open-app="projects">Projects →</button>
+          <button type="button" class="lx-action-btn ghost" data-open-app="ai">Ask Raj AI</button>
           <button type="button" class="lx-action-btn ghost" data-open-app="github">GitHub</button>
           <button type="button" class="lx-action-btn ghost" data-open-app="terminal">Terminal $_</button>
         </div>
@@ -1507,6 +1771,107 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     focusWindow(rightId);
   }
 
+  function bindAskRajAI(bodyEl) {
+    const msgsEl = bodyEl.querySelector('[data-ai-msgs]');
+    const formEl = bodyEl.querySelector('[data-ai-form]');
+    const inputEl = bodyEl.querySelector('[data-ai-input]');
+    const clearBtn = bodyEl.querySelector('[data-ai-clear]');
+    if (!msgsEl || !formEl || !inputEl) return;
+
+    let streamTimer = null;
+
+    function stopStream() {
+      if (streamTimer) {
+        window.clearInterval(streamTimer);
+        streamTimer = null;
+      }
+    }
+
+    function appendActionButtons(container, actions) {
+      if (!actions || !actions.length) return;
+      const row = document.createElement('div');
+      row.className = 'ai-actions';
+      actions.forEach((act) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-act-btn';
+        btn.textContent = act.label;
+        if (act.github !== undefined) {
+          btn.dataset.openGithub = act.github;
+        } else if (act.app) {
+          btn.dataset.openApp = act.app;
+        }
+        row.appendChild(btn);
+      });
+      container.appendChild(row);
+    }
+
+    function askQuestion(question) {
+      const trimmed = String(question || '').trim();
+      if (!trimmed) return;
+      stopStream();
+
+      const userWrap = document.createElement('div');
+      userWrap.className = 'ai-msg user';
+      const userBubble = document.createElement('div');
+      userBubble.className = 'ai-bubble';
+      userBubble.textContent = trimmed;
+      userWrap.appendChild(userBubble);
+      msgsEl.appendChild(userWrap);
+
+      const response = answerRajAI(trimmed);
+      const botWrap = document.createElement('div');
+      botWrap.className = 'ai-msg bot';
+      const botBubble = document.createElement('div');
+      botBubble.className = 'ai-bubble streaming';
+      botWrap.appendChild(botBubble);
+      msgsEl.appendChild(botWrap);
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+
+      // Fast word-by-word streaming effect (~240-360ms total)
+      const tokens = response.text.split(/(\s+)/);
+      let idx = 0;
+      const chunk = Math.max(1, Math.ceil(tokens.length / 18));
+      const stepMs = 18;
+      streamTimer = window.setInterval(() => {
+        if (!msgsEl.isConnected) {
+          stopStream();
+          return;
+        }
+        const nextEnd = Math.min(tokens.length, idx + chunk);
+        botBubble.textContent += tokens.slice(idx, nextEnd).join('');
+        idx = nextEnd;
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+        if (idx >= tokens.length) {
+          stopStream();
+          botBubble.classList.remove('streaming');
+          appendActionButtons(botWrap, response.actions);
+          msgsEl.scrollTop = msgsEl.scrollHeight;
+        }
+      }, stepMs);
+    }
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = inputEl.value;
+      inputEl.value = '';
+      askQuestion(val);
+    });
+
+    bodyEl.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-ai-prompt]');
+      if (chip) {
+        askQuestion(chip.dataset.aiPrompt);
+      }
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      stopStream();
+      msgsEl.innerHTML =
+        `<div class="ai-msg bot"><div class="ai-bubble">Chat cleared. Ask me about Raj's projects, CGPA, NPTEL achievement, skills, or contact details.</div></div>`;
+    });
+  }
+
   function bindTerminal(bodyEl) {
     const outEl = bodyEl.querySelector('[data-term-out]');
     const inputEl = bodyEl.querySelector('[data-term-in]');
@@ -1538,6 +1903,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
             `<span class="term-hi">Available commands:</span>\n` +
               `  <span class="term-cmd">help</span>          show this menu\n` +
               `  <span class="term-cmd">neofetch</span>      Kali ASCII logo + live specs\n` +
+              `  <span class="term-cmd">raj-ai</span>        open Ask_Raj_AI recruiter assistant\n` +
               `  <span class="term-cmd">sudo hire-raj</span> open Resume_CV.pdf &amp; Contact\n` +
               `  <span class="term-cmd">ls</span>            list /home/raj files\n` +
               `  <span class="term-cmd">whoami</span>        about Raj Kumar\n` +
@@ -1557,6 +1923,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'neofetch':
           appendLine(buildNeofetchHTML());
           break;
+        case 'raj-ai':
+          appendLine('Launching Ask_Raj_AI recruiter assistant...', 'term-hi');
+          openApp('ai');
+          break;
         case 'sudo hire-raj':
           appendLine(
             `<span class="term-cmd">[sudo] access granted:</span> opening Resume_CV.pdf &amp; Contact...`
@@ -1568,6 +1938,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'ls':
           appendLine(
             `<span class="term-file">Introduction.md</span>  ` +
+              `<span class="term-exec">Ask_Raj_AI.desktop</span>  ` +
               `<span class="term-dir">Projects/</span>  ` +
               `<span class="term-file">Resume_CV.pdf</span>  ` +
               `<span class="term-file">Tech_Stack.json</span>  ` +
@@ -1748,6 +2119,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return buildTerminalHTML();
       case 'contact':
         return buildContactHTML();
+      case 'ai':
+        return buildAskRajAIHTML();
       default:
         return '';
     }
@@ -1818,6 +2191,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       bindTerminal(bodyEl);
     } else if (appId === 'github') {
       bindGitHubBrowser(bodyEl);
+    } else if (appId === 'ai') {
+      bindAskRajAI(bodyEl);
     }
 
     windows.set(appId, {
