@@ -50,8 +50,15 @@ function pauseIntroVideos() {
   walkVideo?.pause?.();
 }
 
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
 function shouldResumeOS() {
   if (monitorOS.parseDeepLink(window.location.hash)) {
+    return true;
+  }
+  if (prefersReducedMotion()) {
     return true;
   }
   try {

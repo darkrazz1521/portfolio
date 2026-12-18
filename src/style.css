@@ -4324,3 +4324,34 @@ html {
   }
 }
 
+/* Accessibility: tone down non-essential UI animations for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  #preloader,
+  .os-boot-overlay,
+  .kali-wallpaper,
+  .kw-layer,
+  .os-matrix-canvas,
+  .desk-person-fg,
+  .proj-card,
+  .proj-detail,
+  .xfce-rofi-btn,
+  .xfce-telemetry-pill,
+  .xfce-ctf-badge,
+  .kali-ctx-item,
+  .nb-back-btn,
+  .nb-copy-link-btn,
+  .proj-case-btn,
+  .proj-gh-btn,
+  .proj-live-btn,
+  .boot-bar span {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .proj-card:hover {
+    transform: none;
+  }
+}
+

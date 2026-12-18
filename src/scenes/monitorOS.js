@@ -2763,6 +2763,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     };
   }
 
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+
   function syncFocusUI() {
     const active = isFocusedLayout();
     osRoot?.classList.toggle('is-screen-focused', active);
@@ -2770,9 +2774,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       if (active) {
         focusToggleBtn.innerHTML = '<span aria-hidden="true">↩</span><span>Desk View</span>';
         focusToggleBtn.title = 'Return to Desk View';
+        focusToggleBtn.setAttribute('aria-label', 'Return to Desk View');
       } else {
         focusToggleBtn.innerHTML = '<span aria-hidden="true">⛶</span><span>Focus Screen</span>';
         focusToggleBtn.title = 'Zoom into Fullscreen Kali Desktop';
+        focusToggleBtn.setAttribute('aria-label', 'Zoom into Fullscreen Kali Desktop');
       }
     }
     updateClock();
@@ -3662,12 +3668,14 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         }
         if (flagArg.toUpperCase() === CTF_FLAG.toUpperCase()) {
           markCtfSolved();
-          setMatrixMode(true);
+          const reduced = prefersReducedMotion();
+          setMatrixMode(!reduced);
           audio?.ctfUnlock?.();
           appendLine(
             `<div class="term-ctf-win">[✓] ROOT ACCESS GRANTED — CTF SOLVED!</div>` +
-              `Unlocked: <span class="term-hi">Matrix Rain Mode</span> activated on desktop.\n` +
-              `Click <span class="term-cmd">CTF ✓</span> in the top panel or run <span class="term-cmd">matrix off</span> / <span class="term-cmd">matrix on</span> anytime.`
+              (reduced
+                ? `Matrix Rain auto-start paused (prefers-reduced-motion). Click <span class="term-cmd">CTF ✓</span> or run <span class="term-cmd">matrix on</span> to enable.`
+                : `Unlocked: <span class="term-hi">Matrix Rain Mode</span> activated on desktop.\nClick <span class="term-cmd">CTF ✓</span> in the top panel or run <span class="term-cmd">matrix off</span> / <span class="term-cmd">matrix on</span> anytime.`)
           );
         } else {
           appendLine(`[✗] Invalid flag. Run 'ctf' for hints.`, 'term-err');
@@ -4040,9 +4048,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
           <span class="linux-win-title">${escapeHtml(meta.title)}</span>
         </div>
         <div class="lx-win-controls">
-          <button type="button" class="lx-ctl min" data-win-action="min" title="Minimize">_</button>
-          <button type="button" class="lx-ctl max" data-win-action="max" title="Maximize">□</button>
-          <button type="button" class="lx-ctl close" data-win-action="close" title="Close">×</button>
+          <button type="button" class="lx-ctl min" data-win-action="min" title="Minimize" aria-label="Minimize window">_</button>
+          <button type="button" class="lx-ctl max" data-win-action="max" title="Maximize" aria-label="Maximize or restore window">□</button>
+          <button type="button" class="lx-ctl close" data-win-action="close" title="Close" aria-label="Close window">×</button>
         </div>
       </header>
       <div class="linux-win-body">${getAppContentHTML(appId)}</div>
@@ -4259,7 +4267,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   if (soundTrayBtn && audio) {
     const refreshSoundLabel = () => {
       soundTrayBtn.classList.toggle('is-muted', Boolean(audio.muted));
-      soundTrayBtn.title = audio.muted ? 'Sound Muted (Click to unmute)' : 'Sound On (Click to mute)';
+      const label = audio.muted ? 'Sound Muted (Click to unmute)' : 'Sound On (Click to mute)';
+      soundTrayBtn.title = label;
+      soundTrayBtn.setAttribute('aria-label', label);
     };
     refreshSoundLabel();
     soundTrayBtn.addEventListener('click', () => {

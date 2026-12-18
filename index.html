@@ -16,7 +16,10 @@
   <meta name="twitter:title" content="Raj Kumar — AI/ML &amp; Full-Stack Engineer" />
   <meta name="twitter:description" content="Interactive 3D Cinematic Portfolio &amp; Kali Linux Desktop OS." />
   <meta name="twitter:image" content="https://darkrazz1521.vercel.app/og-preview.png" />
-  <meta name="theme-color" content="#0b111c" />
+  <meta name="theme-color" content="#0b0d14" />
+  <link rel="canonical" href="https://darkrazz1521.vercel.app/" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b111c'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23dc1424' stroke-width='3'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='28' font-weight='800' fill='%23f6f5f7' letter-spacing='-1'%3ERK%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,8 +47,8 @@
   <!-- 2. FULLSCREEN CINEMATIC INTRO STAGE -->
   <div id="intro-stage" class="hidden">
     <div class="stage-controls">
-      <button id="sound-toggle" title="Toggle Sound">SFX: ON</button>
-      <button id="skip-btn" class="skip-pill">Skip Intro →</button>
+      <button id="sound-toggle" title="Toggle Sound" aria-label="Toggle sound effects">SFX: ON</button>
+      <button id="skip-btn" class="skip-pill" aria-label="Skip cinematic intro">Skip Intro →</button>
     </div>
 
     <!-- Scene 1: Comic Montage -->
@@ -165,7 +168,7 @@
         <!-- Authentic XFCE / Kali-Dark Top Panel -->
         <header class="xfce-topbar">
           <div class="xfce-left">
-            <button type="button" id="os-activities-btn" class="xfce-apps-btn" title="Applications Menu">
+            <button type="button" id="os-activities-btn" class="xfce-apps-btn" title="Applications Menu" aria-label="Open Applications Menu">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#00d2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4 17c3-7 7-11 14-12-3 2.5-5 5.5-6 9 3-3.5 6-5 9-5-4.5 3.5-7 8-9 11.5-2.5-2.5-5-3.5-8-3.5z" />
               </svg>
@@ -199,7 +202,7 @@
               </svg>
             </span>
 
-            <button type="button" id="os-sound-tray" class="xfce-tray-btn" title="Volume">
+            <button type="button" id="os-sound-tray" class="xfce-tray-btn" title="Volume" aria-label="Mute or unmute sound">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                 <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
@@ -217,11 +220,11 @@
 
             <span id="os-clock" class="xfce-clock">00:00</span>
 
-            <button type="button" id="os-focus-toggle" class="xfce-focus-btn" title="Zoom into Fullscreen Kali Desktop">
+            <button type="button" id="os-focus-toggle" class="xfce-focus-btn" title="Zoom into Fullscreen Kali Desktop" aria-label="Toggle fullscreen Kali desktop">
               <span aria-hidden="true">⛶</span><span>Focus Screen</span>
             </button>
 
-            <button type="button" id="os-replay-btn" class="xfce-replay-btn" title="Replay Cinematic Intro">
+            <button type="button" id="os-replay-btn" class="xfce-replay-btn" title="Replay Cinematic Intro" aria-label="Replay cinematic intro">
               ↻
             </button>
           </div>

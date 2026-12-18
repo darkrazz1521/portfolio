@@ -118,13 +118,26 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 
 ---
 
+## Accessibility, PWA & SEO
+
+- **PWA Installable** — Ships `public/manifest.webmanifest` (`name`: `"Raj Kumar — AI/ML & Full-Stack Portfolio"`, `short_name`: `"Raj OS"`, `start_url`: `"/#os"`, `display`: `"standalone"`), `192×192` & `512×512` RK PNG app icons, and `apple-touch-icon`.
+- **`prefers-reduced-motion` Support** — Automatically bypasses the preloader and 3D intro straight into the Kali Linux Desktop OS, tones down non-essential CSS animations/transitions, and pauses Matrix Rain auto-start on CTF solve unless explicitly enabled via `CTF ✓` or `matrix on`.
+- **SEO & Accessibility** — Includes `public/robots.txt`, canonical URL (`https://darkrazz1521.vercel.app/`), Open Graph / Twitter preview card (`1200×630`), and `aria-label` attributes across icon-only top-bar and window controls.
+
+---
+
 ## Project Structure
 
 ```text
 ├── index.html                   # Stage markup, Kali XFCE shell, favicon, SEO & OG meta tags
 ├── package.json                 # Dependencies (three, gsap, @vercel/analytics, vite)
 ├── public/
+│   ├── manifest.webmanifest     # Standalone PWA manifest (start_url: /#os)
+│   ├── robots.txt               # Allows all crawlers
 │   ├── og-preview.png           # 1200×630 social share preview card
+│   ├── icons/
+│   │   ├── icon-192.png         # 192×192 PWA / apple-touch-icon
+│   │   └── icon-512.png         # 512×512 PWA icon
 │   └── assets/
 │       ├── CV.pdf               # Downloadable resume PDF
 │       ├── monitor.webp         # Desk monitor backdrop (2720×1530 WebP)
