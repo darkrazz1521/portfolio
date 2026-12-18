@@ -64,6 +64,7 @@ A dark **XFCE / Kali-Dark** desktop environment with draggable multi-window Chro
 - **`htop` System Monitor & DevOps Telemetry** — Live top-panel **`FPS • CPU%`** pill, Rofi/Applications entry, and `htop` terminal command opening `#win-htop` with real `rAF`-measured FPS, uptime, ASCII CPU/GPU/RAM bars scaled by open windows & Matrix Rain load, DevOps/AI daemon table (`pytorch-mathvision-worker`, `onnx-isl-inference`, `sentinelnet-tgnn-ids`, `dockerd / k8s-kubelet`, etc.), and `F1` / `F5` / `F10 (Esc)` controls.
 - **`Neural_Map` (Interactive Skill & Project Graph)** — Obsidian-style zero-dependency 60 FPS force-directed canvas (`#win-neural-map`, `/#graph`) mapping `Raj Kumar`, 8 projects, 8 core skills, and achievements with hover dimming, drag-and-drop nodes, category filter pills, `Reset Layout`, bottom Inspector Bar (project `Open Case Study →` / `Live Demo ↗` and skill connected-project chips), and `prefers-reduced-motion` static settling.
 - **`PromptGuard` (Adversarial AI Shield Sandbox)** — Interactive 3-layer defense sandbox (`#win-promptguard`, `/#promptguard`) featuring 5 one-click attack presets (`Direct Override`, `Unicode Smuggling`, `Base64 Payload`, `PII Exfiltration`, `Benign Query`), live Block Threshold slider (`0.30`–`0.90`), **Unicode X-Ray Inspector**, adversarial risk scorer (`0.00`–`0.99` with animated meter), Base64 payload decoding, and `[REDACTED]` PII scrubbing.
+- **`GitHub_Pulse` (Live Activity & Heatmap)** — Real-time telemetry window (`#win-github-pulse`, `/#pulse`) fetching `@darkrazz1521`'s `events/public` and recently updated repos with 10-minute `sessionStorage` caching (`raj_gh_pulse_cache`), `Refresh` button, offline/403 fallback snapshot, `● LIVE · GitHub API` / `● SNAPSHOT · Cached` status pill, stats strip, horizontally scrollable 16-week emerald-cyan heatmap, live commit feed, and repo cards.
 - **Voice-Controlled Kali OS (Web Speech API)** — Zero-cost top-panel mic button (`#os-voice-btn`), pulsing listening indicator, floating Voice HUD toast (`#os-voice-toast`), Rofi `Voice Command Mode (Mic)` action, and `voice` terminal command. Speak commands like `"Open Resume"`, `"Show MathVision"`, `"Start Matrix"`, `"Crimson"`, `"Open Neural Map"`, or `"Mute"` (with clean unsupported/permission fallbacks).
 - **`Terminal` (`raj㉿kali`)** — Interactive shell with command history (`↑`/`↓`), authentic two-line Kali prompt, and an unlockable **Mini Kali CTF** that activates a 60 FPS **Matrix Rain** wallpaper canvas + persistent **`CTF ✓`** top-panel toggle (`raj_kali_ctf_solved`).
 
@@ -84,6 +85,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `/#ctf` | `raj@kali` Terminal + auto-runs `ctf` briefing |
 | `/#graph` | Focus Screen + `Neural_Map` Skill & Project Graph |
 | `/#promptguard` | Focus Screen + `PromptGuard` Adversarial AI Shield Sandbox |
+| `/#pulse` | Focus Screen + `GitHub_Pulse` Live Activity & Heatmap |
 
 ### Terminal Commands
 
@@ -93,6 +95,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `htop` | Opens the live System Monitor & DevOps Telemetry window (`#win-htop`) |
 | `graph` / `neural-map` | Opens the interactive Obsidian-style `Neural_Map` Skill & Project Graph |
 | `promptguard` / `guard` | Opens the `PromptGuard` Adversarial AI Shield Sandbox |
+| `pulse` / `commits` | Opens `GitHub_Pulse` live activity feed & 16-week contribution heatmap |
 | `voice` | Toggles Voice Command Mode (zero-cost Web Speech API) |
 | `raj-ai` | Launches `Ask_Raj_AI` recruiter assistant |
 | `sudo hire-raj` | Grants access and opens `Resume_CV.pdf` & `Contact.sh` side-by-side |

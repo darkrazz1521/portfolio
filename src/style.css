@@ -2319,6 +2319,398 @@ html {
   color: #64748b;
 }
 
+/* --- App: GitHub_Pulse — Live Activity & Heatmap --- */
+.ghp-shell {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.72rem 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: #090e17;
+  color: #e2e8f0;
+}
+
+.ghp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ghp-head-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.ghp-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #00d2ff;
+}
+
+.ghp-status-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.53rem;
+  font-weight: 600;
+  padding: 0.16rem 0.46rem;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  white-space: nowrap;
+}
+
+.ghp-status-pill.is-live {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+
+.ghp-status-pill.is-cached {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fcd34d;
+}
+
+.ghp-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ghp-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  padding: 0.28rem 0.58rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ghp-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ghp-link-btn {
+  background: rgba(0, 210, 255, 0.12);
+  border-color: rgba(0, 210, 255, 0.42);
+  color: #7dd3fc;
+}
+
+.ghp-link-btn:hover {
+  background: rgba(0, 210, 255, 0.22);
+}
+
+.ghp-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.ghp-loading,
+.ghp-empty {
+  padding: 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #1e293b;
+  background: #0d1320;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.ghp-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 0.48rem;
+}
+
+.ghp-stat-card {
+  background: #0e1524;
+  border: 1px solid #1f2b40;
+  border-radius: 6px;
+  padding: 0.5rem 0.62rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.ghp-stat-langs {
+  grid-column: span 2;
+}
+
+.ghp-stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.ghp-stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.15;
+}
+
+.ghp-langs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+  margin-top: 0.12rem;
+}
+
+.ghp-lang-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: #131c2f;
+  border: 1px solid #26344d;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  color: #e2e8f0;
+}
+
+.ghp-section {
+  background: #0d1320;
+  border: 1px solid #1f2a3e;
+  border-radius: 6px;
+  padding: 0.56rem 0.66rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.44rem;
+  min-width: 0;
+}
+
+.ghp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.ghp-section-meta {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #34d399;
+}
+
+.ghp-heatmap-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.2rem;
+}
+
+.ghp-heatmap-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(16, minmax(16px, 24px));
+  gap: 5px;
+  min-width: max-content;
+}
+
+.ghp-hm-col {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.ghp-hm-cell {
+  width: 100%;
+  min-width: 16px;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.ghp-heatmap-grid .ghp-hm-cell:hover {
+  transform: scale(1.14);
+  border-color: rgba(0, 210, 255, 0.8);
+}
+
+.ghp-hm-cell.lvl-0 {
+  background: #141b2b;
+}
+
+.ghp-hm-cell.lvl-1 {
+  background: #0f4c3a;
+}
+
+.ghp-hm-cell.lvl-2 {
+  background: #0d7a5f;
+}
+
+.ghp-hm-cell.lvl-3 {
+  background: #10b981;
+}
+
+.ghp-hm-cell.lvl-4 {
+  background: #22d3ee;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.35);
+}
+
+.ghp-hm-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem;
+  color: #64748b;
+}
+
+.ghp-hm-legend .ghp-hm-cell {
+  width: 10px;
+  min-width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.ghp-commit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.ghp-commit-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.46rem;
+  border-radius: 5px;
+  background: #11192a;
+  border: 1px solid #1d283d;
+  text-decoration: none;
+  color: #e2e8f0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ghp-commit-row:hover {
+  background: #162138;
+  border-color: rgba(0, 210, 255, 0.45);
+}
+
+.ghp-repo-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  font-weight: 600;
+  padding: 0.1rem 0.36rem;
+  border-radius: 4px;
+  background: rgba(54, 123, 240, 0.18);
+  border: 1px solid rgba(54, 123, 240, 0.42);
+  color: #93c5fd;
+  white-space: nowrap;
+}
+
+.ghp-commit-msg {
+  font-size: 0.62rem;
+  color: #e2e8f0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ghp-commit-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.ghp-repos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 0.42rem;
+}
+
+.ghp-repo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 5px;
+  background: #11192a;
+  border: 1px solid #1d283d;
+  text-decoration: none;
+  color: #e2e8f0;
+  min-width: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ghp-repo-card:hover {
+  background: #162138;
+  border-color: rgba(52, 211, 153, 0.48);
+}
+
+.ghp-repo-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.61rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ghp-repo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  color: #94a3b8;
+}
+
+.ghp-repo-meta > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+}
+
+@media (max-width: 520px) {
+  .ghp-stat-langs {
+    grid-column: span 1;
+  }
+
+  .ghp-commit-row {
+    grid-template-columns: auto auto;
+    row-gap: 0.2rem;
+  }
+
+  .ghp-commit-msg {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+}
+
 /* Applications Whisker Menu */
 .xfce-menu {
   position: absolute;

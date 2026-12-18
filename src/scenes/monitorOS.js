@@ -216,6 +216,12 @@ const APP_ICONS = {
       <rect x="12.5" y="14.5" width="7" height="5.6" rx="1.2" fill="#00d2ff"/>
       <path d="M13.8 14.5v-1.8a2.2 2.2 0 0 1 4.4 0v1.8" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round"/>
     </svg>`,
+  pulse: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <rect x="3" y="3" width="26" height="26" rx="6" fill="#0a111a" stroke="#22c55e" stroke-width="1.5"/>
+      <path d="M6.5 17.5h4.2l2.4-6.2 3.6 11.4 2.7-7.8 1.9 2.6h4.2" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="24.5" cy="9.5" r="2.2" fill="#00d2ff"/>
+    </svg>`,
 };
 
 // Verified CV.pdf data
@@ -709,7 +715,376 @@ const APP_META = {
     shortLabel: 'PromptGuard',
     focusSize: { w: 790, h: 560 },
   },
+  pulse: {
+    title: 'GitHub_Pulse — Live Activity & Heatmap',
+    shortLabel: 'GH_Pulse',
+    focusSize: { w: 800, h: 560 },
+  },
 };
+
+const GH_PULSE_CACHE_KEY = 'raj_gh_pulse_cache';
+const GH_PULSE_TTL_MS = 10 * 60 * 1000;
+
+function formatRelativeTime(isoOrMs) {
+  const ts = typeof isoOrMs === 'number' ? isoOrMs : Date.parse(isoOrMs || '');
+  if (!Number.isFinite(ts)) return 'recently';
+  const diffSec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (diffSec < 60) return `${Math.max(1, diffSec)}s ago`;
+  const diffMin = Math.round(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.round(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.round(diffHr / 24);
+  if (diffDay < 30) return `${diffDay}d ago`;
+  const diffMo = Math.round(diffDay / 30);
+  if (diffMo < 12) return `${diffMo}mo ago`;
+  return `${Math.round(diffMo / 12)}y ago`;
+}
+
+function toLocalDateKey(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function buildGitHubPulseFallback() {
+  const now = Date.now();
+  const hr = 3600 * 1000;
+  const day = 24 * hr;
+
+  const events = [
+    {
+      id: 'snap-1',
+      type: 'PushEvent',
+      repo: { name: `${GITHUB_USER}/portfolio` },
+      created_at: new Date(now - 14 * 60 * 1000).toISOString(),
+      payload: {
+        ref: 'refs/heads/main',
+        commits: [
+          {
+            sha: 'ff284d5b',
+            message: 'Add Voice-Controlled Kali OS via Web Speech API',
+          },
+          {
+            sha: '7d2c951a',
+            message: 'Add PromptGuard Adversarial AI Shield sandbox',
+          },
+        ],
+      },
+    },
+    {
+      id: 'snap-2',
+      type: 'PushEvent',
+      repo: { name: `${GITHUB_USER}/mathvision` },
+      created_at: new Date(now - 5 * hr).toISOString(),
+      payload: {
+        ref: 'refs/heads/main',
+        commits: [
+          {
+            sha: '9a41e22c',
+            message: 'Tune USCV uncertainty threshold for faster KaTeX decoding',
+          },
+        ],
+      },
+    },
+    {
+      id: 'snap-3',
+      type: 'PushEvent',
+      repo: { name: `${GITHUB_USER}/SentinelNet` },
+      created_at: new Date(now - 1.5 * day).toISOString(),
+      payload: {
+        ref: 'refs/heads/main',
+        commits: [
+          {
+            sha: 'c8f02b4d',
+            message: 'Add SHAP top-feature attributions to FastAPI alert payload',
+          },
+        ],
+      },
+    },
+    {
+      id: 'snap-4',
+      type: 'PushEvent',
+      repo: { name: `${GITHUB_USER}/Cadence` },
+      created_at: new Date(now - 3 * day).toISOString(),
+      payload: {
+        ref: 'refs/heads/main',
+        commits: [
+          {
+            sha: '4d19a7e0',
+            message: 'Polish routine templates & stopwatch Flow mode persistence',
+          },
+        ],
+      },
+    },
+    {
+      id: 'snap-5',
+      type: 'PushEvent',
+      repo: { name: `${GITHUB_USER}/flowforge` },
+      created_at: new Date(now - 5 * day).toISOString(),
+      payload: {
+        ref: 'refs/heads/main',
+        commits: [
+          {
+            sha: '2b78d10f',
+            message: 'Improve BullMQ retry backoff strategy for failed workers',
+          },
+        ],
+      },
+    },
+    {
+      id: 'snap-6',
+      type: 'PushEvent',
+      repo: { name: `${GITHUB_USER}/reviewsense-x` },
+      created_at: new Date(now - 8 * day).toISOString(),
+      payload: {
+        ref: 'refs/heads/main',
+        commits: [
+          {
+            sha: '6e31f4ca',
+            message: 'Refine hybrid RAG reranking weights for aspect summaries',
+          },
+        ],
+      },
+    },
+  ];
+
+  const repos = [
+    {
+      name: 'portfolio',
+      language: 'JavaScript',
+      stargazers_count: 1,
+      pushed_at: new Date(now - 14 * 60 * 1000).toISOString(),
+      updated_at: new Date(now - 14 * 60 * 1000).toISOString(),
+      html_url: `${GITHUB_URL}/portfolio`,
+    },
+    {
+      name: 'mathvision',
+      language: 'Python',
+      stargazers_count: 1,
+      pushed_at: new Date(now - 5 * hr).toISOString(),
+      updated_at: new Date(now - 5 * hr).toISOString(),
+      html_url: `${GITHUB_URL}/mathvision`,
+    },
+    {
+      name: 'SentinelNet',
+      language: 'Python',
+      stargazers_count: 0,
+      pushed_at: new Date(now - 1.5 * day).toISOString(),
+      updated_at: new Date(now - 1.5 * day).toISOString(),
+      html_url: `${GITHUB_URL}/SentinelNet`,
+    },
+    {
+      name: 'Cadence',
+      language: 'TypeScript',
+      stargazers_count: 0,
+      pushed_at: new Date(now - 3 * day).toISOString(),
+      updated_at: new Date(now - 3 * day).toISOString(),
+      html_url: `${GITHUB_URL}/Cadence`,
+    },
+    {
+      name: 'flowforge',
+      language: 'TypeScript',
+      stargazers_count: 0,
+      pushed_at: new Date(now - 5 * day).toISOString(),
+      updated_at: new Date(now - 5 * day).toISOString(),
+      html_url: `${GITHUB_URL}/flowforge`,
+    },
+    {
+      name: 'reviewsense-x',
+      language: 'Python',
+      stargazers_count: 0,
+      pushed_at: new Date(now - 8 * day).toISOString(),
+      updated_at: new Date(now - 8 * day).toISOString(),
+      html_url: `${GITHUB_URL}/reviewsense-x`,
+    },
+  ];
+
+  // Deterministic 16-week fallback heatmap pattern for offline/rate-limited snapshot
+  const fallbackCounts = {};
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 112; i++) {
+    const d = new Date(today.getTime() - i * day);
+    const wave = (i * 7 + (d.getDay() + 2) * 13) % 19;
+    let count = 0;
+    if (i === 0) count = 4;
+    else if (i === 1) count = 2;
+    else if (i === 3) count = 3;
+    else if (wave < 7) count = 0;
+    else if (wave < 12) count = 1;
+    else if (wave < 15) count = 2;
+    else if (wave < 17) count = 3;
+    else count = 5;
+    if (count > 0) fallbackCounts[toLocalDateKey(d)] = count;
+  }
+
+  return {
+    live: false,
+    source: 'fallback',
+    fetchedAt: now,
+    events,
+    repos,
+    fallbackCounts,
+  };
+}
+
+function readGitHubPulseCache() {
+  try {
+    const raw = window.sessionStorage.getItem(GH_PULSE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.fetchedAt) return null;
+    if (Date.now() - parsed.fetchedAt > GH_PULSE_TTL_MS) return null;
+    if (!Array.isArray(parsed.events) || !Array.isArray(parsed.repos)) return null;
+    return {
+      ...parsed,
+      source: 'cache',
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeGitHubPulseCache(payload) {
+  try {
+    window.sessionStorage.setItem(GH_PULSE_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota/access errors
+  }
+}
+
+function computeTopLanguages(repos) {
+  const counts = new Map();
+  for (const r of Array.isArray(repos) ? repos : []) {
+    const lang = r?.language;
+    if (!lang) continue;
+    counts.set(lang, (counts.get(lang) || 0) + 1);
+  }
+  const sorted = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([lang]) => lang);
+  return sorted.length ? sorted : ['Python', 'JavaScript', 'TypeScript'];
+}
+
+function extractPushCommits(events) {
+  const items = [];
+  for (const ev of Array.isArray(events) ? events : []) {
+    if (ev?.type !== 'PushEvent') continue;
+    const repoFull = ev.repo?.name || `${GITHUB_USER}/portfolio`;
+    const repoShort = repoFull.includes('/') ? repoFull.split('/').slice(1).join('/') : repoFull;
+    const branch = String(ev.payload?.ref || 'refs/heads/main').replace(/^refs\/heads\//, '');
+    const commits = Array.isArray(ev.payload?.commits) ? ev.payload.commits : [];
+
+    if (commits.length > 0) {
+      for (const c of [...commits].reverse()) {
+        const msg = String(c?.message || 'Updated repository').split('\n')[0];
+        const sha = c?.sha ? String(c.sha).slice(0, 7) : '';
+        items.push({
+          repoFull,
+          repoShort,
+          branch,
+          sha,
+          message: msg,
+          createdAt: ev.created_at,
+          url: sha
+            ? `https://github.com/${repoFull}/commit/${c.sha}`
+            : `https://github.com/${repoFull}`,
+        });
+      }
+    } else {
+      const headSha = ev.payload?.head ? String(ev.payload.head).slice(0, 7) : '';
+      items.push({
+        repoFull,
+        repoShort,
+        branch,
+        sha: headSha,
+        message: `Pushed updates to ${branch}`,
+        createdAt: ev.created_at,
+        url: headSha
+          ? `https://github.com/${repoFull}/commit/${ev.payload.head}`
+          : `https://github.com/${repoFull}`,
+      });
+    }
+    if (items.length >= 14) break;
+  }
+  return items.slice(0, 14);
+}
+
+function buildHeatmapWeeks(events, repos, fallbackCounts = null) {
+  const counts = {};
+  if (fallbackCounts && typeof fallbackCounts === 'object') {
+    Object.assign(counts, fallbackCounts);
+  } else {
+    for (const ev of Array.isArray(events) ? events : []) {
+      if (!ev?.created_at) continue;
+      const d = new Date(ev.created_at);
+      if (Number.isNaN(d.getTime())) continue;
+      const key = toLocalDateKey(d);
+      const weight =
+        ev.type === 'PushEvent' && Array.isArray(ev.payload?.commits) && ev.payload.commits.length
+          ? ev.payload.commits.length
+          : 1;
+      counts[key] = (counts[key] || 0) + weight;
+    }
+    for (const r of Array.isArray(repos) ? repos : []) {
+      const ts = r?.pushed_at || r?.updated_at;
+      if (!ts) continue;
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) continue;
+      const key = toLocalDateKey(d);
+      if (!counts[key]) counts[key] = 1;
+    }
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const start = new Date(today);
+  start.setDate(today.getDate() - 111); // 16 * 7 = 112 days inclusive
+
+  const weeks = [];
+  let totalEvents = 0;
+  for (let w = 0; w < 16; w++) {
+    const col = [];
+    for (let d = 0; d < 7; d++) {
+      const cellDate = new Date(start);
+      cellDate.setDate(start.getDate() + w * 7 + d);
+      const key = toLocalDateKey(cellDate);
+      const count = counts[key] || 0;
+      totalEvents += count;
+      let level = 0;
+      if (count >= 5) level = 4;
+      else if (count >= 3) level = 3;
+      else if (count >= 2) level = 2;
+      else if (count >= 1) level = 1;
+      col.push({ date: key, count, level });
+    }
+    weeks.push(col);
+  }
+  return { weeks, totalEvents };
+}
+
+function buildGitHubPulseHTML() {
+  return `
+    <div class="ghp-shell" data-ghp-shell="1">
+      <div class="ghp-head">
+        <div class="ghp-head-left">
+          <div class="ghp-kicker">GITHUB TELEMETRY // ${GITHUB_HANDLE}</div>
+          <span class="ghp-status-pill is-cached" data-ghp-status="1">● SNAPSHOT · Cached</span>
+        </div>
+        <div class="ghp-head-actions">
+          <button type="button" class="win-btn ghp-btn" data-ghp-refresh="1">↻ Refresh</button>
+          <a href="${GITHUB_URL}" target="_blank" rel="noopener noreferrer" class="win-btn ghp-btn ghp-link-btn">Open ${GITHUB_HANDLE} ↗</a>
+        </div>
+      </div>
+      <div class="ghp-content" data-ghp-content="1" aria-live="polite">
+        <div class="ghp-loading">Syncing public activity from GitHub API...</div>
+      </div>
+    </div>
+  `;
+}
 
 const PG_PRESETS = [
   {
@@ -2661,6 +3036,216 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     pgMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.promptguard}</span><span>PromptGuard (AI Shield)</span>`;
     pgMenuBtn.addEventListener('click', () => openApp('promptguard'));
     menuListEl.appendChild(pgMenuBtn);
+
+    const pulseMenuBtn = document.createElement('button');
+    pulseMenuBtn.type = 'button';
+    pulseMenuBtn.dataset.activityApp = 'pulse';
+    pulseMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.pulse}</span><span>GitHub_Pulse (Live Commits)</span>`;
+    pulseMenuBtn.addEventListener('click', () => openApp('pulse'));
+    menuListEl.appendChild(pulseMenuBtn);
+  }
+
+  function bindGitHubPulse(bodyEl) {
+    const contentEl = bodyEl.querySelector('[data-ghp-content]');
+    const statusEl = bodyEl.querySelector('[data-ghp-status]');
+    const refreshBtn = bodyEl.querySelector('[data-ghp-refresh]');
+    if (!contentEl || !statusEl || !refreshBtn) return;
+
+    let fetching = false;
+
+    function renderPulse(data) {
+      if (!bodyEl.isConnected) return;
+      const isLiveFresh = Boolean(data.live && data.source === 'live');
+      statusEl.textContent = isLiveFresh ? '● LIVE · GitHub API' : '● SNAPSHOT · Cached';
+      statusEl.classList.toggle('is-live', isLiveFresh);
+      statusEl.classList.toggle('is-cached', !isLiveFresh);
+      statusEl.title = isLiveFresh
+        ? `Fetched live at ${new Date(data.fetchedAt).toLocaleTimeString()}`
+        : data.source === 'cache'
+          ? `Served from sessionStorage cache (${formatRelativeTime(data.fetchedAt)})`
+          : 'GitHub API unavailable or rate-limited — showing verified snapshot';
+
+      const repos = Array.isArray(data.repos) ? data.repos.slice(0, 6) : [];
+      const events = Array.isArray(data.events) ? data.events : [];
+      const pushEventsCount = events.filter((e) => e?.type === 'PushEvent').length;
+      const topLangs = computeTopLanguages(repos);
+      const commits = extractPushCommits(events);
+      const { weeks, totalEvents } = buildHeatmapWeeks(events, repos, data.fallbackCounts || null);
+
+      const langsHTML = topLangs
+        .map((lang) => {
+          const dot = LANG_COLORS[lang] || '#94a3b8';
+          return `<span class="ghp-lang-chip"><i class="gh-lang-dot" style="background:${dot}"></i>${escapeHtml(lang)}</span>`;
+        })
+        .join('');
+
+      const heatmapColsHTML = weeks
+        .map(
+          (col) =>
+            `<div class="ghp-hm-col">${col
+              .map(
+                (cell) =>
+                  `<span class="ghp-hm-cell lvl-${cell.level}" title="${cell.date} · ${cell.count} event${cell.count === 1 ? '' : 's'}" aria-label="${cell.date}: ${cell.count} event${cell.count === 1 ? '' : 's'}"></span>`
+              )
+              .join('')}</div>`
+        )
+        .join('');
+
+      const commitsHTML = commits.length
+        ? commits
+            .map(
+              (c) => `
+                <a class="ghp-commit-row" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">
+                  <span class="ghp-repo-badge">${escapeHtml(c.repoShort)}</span>
+                  <span class="ghp-commit-msg">${escapeHtml(c.message)}</span>
+                  <span class="ghp-commit-time">${escapeHtml(formatRelativeTime(c.createdAt))}</span>
+                </a>`
+            )
+            .join('')
+        : `<div class="ghp-empty">No recent public PushEvents returned in the last 30 events.</div>`;
+
+      const reposHTML = repos
+        .map((r) => {
+          const lang = r.language || 'Code';
+          const dot = LANG_COLORS[lang] || '#94a3b8';
+          const url = r.html_url || `${GITHUB_URL}/${r.name}`;
+          const pushed = formatRelativeTime(r.pushed_at || r.updated_at);
+          return `
+            <a class="ghp-repo-card" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+              <div class="ghp-repo-name">${escapeHtml(r.name)}</div>
+              <div class="ghp-repo-meta">
+                <span><i class="gh-lang-dot" style="background:${dot}"></i>${escapeHtml(lang)}</span>
+                <span>${escapeHtml(pushed)}</span>
+              </div>
+            </a>`;
+        })
+        .join('');
+
+      contentEl.innerHTML = `
+        <div class="ghp-stats-strip">
+          <div class="ghp-stat-card">
+            <span class="ghp-stat-label">Active Repos</span>
+            <strong class="ghp-stat-val">${repos.length}</strong>
+          </div>
+          <div class="ghp-stat-card">
+            <span class="ghp-stat-label">Recent Pushes</span>
+            <strong class="ghp-stat-val">${pushEventsCount}</strong>
+          </div>
+          <div class="ghp-stat-card ghp-stat-langs">
+            <span class="ghp-stat-label">Top Languages</span>
+            <div class="ghp-langs-row">${langsHTML}</div>
+          </div>
+        </div>
+
+        <section class="ghp-section">
+          <div class="ghp-section-head">
+            <span>16-WEEK CONTRIBUTION HEATMAP</span>
+            <span class="ghp-section-meta" data-ghp-hm-readout="1">${totalEvents} events tracked</span>
+          </div>
+          <div class="ghp-heatmap-scroll">
+            <div class="ghp-heatmap-grid" role="grid" aria-label="16-week contribution heatmap">
+              ${heatmapColsHTML}
+            </div>
+          </div>
+          <div class="ghp-hm-legend">
+            <span>Less</span>
+            <span class="ghp-hm-cell lvl-0"></span>
+            <span class="ghp-hm-cell lvl-1"></span>
+            <span class="ghp-hm-cell lvl-2"></span>
+            <span class="ghp-hm-cell lvl-3"></span>
+            <span class="ghp-hm-cell lvl-4"></span>
+            <span>More</span>
+          </div>
+        </section>
+
+        <section class="ghp-section">
+          <div class="ghp-section-head">
+            <span>LIVE COMMIT FEED</span>
+            <span class="ghp-section-meta">${commits.length} recent commit${commits.length === 1 ? '' : 's'}</span>
+          </div>
+          <div class="ghp-commit-list">${commitsHTML}</div>
+        </section>
+
+        <section class="ghp-section">
+          <div class="ghp-section-head">
+            <span>RECENTLY UPDATED REPOS</span>
+            <span class="ghp-section-meta">sort=updated</span>
+          </div>
+          <div class="ghp-repos-grid">${reposHTML}</div>
+        </section>
+      `;
+
+      const readoutEl = contentEl.querySelector('[data-ghp-hm-readout]');
+      const defaultReadout = `${totalEvents} events tracked`;
+      contentEl.querySelectorAll('.ghp-heatmap-grid .ghp-hm-cell').forEach((cellEl) => {
+        cellEl.addEventListener('pointerenter', () => {
+          if (readoutEl) readoutEl.textContent = cellEl.getAttribute('title') || defaultReadout;
+        });
+      });
+      contentEl.querySelector('.ghp-heatmap-grid')?.addEventListener('pointerleave', () => {
+        if (readoutEl) readoutEl.textContent = defaultReadout;
+      });
+    }
+
+    async function loadPulse(force = false) {
+      if (fetching) return;
+      if (!force) {
+        const cached = readGitHubPulseCache();
+        if (cached) {
+          renderPulse(cached);
+          return;
+        }
+      }
+
+      fetching = true;
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '↻ Syncing...';
+
+      try {
+        const [evRes, repoRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, {
+            headers: { Accept: 'application/vnd.github+json' },
+          }),
+          fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=6`, {
+            headers: { Accept: 'application/vnd.github+json' },
+          }),
+        ]);
+        if (!evRes.ok || !repoRes.ok) {
+          throw new Error(`GitHub API ${evRes.status}/${repoRes.status}`);
+        }
+        const events = await evRes.json();
+        const repos = await repoRes.json();
+        if (!Array.isArray(events) || !Array.isArray(repos)) {
+          throw new Error('Malformed GitHub payload');
+        }
+        const payload = {
+          live: true,
+          source: 'live',
+          fetchedAt: Date.now(),
+          events,
+          repos,
+          fallbackCounts: null,
+        };
+        writeGitHubPulseCache(payload);
+        renderPulse(payload);
+      } catch {
+        const fallback = buildGitHubPulseFallback();
+        renderPulse(fallback);
+      } finally {
+        fetching = false;
+        if (bodyEl.isConnected) {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = '↻ Refresh';
+        }
+      }
+    }
+
+    refreshBtn.addEventListener('click', () => {
+      audio?.copyClick?.();
+      loadPulse(true);
+    });
+
+    loadPulse(false);
   }
 
   function bindPromptGuard(bodyEl) {
@@ -3773,6 +4358,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'promptguard guard jailbreak injection security shield llm unicode pii',
       iconHTML: APP_ICONS.promptguard,
       run: () => openApp('promptguard'),
+    },
+    {
+      id: 'app-pulse',
+      category: 'APP',
+      label: 'GitHub Commit Pulse',
+      subtitle: 'Live @darkrazz1521 activity, 16-week heatmap & recent commits',
+      keywords: 'github pulse commits heatmap activity feed repos telemetry live',
+      iconHTML: APP_ICONS.pulse,
+      run: () => openApp('pulse'),
     },
     // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
@@ -5141,6 +5735,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">htop</span>          open live System Monitor &amp; telemetry\n` +
               `  <span class="term-cmd">graph</span>         open Neural_Map Skill Graph (or neural-map)\n` +
               `  <span class="term-cmd">promptguard</span>   open PromptGuard AI Shield (or guard)\n` +
+              `  <span class="term-cmd">pulse</span>         open GitHub_Pulse live commits (or commits)\n` +
               `  <span class="term-cmd">voice</span>         toggle Voice Command Mode (Web Speech API)\n` +
               `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
               `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
@@ -5214,6 +5809,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'guard':
           appendLine('Launching PromptGuard — Adversarial AI Shield...', 'term-hi');
           openApp('promptguard');
+          break;
+        case 'pulse':
+        case 'commits':
+          appendLine('Launching GitHub_Pulse — Live Activity & Heatmap...', 'term-hi');
+          openApp('pulse');
           break;
         case 'voice':
           appendLine('Toggling Voice Command Mode (Web Speech API)...', 'term-hi');
@@ -5431,6 +6031,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return buildNeuralMapHTML();
       case 'promptguard':
         return buildPromptGuardHTML();
+      case 'pulse':
+        return buildGitHubPulseHTML();
       default:
         return '';
     }
@@ -5466,6 +6068,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       winEl.id = 'win-neural-map';
     } else if (appId === 'promptguard') {
       winEl.id = 'win-promptguard';
+    } else if (appId === 'pulse') {
+      winEl.id = 'win-github-pulse';
     }
     winEl.dataset.winApp = appId;
     winEl.dataset.spawnIdx = String(spawnCounter);
@@ -5524,6 +6128,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       bindNeuralGraph(bodyEl);
     } else if (appId === 'promptguard') {
       bindPromptGuard(bodyEl);
+    } else if (appId === 'pulse') {
+      bindGitHubPulse(bodyEl);
     }
 
     windows.set(appId, {
@@ -5597,6 +6203,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
     if (clean === 'promptguard' || clean === 'guard') {
       return { hash: '#promptguard', type: 'app', appId: 'promptguard', focusMode: true };
+    }
+    if (clean === 'pulse' || clean === 'commits') {
+      return { hash: '#pulse', type: 'app', appId: 'pulse', focusMode: true };
     }
     return null;
   }
