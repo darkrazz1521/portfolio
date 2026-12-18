@@ -2604,6 +2604,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && cleanModeOpen) {
+        e.preventDefault();
+        dismissCleanMode();
+        return;
+      }
       if (e.key === 'Escape' && tourRunning) {
         e.preventDefault();
         cancelAutoTour();
@@ -4450,6 +4455,17 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       },
     },
     {
+      id: 'act-clean',
+      category: 'ACTION',
+      label: 'Clean Recruiter Mode (Light View)',
+      subtitle: 'Apple / Notion-style minimalist light portfolio (#clean)',
+      keywords: 'clean simple light mode recruiter minimal apple notion cv resume hr',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><line x1="10" y1="2.2" x2="10" y2="4.2"/><line x1="10" y1="15.8" x2="10" y2="17.8"/><line x1="2.2" y1="10" x2="4.2" y2="10"/><line x1="15.8" y1="10" x2="17.8" y2="10"/><line x1="4.5" y1="4.5" x2="5.9" y2="5.9"/><line x1="14.1" y1="14.1" x2="15.5" y2="15.5"/><line x1="15.5" y1="4.5" x2="14.1" y2="5.9"/><line x1="5.9" y1="14.1" x2="4.5" y2="15.5"/></svg>`,
+      run: () => {
+        launchCleanMode();
+      },
+    },
+    {
       id: 'act-replay',
       category: 'ACTION',
       label: 'Replay Cinematic Intro',
@@ -4611,6 +4627,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   let autoTourMod = null;
   let tourRunning = false;
   let tourBtn = null;
+  let cleanModeMod = null;
+  let cleanModeOpen = false;
+  let cleanBtn = null;
 
   // Inject subtle Search / ⌘K pill into the Kali Top Panel next to Applications
   if (activitiesBtn && activitiesBtn.parentElement) {
@@ -4648,6 +4667,95 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         launchAutoTour();
       }
     });
+
+    // Mount compact ☀ Simple View pill beside ▶ Tour (lazy-loads src/features/cleanMode.js)
+    cleanBtn = document.createElement('button');
+    cleanBtn.type = 'button';
+    cleanBtn.id = 'os-clean-btn';
+    cleanBtn.className = 'xfce-clean-btn';
+    cleanBtn.textContent = '☀ Simple View';
+    cleanBtn.title = 'Switch to Clean Recruiter Mode (Light View)';
+    cleanBtn.setAttribute('aria-label', 'Switch to Clean Recruiter Mode');
+    tourBtn.insertAdjacentElement('afterend', cleanBtn);
+    cleanBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (cleanModeOpen) {
+        dismissCleanMode();
+      } else {
+        launchCleanMode();
+      }
+    });
+  }
+
+  function syncCleanUI(active) {
+    cleanModeOpen = Boolean(active);
+    if (cleanBtn) {
+      cleanBtn.classList.toggle('is-active', cleanModeOpen);
+    }
+  }
+
+  function dismissCleanMode() {
+    cleanModeMod?.closeCleanMode?.();
+    syncCleanUI(false);
+  }
+
+  async function launchCleanMode() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    cancelAutoTour();
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = cleanModeMod || (await import('../features/cleanMode.js'));
+      cleanModeMod = mod;
+      mod.openCleanMode({
+        name: 'Raj Kumar',
+        headline: 'AI/ML, Full-Stack & DevOps Engineer · B.Tech CSE, LPU',
+        summary:
+          'Building uncertainty-aware deep learning systems, RAG pipelines, cybersecurity ML models, and responsive full-stack web applications.',
+        email: EMAIL_ADDRESS,
+        phone: MOBILE_NUMBER,
+        githubUrl: GITHUB_URL,
+        githubHandle: GITHUB_HANDLE,
+        linkedinUrl: LINKEDIN_URL,
+        cvUrl: CV_PDF_URL,
+        badges: [
+          'NPTEL Top 1% (94%)',
+          'Oracle Data Platform 2025',
+          'CGPA 7.98',
+          '70+ DSA Solved',
+        ],
+        projects: PROJECTS,
+        skillGroups: [
+          {
+            title: 'AI / ML & NLP',
+            items: ['PyTorch', 'TensorFlow', 'Scikit-learn', 'XGBoost', 'OpenCV', 'ONNX', 'LLMs & RAG', 'SymPy'],
+          },
+          {
+            title: 'Full-Stack & Systems',
+            items: ['Python', 'TypeScript', 'Java', 'C++', 'SQL', 'FastAPI', 'Flask', 'React.js', 'NestJS', 'Streamlit'],
+          },
+          {
+            title: 'DevOps & Cloud',
+            items: ['Git', 'GitHub', 'Docker & K8s', 'MySQL', 'PostgreSQL', 'Postman', 'Hugging Face Hub', 'Vercel / Netlify'],
+          },
+          {
+            title: 'Cybersecurity',
+            items: ['Network IDS (0.999858 AUC)', 'SHAP Explainability', 'Anomaly Detection', 'Passive OSINT', 'Prompt Injection Defense'],
+          },
+        ],
+        education: EDUCATION,
+        training: TRAINING,
+        certifications: CERTIFICATIONS,
+        achievements: ACHIEVEMENTS,
+        openContact: () => openApp('contact'),
+        openCaseStudy: (projId) => openProjectCaseStudy(projId),
+        playTick: () => audio?.copyClick?.(),
+        onStateChange: syncCleanUI,
+      });
+    } catch {
+      syncCleanUI(false);
+    }
   }
 
   function syncTourUI(active) {
@@ -5813,6 +5921,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">promptguard</span>   open PromptGuard AI Shield (or guard)\n` +
               `  <span class="term-cmd">pulse</span>         open GitHub_Pulse live commits (or commits)\n` +
               `  <span class="term-cmd">tour</span>          start 5-stop Guided Recruiter Auto-Tour\n` +
+              `  <span class="term-cmd">clean</span>         open Clean Recruiter Mode (or simple)\n` +
               `  <span class="term-cmd">voice</span>         toggle Voice Command Mode (Web Speech API)\n` +
               `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
               `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
@@ -5895,6 +6004,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'tour':
           appendLine('Starting 5-stop Guided Recruiter Tour...', 'term-hi');
           launchAutoTour();
+          break;
+        case 'clean':
+        case 'simple':
+          appendLine('Opening Clean Recruiter Mode (Light View)...', 'term-hi');
+          launchCleanMode();
           break;
         case 'voice':
           appendLine('Toggling Voice Command Mode (Web Speech API)...', 'term-hi');
@@ -6234,6 +6348,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     closeContextMenu();
     closeRofi({ restoreFocus: false });
     cancelAutoTour();
+    dismissCleanMode();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
@@ -6289,6 +6404,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     if (clean === 'pulse' || clean === 'commits') {
       return { hash: '#pulse', type: 'app', appId: 'pulse', focusMode: true };
     }
+    if (clean === 'clean' || clean === 'simple') {
+      return { hash: '#clean', type: 'clean' };
+    }
     return null;
   }
 
@@ -6321,6 +6439,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
     if (route.type === 'ctf') {
       runTerminalCommand('ctf');
+      return true;
+    }
+    if (route.type === 'clean') {
+      openApp('intro');
+      launchCleanMode();
       return true;
     }
     return false;

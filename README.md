@@ -66,6 +66,7 @@ A dark **XFCE / Kali-Dark** desktop environment with draggable multi-window Chro
 - **`PromptGuard` (Adversarial AI Shield Sandbox)** — Interactive 3-layer defense sandbox (`#win-promptguard`, `/#promptguard`) featuring 5 one-click attack presets (`Direct Override`, `Unicode Smuggling`, `Base64 Payload`, `PII Exfiltration`, `Benign Query`), live Block Threshold slider (`0.30`–`0.90`), **Unicode X-Ray Inspector**, adversarial risk scorer (`0.00`–`0.99` with animated meter), Base64 payload decoding, and `[REDACTED]` PII scrubbing.
 - **`GitHub_Pulse` (Live Activity & Heatmap)** — Real-time telemetry window (`#win-github-pulse`, `/#pulse`) fetching `@darkrazz1521`'s `events/public` and recently updated repos with 10-minute `sessionStorage` caching (`raj_gh_pulse_cache`), `Refresh` button, offline/403 fallback snapshot, `● LIVE · GitHub API` / `● SNAPSHOT · Cached` status pill, stats strip, horizontally scrollable 16-week emerald-cyan heatmap, live commit feed, and repo cards.
 - **Guided Recruiter Auto-Tour (`▶ Tour`)** — Lazy-loaded 5-stop auto-pilot walkthrough ([src/features/autoTour.js](src/features/autoTour.js), ~35s total) cycling through `Introduction.md`, `MathVision` Case Study, `Neural_Map`, `PromptGuard`, and `Resume_CV.pdf` with a floating Tour HUD pill (`Prev`, `Pause / Resume`, `Next`, `Exit (Esc)`).
+- **Clean Recruiter Mode (`☀ Simple View` / `/#clean`)** — Lazy-loaded Apple/Notion-style light-mode portfolio overlay ([src/features/cleanMode.js](src/features/cleanMode.js)) featuring sticky minimal navigation, verified CV highlights, 2-column projects grid (with `Live Demo ↗`, `GitHub ↗`, and `Case Study in OS →`), grouped skills matrix, experience/education timeline, and direct contact footer.
 - **Voice-Controlled Kali OS (Web Speech API)** — Zero-cost top-panel mic button (`#os-voice-btn`), pulsing listening indicator, floating Voice HUD toast (`#os-voice-toast`), Rofi `Voice Command Mode (Mic)` action, and `voice` terminal command. Speak commands like `"Open Resume"`, `"Show MathVision"`, `"Start Matrix"`, `"Crimson"`, `"Open Neural Map"`, or `"Mute"` (with clean unsupported/permission fallbacks).
 - **`Terminal` (`raj㉿kali`)** — Interactive shell with command history (`↑`/`↓`), authentic two-line Kali prompt, and an unlockable **Mini Kali CTF** that activates a 60 FPS **Matrix Rain** wallpaper canvas + persistent **`CTF ✓`** top-panel toggle (`raj_kali_ctf_solved`).
 
@@ -87,6 +88,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `/#graph` | Focus Screen + `Neural_Map` Skill & Project Graph |
 | `/#promptguard` | Focus Screen + `PromptGuard` Adversarial AI Shield Sandbox |
 | `/#pulse` | Focus Screen + `GitHub_Pulse` Live Activity & Heatmap |
+| `/#clean` or `/#simple` | Clean Recruiter Mode (light-mode Apple/Notion-style portfolio) |
 
 ### Terminal Commands
 
@@ -98,6 +100,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `promptguard` / `guard` | Opens the `PromptGuard` Adversarial AI Shield Sandbox |
 | `pulse` / `commits` | Opens `GitHub_Pulse` live activity feed & 16-week contribution heatmap |
 | `tour` | Launches the lazy-loaded 5-stop Guided Recruiter Auto-Tour (~35s) |
+| `clean` / `simple` | Switches to Clean Recruiter Mode (light-mode portfolio overlay) |
 | `voice` | Toggles Voice Command Mode (zero-cost Web Speech API) |
 | `raj-ai` | Launches `Ask_Raj_AI` recruiter assistant |
 | `sudo hire-raj` | Grants access and opens `Resume_CV.pdf` & `Contact.sh` side-by-side |

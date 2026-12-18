@@ -29,6 +29,8 @@ const DEEP_LINK_ROUTES = new Set([
   'guard',
   'pulse',
   'commits',
+  'clean',
+  'simple',
 ]);
 
 const preloader = document.getElementById('preloader');
