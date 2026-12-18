@@ -10,6 +10,9 @@ const MOBILE_TEL = '+919693451773';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/rajkumar1521/';
 const CV_PDF_URL = '/assets/CV.pdf';
 const WALLPAPER_STORAGE_KEY = 'raj_kali_wallpaper';
+const CTF_STORAGE_KEY = 'raj_kali_ctf_solved';
+const CTF_FLAG = 'FLAG{HIRE_RAJ_2027}';
+const CTF_FLAG_B64 = 'RkxBR3tISVJFX1JBSl8yMDI3fQ==';
 
 const WALLPAPERS = [
   { id: 'kali', label: 'Kali Blue', swatch: '#367bf0', aliases: ['kali', 'blue', 'kali-blue', 'default'] },
@@ -1536,6 +1539,173 @@ export function initMonitorOS(onReplayIntro, audio = null) {
 
   applyWallpaper(loadSavedWallpaper(), false);
 
+  // Mini Kali CTF ("Hack the Portfolio") + 60 FPS Matrix Rain Canvas
+  let ctfSolved = false;
+  try {
+    ctfSolved = window.localStorage.getItem(CTF_STORAGE_KEY) === '1';
+  } catch {
+    ctfSolved = false;
+  }
+
+  let matrixActive = false;
+  let matrixRafId = null;
+  let matrixLastStep = 0;
+  let matrixCanvas = null;
+  let matrixCtx = null;
+  let matrixDrops = [];
+  let matrixFontSize = 14;
+  let ctfBadgeBtn = null;
+
+  const MATRIX_CHARS =
+    '010101ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ<>[]$#';
+
+  if (wallpaperEl) {
+    matrixCanvas = document.createElement('canvas');
+    matrixCanvas.id = 'os-matrix-canvas';
+    matrixCanvas.className = 'os-matrix-canvas';
+    matrixCanvas.setAttribute('aria-hidden', 'true');
+    wallpaperEl.appendChild(matrixCanvas);
+    matrixCtx = matrixCanvas.getContext('2d');
+  }
+
+  function resizeMatrixCanvas() {
+    if (!matrixCanvas || !wallpaperEl || !matrixCtx) return;
+    const rect = wallpaperEl.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || wallpaperEl.clientWidth || 800));
+    const h = Math.max(1, Math.round(rect.height || wallpaperEl.clientHeight || 400));
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    matrixCanvas.width = Math.round(w * dpr);
+    matrixCanvas.height = Math.round(h * dpr);
+    matrixCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    matrixFontSize = isFocusedLayout() ? 15 : 13;
+    const cols = Math.max(1, Math.ceil(w / matrixFontSize));
+    matrixDrops = Array.from({ length: cols }, (_, i) =>
+      i < matrixDrops.length ? matrixDrops[i] : Math.floor(Math.random() * -(h / matrixFontSize))
+    );
+  }
+
+  function drawMatrixFrame(ts) {
+    if (!matrixActive || !matrixCtx || !matrixCanvas || !wallpaperEl) return;
+    matrixRafId = window.requestAnimationFrame(drawMatrixFrame);
+    if (ts - matrixLastStep < 34) return;
+    matrixLastStep = ts;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = matrixCanvas.width / dpr;
+    const h = matrixCanvas.height / dpr;
+
+    matrixCtx.fillStyle = 'rgba(3, 10, 8, 0.09)';
+    matrixCtx.fillRect(0, 0, w, h);
+
+    matrixCtx.font = `600 ${matrixFontSize}px "JetBrains Mono", monospace`;
+    for (let i = 0; i < matrixDrops.length; i++) {
+      const ch = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+      const x = i * matrixFontSize;
+      const y = matrixDrops[i] * matrixFontSize;
+      if (y >= 0 && y <= h + matrixFontSize) {
+        const useCyan = Math.random() < 0.32;
+        matrixCtx.fillStyle = useCyan ? 'rgba(0, 210, 255, 0.9)' : 'rgba(74, 222, 128, 0.88)';
+        matrixCtx.fillText(ch, x, y);
+        if (y - matrixFontSize >= 0) {
+          matrixCtx.fillStyle = 'rgba(34, 197, 94, 0.65)';
+          matrixCtx.fillText(
+            MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)],
+            x,
+            y - matrixFontSize
+          );
+        }
+      }
+      if (y > h && Math.random() > 0.965) {
+        matrixDrops[i] = Math.floor(Math.random() * -12);
+      } else {
+        matrixDrops[i] += 1;
+      }
+    }
+  }
+
+  function syncCtfBadgeUI() {
+    if (!ctfBadgeBtn) return;
+    ctfBadgeBtn.classList.toggle('hidden', !ctfSolved);
+    ctfBadgeBtn.classList.toggle('is-rain-on', matrixActive);
+    ctfBadgeBtn.setAttribute('aria-pressed', String(matrixActive));
+    ctfBadgeBtn.title = matrixActive
+      ? 'Matrix Rain ON — click to turn off'
+      : 'CTF Solved — click to toggle Matrix Rain';
+  }
+
+  function setMatrixMode(on) {
+    const next = Boolean(on);
+    matrixActive = next;
+    if (matrixCanvas) {
+      matrixCanvas.classList.toggle('is-active', next);
+    }
+    if (next) {
+      resizeMatrixCanvas();
+      if (matrixCtx && matrixCanvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        matrixCtx.clearRect(0, 0, matrixCanvas.width / dpr, matrixCanvas.height / dpr);
+      }
+      matrixLastStep = 0;
+      if (matrixRafId === null) {
+        matrixRafId = window.requestAnimationFrame(drawMatrixFrame);
+      }
+    } else {
+      if (matrixRafId !== null) {
+        window.cancelAnimationFrame(matrixRafId);
+        matrixRafId = null;
+      }
+      if (matrixCtx && matrixCanvas) {
+        window.setTimeout(() => {
+          if (!matrixActive && matrixCtx && matrixCanvas) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            matrixCtx.clearRect(0, 0, matrixCanvas.width / dpr, matrixCanvas.height / dpr);
+          }
+        }, 460);
+      }
+    }
+    syncCtfBadgeUI();
+    return matrixActive;
+  }
+
+  function markCtfSolved() {
+    ctfSolved = true;
+    try {
+      window.localStorage.setItem(CTF_STORAGE_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    syncCtfBadgeUI();
+  }
+
+  // Mount compact "CTF ✓" badge in the Kali top panel
+  const trayRightEl = screenViewport?.querySelector('.xfce-right');
+  if (trayRightEl) {
+    ctfBadgeBtn = document.createElement('button');
+    ctfBadgeBtn.type = 'button';
+    ctfBadgeBtn.id = 'os-ctf-badge';
+    ctfBadgeBtn.className = 'xfce-ctf-badge hidden';
+    ctfBadgeBtn.innerHTML = `<span class="ctf-dot" aria-hidden="true"></span><span>CTF ✓</span>`;
+    ctfBadgeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMatrixMode(!matrixActive);
+    });
+    const cpuSpan = trayRightEl.querySelector('.xfce-cpu');
+    if (cpuSpan) {
+      trayRightEl.insertBefore(ctfBadgeBtn, cpuSpan);
+    } else {
+      trayRightEl.prepend(ctfBadgeBtn);
+    }
+    syncCtfBadgeUI();
+  }
+
+  if (wallpaperEl && typeof ResizeObserver !== 'undefined') {
+    const wpResizeObs = new ResizeObserver(() => {
+      if (matrixActive) resizeMatrixCanvas();
+    });
+    wpResizeObs.observe(wallpaperEl);
+  }
+
   // Rofi / Spotlight Quick Launcher (Ctrl + K / Cmd + K)
   let terminalRunner = null;
   let rofiBackdrop = null;
@@ -1673,6 +1843,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'sudo hire raj recruiter cv contact interview',
       iconHTML: CTX_ICONS.terminal,
       run: () => runTerminalCommand('sudo hire-raj'),
+    },
+    {
+      id: 'act-ctf',
+      category: 'ACTION',
+      label: 'Start Kali CTF Challenge',
+      subtitle: 'Hack raj.local to unlock Root Matrix Rain Mode',
+      keywords: 'ctf hack flag nmap decode submit matrix security challenge',
+      iconHTML: CTX_ICONS.terminal,
+      run: () => runTerminalCommand('ctf'),
     },
     {
       id: 'act-replay',
@@ -2788,6 +2967,98 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       histIdx = history.length;
 
       const lower = cmd.toLowerCase();
+      // CTF / Matrix Rain commands
+      if (lower === 'nmap' || lower.startsWith('nmap ')) {
+        const target = cmd.slice(4).trim();
+        const isLocal =
+          !target ||
+          target.toLowerCase().includes('raj.local') ||
+          target.includes('127.0.0.1') ||
+          target.toLowerCase().includes('localhost');
+        if (!isLocal) {
+          appendLine(
+            `Starting Nmap 7.95 ( https://nmap.org )\nNote: Host '${escapeHtml(target)}' seems down — try: <span class="term-cmd">nmap raj.local</span>`,
+            'term-err'
+          );
+          return;
+        }
+        appendLine(
+          `<span class="term-hi">Starting Nmap 7.95 ( https://nmap.org )</span>\n` +
+            `Nmap scan report for <span class="term-cmd">raj.local (127.0.0.1)</span>\n` +
+            `Host is up (0.00042s latency).\n\n` +
+            `<span class="term-hi">PORT     STATE SERVICE       VERSION</span>\n` +
+            `22/tcp   <span class="term-cmd">open</span>  ssh           OpenSSH 9.6p1 Debian\n` +
+            `80/tcp   <span class="term-cmd">open</span>  http          nginx 1.26.2\n` +
+            `443/tcp  <span class="term-cmd">open</span>  https         TLS 1.3 Portfolio Edge\n` +
+            `8080/tcp <span class="term-cmd">open</span>  ai-inference  FastAPI PyTorch USCV\n\n` +
+            `<span class="term-warn">[!] Found hidden file in home directory — run 'ls -a' to inspect.</span>`
+        );
+        return;
+      }
+
+      if (lower === 'decode' || lower.startsWith('decode ') || lower.startsWith('base64 -d ') || lower.startsWith('base64 --decode ')) {
+        let encoded = '';
+        if (lower.startsWith('base64 --decode ')) {
+          encoded = cmd.slice('base64 --decode '.length).trim();
+        } else if (lower.startsWith('base64 -d ')) {
+          encoded = cmd.slice('base64 -d '.length).trim();
+        } else {
+          encoded = cmd.slice('decode'.length).trim();
+        }
+        if (!encoded) {
+          appendLine(`Usage: <span class="term-cmd">decode &lt;base64&gt;</span>`, 'term-err');
+          return;
+        }
+        try {
+          const decoded = window.atob(encoded);
+          const isFlag = decoded.trim().toUpperCase() === CTF_FLAG.toUpperCase();
+          appendLine(
+            `Decoded: <span class="${isFlag ? 'term-ctf-flag' : 'term-hi'}">${escapeHtml(decoded)}</span>` +
+              (isFlag ? `\nRun: <span class="term-cmd">submit ${CTF_FLAG}</span>` : '')
+          );
+        } catch {
+          appendLine(`[✗] Invalid Base64 input. Copy exact value from .vault_flag.b64.`, 'term-err');
+        }
+        return;
+      }
+
+      if (lower === 'submit' || lower.startsWith('submit ')) {
+        const flagArg = cmd.slice('submit'.length).trim().replace(/^['"]|['"]$/g, '');
+        if (!flagArg) {
+          appendLine(`Usage: <span class="term-cmd">submit FLAG{...}</span>`, 'term-err');
+          return;
+        }
+        if (flagArg.toUpperCase() === CTF_FLAG.toUpperCase()) {
+          markCtfSolved();
+          setMatrixMode(true);
+          appendLine(
+            `<div class="term-ctf-win">[✓] ROOT ACCESS GRANTED — CTF SOLVED!</div>` +
+              `Unlocked: <span class="term-hi">Matrix Rain Mode</span> activated on desktop.\n` +
+              `Click <span class="term-cmd">CTF ✓</span> in the top panel or run <span class="term-cmd">matrix off</span> / <span class="term-cmd">matrix on</span> anytime.`
+          );
+        } else {
+          appendLine(`[✗] Invalid flag. Run 'ctf' for hints.`, 'term-err');
+        }
+        return;
+      }
+
+      if (lower === 'matrix' || lower.startsWith('matrix ')) {
+        const mode = lower.slice('matrix'.length).trim();
+        if (mode === 'on' || mode === 'enable' || mode === '1') {
+          setMatrixMode(true);
+          appendLine(`[✓] Matrix Rain Mode: <span class="term-hi">ON</span>`);
+        } else if (mode === 'off' || mode === 'disable' || mode === '0') {
+          setMatrixMode(false);
+          appendLine(`[✓] Matrix Rain Mode: <span class="term-hi">OFF</span>`);
+        } else if (!mode || mode === 'toggle') {
+          const next = setMatrixMode(!matrixActive);
+          appendLine(`[✓] Matrix Rain Mode: <span class="term-hi">${next ? 'ON' : 'OFF'}</span>`);
+        } else {
+          appendLine(`Usage: <span class="term-cmd">matrix [on|off|toggle]</span>`, 'term-err');
+        }
+        return;
+      }
+
       if (lower === 'wallpaper' || lower.startsWith('wallpaper ')) {
         const arg = lower.slice('wallpaper'.length).trim();
         if (!arg || arg === 'list' || arg === '--list') {
@@ -2824,10 +3095,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
             `<span class="term-hi">Available commands:</span>\n` +
               `  <span class="term-cmd">help</span>          show this menu\n` +
               `  <span class="term-cmd">neofetch</span>      Kali ASCII logo + live specs\n` +
+              `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
+              `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
+              `  <span class="term-cmd">decode</span>        decode Base64 string (or base64 -d)\n` +
+              `  <span class="term-cmd">submit</span>        submit CTF flag FLAG{...}\n` +
+              `  <span class="term-cmd">matrix</span>        toggle Matrix Rain (matrix on|off)\n` +
               `  <span class="term-cmd">wallpaper</span>     switch desktop theme (kali|crimson|matrix|obsidian)\n` +
               `  <span class="term-cmd">raj-ai</span>        open Ask_Raj_AI recruiter assistant\n` +
               `  <span class="term-cmd">sudo hire-raj</span> open Resume_CV.pdf &amp; Contact\n` +
-              `  <span class="term-cmd">ls</span>            list /home/raj files\n` +
+              `  <span class="term-cmd">ls</span> / <span class="term-cmd">ls -a</span>    list /home/raj files (incl. hidden)\n` +
               `  <span class="term-cmd">whoami</span>        about Raj Kumar\n` +
               `  <span class="term-cmd">cat intro.txt</span> read introduction bio\n` +
               `  <span class="term-cmd">education</span>     degrees, CGPA &amp; scores\n` +
@@ -2840,6 +3116,39 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
               `  <span class="term-cmd">clear</span>         clear terminal output\n` +
               `  <span class="term-cmd">replay</span>        replay cinematic intro`
+          );
+          break;
+        case 'ctf':
+          appendLine(
+            `<span class="term-ctf-box">┌─[ KALI CTF MISSION: HACK THE PORTFOLIO ]─────────┐\n` +
+              `│ Objective: Recon raj.local, locate the hidden    │\n` +
+              `│ credential file, decode it, and submit the flag  │\n` +
+              `│ (FLAG{...}) to unlock Root Matrix Mode.          │\n` +
+              `└──────────────────────────────────────────────────┘</span>\n` +
+              `Status: ${ctfSolved ? '<span class="term-cmd">SOLVED ✓</span>' : '<span class="term-warn">IN PROGRESS</span>'}\n` +
+              `Start with: <span class="term-cmd">nmap raj.local</span>`
+          );
+          break;
+        case 'ls -a':
+        case 'ls -la':
+        case 'ls -al':
+          appendLine(
+            `<span class="term-file">.</span>  <span class="term-file">..</span>  ` +
+              `<span class="term-warn">.vault_flag.b64</span>  ` +
+              `<span class="term-file">Introduction.md</span>  ` +
+              `<span class="term-exec">Ask_Raj_AI.desktop</span>  ` +
+              `<span class="term-dir">Projects/</span>  ` +
+              `<span class="term-file">Resume_CV.pdf</span>  ` +
+              `<span class="term-file">Tech_Stack.json</span>  ` +
+              `<span class="term-exec">GitHub.desktop</span>  ` +
+              `<span class="term-exec">Contact.sh</span>`
+          );
+          break;
+        case 'cat .vault_flag.b64':
+        case 'cat ~/.vault_flag.b64':
+          appendLine(
+            `<span class="term-hi">${CTF_FLAG_B64}</span>\n` +
+              `Decode with: <span class="term-cmd">decode ${CTF_FLAG_B64}</span>`
           );
           break;
         case 'neofetch':
@@ -3140,6 +3449,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
     closeContextMenu();
     closeRofi({ restoreFocus: false });
+    setMatrixMode(false);
     terminalRunner = null;
     githubController = null;
     activitiesMenu?.classList.add('hidden');
@@ -3307,5 +3617,6 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     setFocusMode: applyFocusMode,
     setWallpaper: applyWallpaper,
     openLauncher: openRofi,
+    setMatrixMode,
   };
 }

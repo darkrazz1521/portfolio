@@ -1026,6 +1026,22 @@ html {
   display: block;
 }
 
+/* Unlockable 60 FPS Matrix Rain Canvas (behind desktop icons & windows) */
+.os-matrix-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.os-matrix-canvas.is-active {
+  opacity: 0.72;
+}
+
 /* Screen Power-On / Seamless Warm Glow Crossfade Overlay */
 .os-boot-overlay {
   position: absolute;
@@ -1364,6 +1380,50 @@ html {
   background: #367bf0;
   border-color: #367bf0;
   color: #fff;
+}
+
+/* CTF Unlocked Top-Panel Toggle Badge */
+.xfce-ctf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.1rem 0.42rem;
+  border-radius: 99px;
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+}
+
+.xfce-ctf-badge:hover {
+  background: rgba(34, 197, 94, 0.26);
+  color: #ecfdf5;
+}
+
+.xfce-ctf-badge.is-rain-on {
+  border-color: #00d2ff;
+  background: rgba(0, 210, 255, 0.18);
+  color: #e0f2fe;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+}
+
+.ctf-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.xfce-ctf-badge.is-rain-on .ctf-dot {
+  background: #00d2ff;
+  box-shadow: 0 0 6px #00d2ff;
 }
 
 /* Applications Whisker Menu */
@@ -2682,6 +2742,23 @@ html {
 .term-exec { color: #22c55e; }
 .term-err { color: #fb7185; }
 .term-link { color: #38bdf8; }
+.term-warn { color: #facc15; font-weight: 600; }
+.term-ctf-box { color: #38bdf8; }
+.term-ctf-flag { color: #4ade80; font-weight: 700; text-shadow: 0 0 8px rgba(74, 222, 128, 0.45); }
+
+.term-ctf-win {
+  display: block;
+  width: fit-content;
+  padding: 0.24rem 0.58rem;
+  margin: 0.18rem 0 0.36rem;
+  border: 1px solid #22c55e;
+  border-radius: 4px;
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.24);
+}
 
 .k-br { color: #367bf0; font-weight: 600; }
 .k-user { color: #00d2ff; font-weight: 700; }
