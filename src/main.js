@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { inject } from '@vercel/analytics';
 import './style.css';
 import { SoundEngine } from './audio.js';
 import { playComicMontage } from './scenes/comicMontage.js';
@@ -28,6 +29,8 @@ const monitorOSRoot = document.getElementById('monitor-os-root');
 const flash = document.getElementById('flash-overlay');
 const skipBtn = document.getElementById('skip-btn');
 const soundToggle = document.getElementById('sound-toggle');
+
+inject();
 
 const audio = new SoundEngine();
 let activeScene = null;

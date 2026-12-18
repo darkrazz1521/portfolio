@@ -402,7 +402,7 @@ const APP_META = {
   contact: {
     title: 'Contact.sh — Connect',
     shortLabel: 'Contact',
-    focusSize: { w: 540, h: 380 },
+    focusSize: { w: 560, h: 520 },
   },
   ai: {
     title: 'Ask_Raj_AI — Recruiter Assistant',
@@ -1037,6 +1037,34 @@ function buildContactHTML() {
         <a href="mailto:${EMAIL_ADDRESS}" class="win-btn secondary">Send Email</a>
         <a href="${LINKEDIN_URL}" target="_blank" rel="noreferrer" class="win-btn secondary">LinkedIn ↗</a>
       </div>
+      <form class="contact-form" data-contact-form="1">
+        <div class="cf-head">
+          <span class="cf-title">Send a Direct Message</span>
+          <span class="cf-hint">${
+            String(import.meta.env.VITE_WEB3FORMS_KEY || '').trim()
+              ? 'Web3Forms API · Direct'
+              : 'Mailto Fallback'
+          }</span>
+        </div>
+        <div class="cf-grid">
+          <label class="cf-field">
+            <span>Name *</span>
+            <input type="text" name="name" required placeholder="Your name" autocomplete="name" />
+          </label>
+          <label class="cf-field">
+            <span>Email *</span>
+            <input type="email" name="email" required placeholder="you@company.com" autocomplete="email" />
+          </label>
+        </div>
+        <label class="cf-field">
+          <span>Message *</span>
+          <textarea name="message" rows="3" required placeholder="Hi Raj, I'd love to discuss an AI/ML or Full-Stack role..."></textarea>
+        </label>
+        <div class="cf-actions">
+          <button type="submit" class="win-btn cf-submit" data-cf-submit="1">Send Message →</button>
+          <div class="cf-status" data-cf-status="1" role="status" aria-live="polite"></div>
+        </div>
+      </form>
     </div>
   `;
 }
@@ -1771,6 +1799,83 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     focusWindow(rightId);
   }
 
+  function bindContactForm(bodyEl) {
+    const formEl = bodyEl.querySelector('[data-contact-form]');
+    const submitBtn = bodyEl.querySelector('[data-cf-submit]');
+    const statusEl = bodyEl.querySelector('[data-cf-status]');
+    if (!formEl || !submitBtn || !statusEl) return;
+
+    const web3Key = String(import.meta.env.VITE_WEB3FORMS_KEY || '').trim();
+
+    function setStatus(msg, kind = '') {
+      statusEl.textContent = msg;
+      statusEl.className = `cf-status ${kind}`.trim();
+    }
+
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!formEl.reportValidity()) return;
+
+      const fd = new FormData(formEl);
+      const name = String(fd.get('name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const message = String(fd.get('message') || '').trim();
+      if (!name || !email || !message) {
+        setStatus('[!] Please fill in Name, Email, and Message.', 'err');
+        return;
+      }
+
+      if (!web3Key) {
+        const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+        const mailtoUrl = `mailto:${EMAIL_ADDRESS}?subject=${subject}&body=${body}`;
+        const link = document.createElement('a');
+        link.href = mailtoUrl;
+        link.click();
+        setStatus(
+          `[i] Opening email draft to ${EMAIL_ADDRESS}. (Set VITE_WEB3FORMS_KEY for direct send.)`,
+          'ok'
+        );
+        formEl.reset();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const origLabel = submitBtn.textContent;
+      submitBtn.textContent = 'Sending...';
+      setStatus('[...] Transmitting message via Web3Forms...', '');
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: web3Key,
+            name,
+            email,
+            message,
+            subject: `Portfolio message from ${name}`,
+            from_name: 'Raj Kumar Portfolio',
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false) {
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
+        setStatus(`[✓] Message sent to ${EMAIL_ADDRESS}`, 'ok');
+        formEl.reset();
+      } catch {
+        setStatus(`[×] Send failed — please email ${EMAIL_ADDRESS} directly.`, 'err');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+      }
+    });
+  }
+
   function bindAskRajAI(bodyEl) {
     const msgsEl = bodyEl.querySelector('[data-ai-msgs]');
     const formEl = bodyEl.querySelector('[data-ai-form]');
@@ -2193,6 +2298,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       bindGitHubBrowser(bodyEl);
     } else if (appId === 'ai') {
       bindAskRajAI(bodyEl);
+    } else if (appId === 'contact') {
+      bindContactForm(bodyEl);
     }
 
     windows.set(appId, {

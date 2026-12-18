@@ -2396,6 +2396,103 @@ html {
   color: #e2e8f0;
 }
 
+/* Direct Message Form inside Contact.sh */
+.contact-form {
+  margin-top: 0.95rem;
+  padding: 0.78rem 0.85rem;
+  background: #111622;
+  border: 1px solid #263147;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.56rem;
+}
+
+.cf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cf-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.cf-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  color: #00d2ff;
+}
+
+.cf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 0.52rem;
+}
+
+.cf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.cf-field span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: #94a3b8;
+}
+
+.cf-field input,
+.cf-field textarea {
+  width: 100%;
+  background: #0a0e17;
+  border: 1px solid #2a344a;
+  border-radius: 4px;
+  padding: 0.38rem 0.52rem;
+  color: #f1f5f9;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.14s ease;
+}
+
+.cf-field input:focus,
+.cf-field textarea:focus {
+  border-color: #367bf0;
+}
+
+.cf-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.42rem;
+}
+
+.cf-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cf-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  line-height: 1.4;
+  color: #9aa8bd;
+}
+
+.cf-status.ok {
+  color: #3fb950;
+}
+
+.cf-status.err {
+  color: #fb7185;
+}
+
 .proj-detail-bullets {
   padding-left: 1.15rem;
   margin-bottom: 0.72rem;
@@ -3188,6 +3285,9 @@ html {
   .c-copy-btn {
     margin-left: 0;
     margin-top: 0.14rem;
+  }
+  .cf-grid {
+    grid-template-columns: 1fr;
   }
   .desktop-icons-grid {
     flex-direction: row;
