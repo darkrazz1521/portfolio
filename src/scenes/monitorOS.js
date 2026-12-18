@@ -24,6 +24,8 @@ const CTX_ICONS = {
   ai: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l1.6 4.7 4.7 1.6-4.7 1.6L10 15.1l-1.6-4.7-4.7-1.6 4.7-1.6L10 2.5z"/><circle cx="15.5" cy="4.8" r="1" fill="currentColor" stroke="none"/></svg>`,
   focus: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5V3.5h4M17 7.5V3.5h-4M3 12.5v4h4M17 12.5v4h-4"/></svg>`,
   resume: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.5"/><path d="M6.2 9.2L10 13l3.8-3.8"/><path d="M3.5 15.5v1a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-1"/></svg>`,
+  search: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.3"/><line x1="12.8" y1="12.8" x2="17" y2="17"/></svg>`,
+  replay: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9"/><path d="M4.5 6.2V10h3.8"/></svg>`,
 };
 
 function buildExtraWallpaperSVGs() {
@@ -1486,13 +1488,14 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     workspace.addEventListener('contextmenu', (e) => {
       if (
         e.target.closest(
-          '.linux-win, .desktop-icon, input, textarea, [contenteditable="true"], .term-shell, .kali-ctx-menu'
+          '.linux-win, .desktop-icon, input, textarea, [contenteditable="true"], .term-shell, .kali-ctx-menu, .rofi-backdrop'
         )
       ) {
         return;
       }
       e.preventDefault();
       e.stopPropagation();
+      closeRofi({ restoreFocus: false });
       activitiesMenu?.classList.add('hidden');
       activitiesBtn?.classList.remove('active');
       ctxSubmenu?.classList.add('hidden');
@@ -1520,6 +1523,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && rofiBackdrop && !rofiBackdrop.classList.contains('hidden')) {
+        e.preventDefault();
+        closeRofi({ restoreFocus: true });
+        return;
+      }
       if (e.key === 'Escape' && ctxMenu && !ctxMenu.classList.contains('hidden')) {
         closeContextMenu();
       }
@@ -1527,6 +1535,429 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   }
 
   applyWallpaper(loadSavedWallpaper(), false);
+
+  // Rofi / Spotlight Quick Launcher (Ctrl + K / Cmd + K)
+  let terminalRunner = null;
+  let rofiBackdrop = null;
+  let rofiInput = null;
+  let rofiListEl = null;
+  let rofiBtn = null;
+  let rofiFiltered = [];
+  let rofiActiveIdx = 0;
+  let rofiPrevFocus = null;
+
+  function runTerminalCommand(cmd) {
+    openApp('terminal');
+    if (terminalRunner) {
+      terminalRunner(cmd);
+    }
+  }
+
+  const ROFI_COMMANDS = [
+    // APPs
+    {
+      id: 'app-intro',
+      category: 'APP',
+      label: 'Introduction.md',
+      subtitle: 'Bio, LPU CGPA 7.98, NPTEL Top 1% & quick stats',
+      keywords: 'intro about bio home mousepad profile',
+      iconHTML: APP_ICONS.intro,
+      run: () => openApp('intro'),
+    },
+    {
+      id: 'app-projects',
+      category: 'APP',
+      label: 'Projects (/home/raj/Projects)',
+      subtitle: 'Browse MathVision, ReviewSense, SentinelNet & more',
+      keywords: 'projects thunar files portfolio folder work',
+      iconHTML: APP_ICONS.projects,
+      run: () => openApp('projects'),
+    },
+    {
+      id: 'app-resume',
+      category: 'APP',
+      label: 'Resume_CV.pdf',
+      subtitle: 'Open CV in Document Viewer with PDF download',
+      keywords: 'resume cv pdf education experience certs',
+      iconHTML: APP_ICONS.resume,
+      run: () => openApp('resume'),
+    },
+    {
+      id: 'app-stack',
+      category: 'APP',
+      label: 'Tech_Stack',
+      subtitle: 'Languages, ML libraries, frameworks & tools',
+      keywords: 'skills tech stack json python pytorch react docker',
+      iconHTML: APP_ICONS.stack,
+      run: () => openApp('stack'),
+    },
+    {
+      id: 'app-terminal',
+      category: 'APP',
+      label: 'Terminal (raj@kali)',
+      subtitle: 'Interactive Kali shell with neofetch, skills & wallpaper',
+      keywords: 'terminal bash zsh shell cli console command',
+      iconHTML: APP_ICONS.terminal,
+      run: () => openApp('terminal'),
+    },
+    {
+      id: 'app-ai',
+      category: 'APP',
+      label: 'Ask_Raj_AI',
+      subtitle: 'Client-side recruiter AI assistant',
+      keywords: 'ai assistant chat recruiter bot ask raj',
+      iconHTML: APP_ICONS.ai,
+      run: () => openApp('ai'),
+    },
+    {
+      id: 'app-github',
+      category: 'APP',
+      label: `GitHub Browser (${GITHUB_HANDLE})`,
+      subtitle: 'In-OS Firefox ESR GitHub profile & repos',
+      keywords: 'github browser firefox repos darkrazz1521 code',
+      iconHTML: APP_ICONS.github,
+      run: () => openGitHubInOS(''),
+    },
+    {
+      id: 'app-contact',
+      category: 'APP',
+      label: 'Contact.sh',
+      subtitle: 'Email, phone, LinkedIn & direct message form',
+      keywords: 'contact email phone linkedin message hire',
+      iconHTML: APP_ICONS.contact,
+      run: () => openApp('contact'),
+    },
+    // PROJECTs (open directly inside in-OS GitHub Browser)
+    ...PROJECTS.map((p) => ({
+      id: `proj-${p.id}`,
+      category: 'PROJECT',
+      label: p.id === 'sentinelnet' ? 'SentinelNet (AI Network IDS)' : p.repoName,
+      subtitle: p.tagline,
+      keywords: `${p.name} ${p.folder} ${p.highlight} ${p.tags.join(' ')}`,
+      iconHTML: APP_ICONS.projects,
+      run: () => openGitHubInOS(p.repoName),
+    })),
+    // ACTIONs
+    {
+      id: 'act-download-cv',
+      category: 'ACTION',
+      label: 'Download Resume (CV.pdf)',
+      subtitle: 'Save Raj_Kumar_CV.pdf directly to your device',
+      keywords: 'download cv resume pdf save export',
+      iconHTML: CTX_ICONS.resume,
+      run: () => triggerResumeDownload(),
+    },
+    {
+      id: 'act-focus',
+      category: 'ACTION',
+      label: 'Toggle Focus Screen',
+      subtitle: 'Switch between Desk View and Fullscreen Kali OS',
+      keywords: 'focus fullscreen zoom desk view maximize',
+      iconHTML: CTX_ICONS.focus,
+      run: () => applyFocusMode(!isFocusedLayout()),
+    },
+    {
+      id: 'act-neofetch',
+      category: 'ACTION',
+      label: 'Run neofetch in Terminal',
+      subtitle: 'Display Kali ASCII logo & Raj system specs',
+      keywords: 'neofetch specs ascii terminal fetch kali',
+      iconHTML: CTX_ICONS.terminal,
+      run: () => runTerminalCommand('neofetch'),
+    },
+    {
+      id: 'act-hire',
+      category: 'ACTION',
+      label: 'Run sudo hire-raj',
+      subtitle: 'Open Resume_CV.pdf & Contact.sh side-by-side',
+      keywords: 'sudo hire raj recruiter cv contact interview',
+      iconHTML: CTX_ICONS.terminal,
+      run: () => runTerminalCommand('sudo hire-raj'),
+    },
+    {
+      id: 'act-replay',
+      category: 'ACTION',
+      label: 'Replay Cinematic Intro',
+      subtitle: 'Restart the full 3D Marvel sequence from Scene 1',
+      keywords: 'replay intro restart animation comic corridor',
+      iconHTML: CTX_ICONS.replay,
+      run: () => {
+        resetDesktop();
+        osRoot?.classList.add('hidden');
+        onReplayIntro();
+      },
+    },
+    // WALLPAPERs
+    ...WALLPAPERS.map((wp) => ({
+      id: `wp-${wp.id}`,
+      category: 'WALLPAPER',
+      label: `Wallpaper: ${wp.label}`,
+      subtitle: 'Switch desktop theme & save to localStorage',
+      keywords: `wallpaper theme background ${wp.id} ${wp.label} ${wp.aliases.join(' ')}`,
+      swatch: wp.swatch,
+      wpId: wp.id,
+      run: () => applyWallpaper(wp.id, true),
+    })),
+  ];
+
+  function scoreRofiItem(item, rawQuery) {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return 1;
+    const label = item.label.toLowerCase();
+    const sub = item.subtitle.toLowerCase();
+    const cat = item.category.toLowerCase();
+    const kw = (item.keywords || '').toLowerCase();
+    const hay = `${label} ${sub} ${cat} ${kw}`;
+
+    // Multi-word AND match
+    const tokens = q.split(/\s+/).filter(Boolean);
+    if (tokens.length > 1) {
+      return tokens.every((t) => hay.includes(t)) ? 70 : 0;
+    }
+
+    if (label.startsWith(q)) return 120;
+    if (label.includes(q)) return 95;
+    if (kw.includes(q) || cat.includes(q)) return 75;
+    if (sub.includes(q)) return 60;
+
+    // Compact ordered fuzzy match against label (require >=2 chars)
+    if (q.length >= 2) {
+      let li = 0;
+      let gaps = 0;
+      for (let qi = 0; qi < q.length; qi++) {
+        const found = label.indexOf(q[qi], li);
+        if (found === -1) return 0;
+        gaps += found - li;
+        li = found + 1;
+      }
+      if (gaps <= label.length) {
+        return Math.max(10, 42 - gaps);
+      }
+    }
+    return 0;
+  }
+
+  function renderRofiList(query = '') {
+    if (!rofiListEl) return;
+    const scored = ROFI_COMMANDS.map((item, idx) => ({
+      item,
+      idx,
+      score: scoreRofiItem(item, query),
+    }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+    rofiFiltered = scored.map((e) => e.item);
+    if (rofiActiveIdx >= rofiFiltered.length) rofiActiveIdx = 0;
+    if (rofiActiveIdx < 0) rofiActiveIdx = 0;
+
+    if (rofiFiltered.length === 0) {
+      rofiListEl.innerHTML = `<div class="rofi-empty">No matching commands found</div>`;
+      return;
+    }
+
+    rofiListEl.innerHTML = rofiFiltered
+      .map((item, i) => {
+        const activeWp = item.wpId && item.wpId === currentWallpaper;
+        const iconNode = item.swatch
+          ? `<span class="rofi-wp-dot" style="background:${item.swatch}" aria-hidden="true"></span>`
+          : `<span class="rofi-item-ic">${item.iconHTML || ''}</span>`;
+        return `
+          <button
+            type="button"
+            class="rofi-item${i === rofiActiveIdx ? ' is-active' : ''}"
+            role="option"
+            aria-selected="${i === rofiActiveIdx}"
+            data-rofi-idx="${i}"
+          >
+            ${iconNode}
+            <span class="rofi-item-text">
+              <span class="rofi-item-label">${escapeHtml(item.label)}${
+                activeWp ? ' <span class="rofi-wp-active">● active</span>' : ''
+              }</span>
+              <span class="rofi-item-sub">${escapeHtml(item.subtitle)}</span>
+            </span>
+            <span class="rofi-cat rofi-cat-${item.category.toLowerCase()}">${item.category}</span>
+          </button>`;
+      })
+      .join('');
+  }
+
+  function updateRofiActiveHighlight() {
+    if (!rofiListEl) return;
+    const buttons = rofiListEl.querySelectorAll('.rofi-item');
+    buttons.forEach((btn, i) => {
+      const isAct = i === rofiActiveIdx;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-selected', String(isAct));
+      if (isAct) {
+        btn.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function executeRofiItem(item) {
+    if (!item) return;
+    closeRofi({ restoreFocus: false });
+    item.run();
+  }
+
+  function openRofi() {
+    if (!rofiBackdrop || !rofiInput) return;
+    closeContextMenu();
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+
+    if (rofiBackdrop.classList.contains('hidden')) {
+      rofiPrevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    rofiBackdrop.classList.remove('hidden');
+    rofiBtn?.classList.add('active');
+    rofiInput.value = '';
+    rofiActiveIdx = 0;
+    renderRofiList('');
+    window.requestAnimationFrame(() => {
+      rofiInput?.focus({ preventScroll: true });
+    });
+  }
+
+  function closeRofi({ restoreFocus = true } = {}) {
+    if (!rofiBackdrop || rofiBackdrop.classList.contains('hidden')) return;
+    rofiBackdrop.classList.add('hidden');
+    rofiBtn?.classList.remove('active');
+    const prev = rofiPrevFocus;
+    rofiPrevFocus = null;
+    if (restoreFocus && prev && prev.isConnected) {
+      prev.focus({ preventScroll: true });
+    }
+  }
+
+  // Inject subtle Search / ⌘K pill into the Kali Top Panel next to Applications
+  if (activitiesBtn && activitiesBtn.parentElement) {
+    rofiBtn = document.createElement('button');
+    rofiBtn.type = 'button';
+    rofiBtn.id = 'os-rofi-btn';
+    rofiBtn.className = 'xfce-rofi-btn';
+    rofiBtn.title = 'Quick Launcher (Ctrl+K / Cmd+K)';
+    rofiBtn.setAttribute('aria-label', 'Open Quick Launcher (Ctrl+K)');
+    rofiBtn.innerHTML = `<span class="xfce-rofi-ic">${CTX_ICONS.search}</span><span class="xfce-rofi-lbl">Search</span><kbd class="xfce-rofi-kbd">⌘K</kbd>`;
+    activitiesBtn.insertAdjacentElement('afterend', rofiBtn);
+    rofiBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (rofiBackdrop?.classList.contains('hidden')) {
+        openRofi();
+      } else {
+        closeRofi({ restoreFocus: true });
+      }
+    });
+  }
+
+  // Mount Rofi / Spotlight palette inside .linux-workspace
+  if (workspace) {
+    rofiBackdrop = document.createElement('div');
+    rofiBackdrop.id = 'os-rofi-launcher';
+    rofiBackdrop.className = 'rofi-backdrop hidden';
+    rofiBackdrop.setAttribute('role', 'dialog');
+    rofiBackdrop.setAttribute('aria-modal', 'true');
+    rofiBackdrop.setAttribute('aria-label', 'Rofi Quick Launcher');
+    rofiBackdrop.innerHTML = `
+      <div class="rofi-modal">
+        <div class="rofi-search-row">
+          <span class="rofi-search-ic">${CTX_ICONS.search}</span>
+          <input
+            type="text"
+            class="rofi-input"
+            data-rofi-input="1"
+            placeholder="Search apps, projects, commands... (Esc to close)"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search apps, projects, commands"
+          />
+          <kbd class="rofi-esc-chip">ESC</kbd>
+        </div>
+        <div class="rofi-list" data-rofi-list="1" role="listbox"></div>
+        <div class="rofi-footer">
+          <span><kbd>↑↓</kbd> navigate</span>
+          <span><kbd>↵</kbd> run</span>
+          <span><kbd>esc</kbd> close</span>
+          <span class="rofi-brand">rofi • drun</span>
+        </div>
+      </div>
+    `;
+    workspace.appendChild(rofiBackdrop);
+
+    rofiInput = rofiBackdrop.querySelector('[data-rofi-input]');
+    rofiListEl = rofiBackdrop.querySelector('[data-rofi-list]');
+
+    rofiBackdrop.addEventListener('pointerdown', (e) => {
+      if (e.target === rofiBackdrop) {
+        e.preventDefault();
+        closeRofi({ restoreFocus: true });
+      }
+    });
+
+    rofiInput?.addEventListener('input', () => {
+      rofiActiveIdx = 0;
+      renderRofiList(rofiInput.value);
+    });
+
+    rofiInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (rofiFiltered.length === 0) return;
+        rofiActiveIdx = (rofiActiveIdx + 1) % rofiFiltered.length;
+        updateRofiActiveHighlight();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (rofiFiltered.length === 0) return;
+        rofiActiveIdx = (rofiActiveIdx - 1 + rofiFiltered.length) % rofiFiltered.length;
+        updateRofiActiveHighlight();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeRofiItem(rofiFiltered[rofiActiveIdx]);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeRofi({ restoreFocus: true });
+      }
+    });
+
+    rofiListEl?.addEventListener('pointermove', (e) => {
+      const btn = e.target.closest('[data-rofi-idx]');
+      if (!btn) return;
+      const idx = Number.parseInt(btn.dataset.rofiIdx || '-1', 10);
+      if (idx >= 0 && idx !== rofiActiveIdx) {
+        rofiActiveIdx = idx;
+        rofiListEl.querySelectorAll('.rofi-item').forEach((el, i) => {
+          const isAct = i === rofiActiveIdx;
+          el.classList.toggle('is-active', isAct);
+          el.setAttribute('aria-selected', String(isAct));
+        });
+      }
+    });
+
+    rofiListEl?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rofi-idx]');
+      if (!btn) return;
+      const idx = Number.parseInt(btn.dataset.rofiIdx || '-1', 10);
+      if (idx >= 0 && rofiFiltered[idx]) {
+        executeRofiItem(rofiFiltered[idx]);
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+      if (!osRoot || osRoot.classList.contains('hidden')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (rofiBackdrop?.classList.contains('hidden')) {
+        openRofi();
+      } else {
+        closeRofi({ restoreFocus: true });
+      }
+    }
+  });
 
   // Cached GitHub data across window re-opens
   let githubCache = {
@@ -2545,6 +2976,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         }
       }
     });
+
+    terminalRunner = runCommand;
   }
 
   function bindWindowDrag(appId, winEl, barEl) {
@@ -2675,6 +3108,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       e.stopPropagation();
       closeWindow(appId);
       if (appId === 'github') githubController = null;
+      if (appId === 'terminal') terminalRunner = null;
     });
 
     bindWindowDrag(appId, winEl, barEl);
@@ -2705,6 +3139,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       bootTimer = null;
     }
     closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    terminalRunner = null;
     githubController = null;
     activitiesMenu?.classList.add('hidden');
     activitiesBtn?.classList.remove('active');
@@ -2763,6 +3199,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     activitiesBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       closeContextMenu();
+      closeRofi({ restoreFocus: false });
       const willOpen = activitiesMenu.classList.contains('hidden');
       activitiesMenu.classList.toggle('hidden', !willOpen);
       activitiesBtn.classList.toggle('active', willOpen);
@@ -2869,5 +3306,6 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     openGitHub: openGitHubInOS,
     setFocusMode: applyFocusMode,
     setWallpaper: applyWallpaper,
+    openLauncher: openRofi,
   };
 }
