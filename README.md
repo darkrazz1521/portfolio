@@ -32,7 +32,7 @@ flowchart LR
     C --> D["Scene 3<br/>3D Gallery Corridor<br/>→ [RAJ] KUMAR"]
     D --> E["Scene 4<br/>GLSL Chroma-Key<br/>Walk-Across Wipe"]
     E --> F["Reverse Roll-Back<br/>(scale 9.2 → 1.0)"]
-    F --> G["Scene 5<br/>Kali Linux XFCE<br/>Inside monitor.png"]
+    F --> G["Scene 5<br/>Kali Linux XFCE<br/>Inside monitor.webp"]
 ```
 
 | Stage | Highlight |
@@ -42,7 +42,7 @@ flowchart LR
 | **Scene 3 — 3D Corridor → `[RAJ] KUMAR`** | Dual-scene Three.js pipeline with matte-crimson gallery walls, aspect-locked 16:9 framed project displays, optical `WebGLRenderTarget` cross-dissolve, hollow 3D white-framed `RAJ` cutout with `cover`-mapped UI cavities, and glare-free Marvel crimson (`#dc1424`) lock-in with mouse parallax. |
 | **Scene 4 — Walk-Across Text Wipe** | Custom GLSL green-screen chroma-key & despill shader rendering `/assets/walk.mp4` over a `#dc1424` stage, syncing CSS `clip-path` wipes directly to playback progress (`KUMAR` → `AI / ML & FULL-STACK ENGINEER`) and freezing cleanly for `1.0s` on the standing pose. |
 | **Reverse Monitor Roll-Back** | Seamless zoom-out (`scale: 9.2 → 1.0`) back to the seated developer at the desk with zero black flash. |
-| **Scene 5 — Kali Linux XFCE Desktop** | Pixel-aligned inside `/assets/monitor.png` with an alpha-masked foreground cutout of the seated developer with headphones sitting *in front* of the live screen. Includes a **`Focus Screen` / `Desk View`** toggle and automatic fullscreen focus mode on mobile. |
+| **Scene 5 — Kali Linux XFCE Desktop** | Pixel-aligned inside `/assets/monitor.webp` with an alpha-masked foreground cutout of the seated developer with headphones sitting *in front* of the live screen. Includes a **`Focus Screen` / `Desk View`** toggle and automatic fullscreen focus mode on mobile. |
 
 ---
 
@@ -102,11 +102,11 @@ A dark **XFCE / Kali-Dark** window manager with draggable multi-window Chrome, t
 ├── package.json
 ├── public/assets/
 │   ├── CV.pdf                   # Downloadable resume PDF
-│   ├── monitor.png              # Desk monitor backdrop (2720×1530)
-│   ├── monitor-person.png       # Alpha-masked foreground developer cutout
-│   ├── walk.mp4 / hands.mp4     # H.264 FFmpeg-optimized videos (audio stripped)
+│   ├── monitor.webp             # Desk monitor backdrop (2720×1530 WebP)
+│   ├── monitor-person.webp      # Alpha-masked lossless WebP developer cutout
+│   ├── walk.mp4 / hands.mp4     # H.264 FFmpeg-optimized videos (+faststart, no audio)
 │   ├── helvetiker_bold.typeface.json
-│   └── corridor/wall-1..6.png   # 16:9 gallery & project screenshots
+│   └── corridor/wall-1..6.webp  # 16:9 WebP gallery & project screenshots
 └── src/
     ├── main.js                  # Scene orchestrator & preloader/bypass wiring
     ├── audio.js                 # Procedural Web Audio API synthesizer
@@ -141,7 +141,7 @@ Deploy directly on **Vercel** or **Netlify**:
 - **Build command:** `npm run build`
 - **Publish directory:** `dist`
 
-*(Videos are already compressed with FFmpeg `libx264 -crf 26 -preset fast -an` — saving ~5.2 MB / 59.5% vs raw exports.)*
+*(All images are optimized as WebP — lossless alpha for `monitor-person.webp` — and videos are compressed with FFmpeg `libx264 -crf 26 -preset fast -an -movflags +faststart` for instant streaming.)*
 
 ---
 

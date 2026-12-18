@@ -904,7 +904,7 @@ html {
   }
 }
 
-/* ================= SCENE 5: KALI LINUX XFCE EMBEDDED INSIDE /assets/monitor.png ================= */
+/* ================= SCENE 5: KALI LINUX XFCE EMBEDDED INSIDE /assets/monitor.webp ================= */
 #monitor-os-root {
   position: fixed;
   inset: 0;
@@ -935,7 +935,7 @@ html {
   pointer-events: none;
 }
 
-/* Monitor inner bezel bounds measured directly from 2720x1530 monitor.png:
+/* Monitor inner bezel bounds measured directly from 2720x1530 monitor.webp:
    x=458..2262 (16.838%..83.162%), y=208..1024 (13.595%..66.928%) */
 .linux-screen-viewport {
   position: absolute;
@@ -1015,7 +1015,7 @@ html {
   transition: opacity 0.42s ease;
 }
 
-/* When handing off straight from monitor.png's bright glowing screen, dissolve warm light into Kali! */
+/* When handing off straight from monitor.webp's bright glowing screen, dissolve warm light into Kali! */
 .os-boot-overlay.is-warm-glow {
   background: radial-gradient(circle at 50% 60%, #fff7e2 0%, #ffe6b8 48%, #2a3448 100%);
 }

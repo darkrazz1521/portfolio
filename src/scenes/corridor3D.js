@@ -67,7 +67,10 @@ function loadImageTexture(loader, path, maxAniso) {
 }
 
 async function loadWallTexture(loader, index, maxAniso) {
-  let tex = await loadImageTexture(loader, `/assets/corridor/wall-${index}.png`, maxAniso);
+  let tex = await loadImageTexture(loader, `/assets/corridor/wall-${index}.webp`, maxAniso);
+  if (!tex) {
+    tex = await loadImageTexture(loader, `/assets/corridor/wall-${index}.png`, maxAniso);
+  }
   if (!tex) {
     tex = await loadImageTexture(loader, `/assets/corridor/wall-${index}.jpg`, maxAniso);
   }

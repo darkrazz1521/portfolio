@@ -1,4 +1,4 @@
-// Authentic Kali Linux (XFCE / Kali-Dark) Desktop embedded inside /assets/monitor.png
+// Authentic Kali Linux (XFCE / Kali-Dark) Desktop embedded inside /assets/monitor.webp
 // Populated with Raj Kumar's verified CV.pdf data + in-OS Firefox ESR GitHub Browser
 
 const GITHUB_USER = 'darkrazz1521';
@@ -174,7 +174,7 @@ const PROJECTS = [
     folder: 'mathvision/',
     repoName: 'MathVision',
     date: 'Nov 2026',
-    image: '/assets/corridor/wall-4.png',
+    image: '/assets/corridor/wall-4.webp',
     tagline: '60 FPS Bezier canvas, FastAPI USCV & 6.6M-param DenseNet HMER IDE',
     bullets: [
       'Integrated 60 FPS Bezier canvas and Mobile QR camera sync into a FastAPI pipeline with Uncertainty-Guided Selective Verification (USCV), cutting decoding steps by >50% with SymPy validation.',
@@ -190,7 +190,7 @@ const PROJECTS = [
     folder: 'reviewsense/',
     repoName: 'ReviewSense',
     date: 'May 2026',
-    image: '/assets/corridor/wall-5.png',
+    image: '/assets/corridor/wall-5.webp',
     tagline: 'NLP review analytics, grounded RAG Q&A & Streamlit dashboard',
     bullets: [
       'Engineered NLP pipelines for sentiment analysis, semantic themes, aspect detection, and feature-request classification.',
@@ -206,7 +206,7 @@ const PROJECTS = [
     folder: 'sentinelnet-ids/',
     repoName: 'SentinelNet',
     date: 'Mar 2026',
-    image: '/assets/corridor/wall-2.png',
+    image: '/assets/corridor/wall-2.webp',
     tagline: '0.999858 ROC-AUC ensemble IDS with SHAP explainability & React SOC',
     bullets: [
       'Trained Random Forest, XGBoost, LightGBM, DNN, LSTM, and autoencoder models for network attack detection, achieving 0.999858 binary ROC-AUC.',
@@ -222,7 +222,7 @@ const PROJECTS = [
     folder: 'flowforge/',
     repoName: 'FlowForge',
     date: '2026',
-    image: '/assets/corridor/wall-1.png',
+    image: '/assets/corridor/wall-1.webp',
     tagline: 'Distributed workflow & job orchestration engine',
     bullets: [
       'Fault-tolerant asynchronous job orchestration built with NestJS REST API, BullMQ worker queues, retry policies, and PostgreSQL state persistence.',
@@ -236,7 +236,7 @@ const PROJECTS = [
     folder: 'phantomswarm/',
     repoName: 'PhantomSwarm',
     date: '2026',
-    image: '/assets/corridor/wall-6.png',
+    image: '/assets/corridor/wall-6.webp',
     tagline: '16-agent autonomous passive reconnaissance OS',
     bullets: [
       '4-squad, 16-agent passive security reconnaissance platform with live Neural Brain execution graph, CVE matching, and verifiable advisory drafting.',
@@ -250,7 +250,7 @@ const PROJECTS = [
     folder: 'isl-voice/',
     repoName: 'ISL-Voice',
     date: '2026',
-    image: '/assets/corridor/wall-3.png',
+    image: '/assets/corridor/wall-3.webp',
     tagline: 'Real-time Indian Sign Language translator (INT8 ONNX)',
     bullets: [
       'Edge-optimized sign language translation pipeline using MediaPipe landmarks, INT8 quantized ONNX Bi-LSTM, and quantized T5 achieving 136.7 ms CPU latency.',

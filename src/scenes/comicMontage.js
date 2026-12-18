@@ -3,7 +3,7 @@ import gsap from 'gsap';
 const PANELS = [
   {
     type: 'image',
-    src: '/assets/eyes.png',
+    src: '/assets/eyes.webp',
     sfxText: 'FOCUS.',
     pos: { left: '8%', bottom: '12%', rotate: -6 },
     duration: 0.95,
@@ -15,7 +15,7 @@ const PANELS = [
   },
   {
     type: 'image',
-    src: '/assets/headphones.png',
+    src: '/assets/headphones.webp',
     sfxText: 'LOCK IN!',
     pos: { right: '7%', top: '12%', rotate: 7 },
     duration: 0.9,
@@ -39,7 +39,7 @@ const PANELS = [
   },
   {
     type: 'image',
-    src: '/assets/coffee.png',
+    src: '/assets/coffee.webp',
     sfxText: 'FUEL UP!',
     pos: { right: '8%', bottom: '12%', rotate: 6 },
     duration: 0.85,
@@ -51,7 +51,7 @@ const PANELS = [
   },
   {
     type: 'image',
-    src: '/assets/cables.png',
+    src: '/assets/cables.webp',
     sfxText: 'LINKED!',
     pos: { left: '10%', bottom: '14%', rotate: -7 },
     duration: 0.9,
@@ -63,7 +63,7 @@ const PANELS = [
   },
   {
     type: 'image',
-    src: '/assets/last-key.png',
+    src: '/assets/last-key.webp',
     sfxText: 'EXECUTE!',
     pos: { right: '10%', top: '14%', rotate: 5 },
     duration: 1.05,

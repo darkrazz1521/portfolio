@@ -194,7 +194,7 @@ export function playWalkOverlay() {
     const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
     const rawProgress = dur > 0 ? Math.max(0, Math.min(1, video.currentTime / dur)) : 0;
 
-    // Matched to walk-start.png (torso ~0.12) -> walk-end.png (standing torso ~0.70)
+    // Matched to walk-start.webp (torso ~0.12) -> walk-end.webp (standing torso ~0.70)
     // Centered inside the walker's body so both outgoing/incoming edges stay tucked behind him
     const eased = rawProgress * 0.88 + rawProgress * rawProgress * (3 - 2 * rawProgress) * 0.12;
     const walkerU = 0.14 + eased * 0.6;

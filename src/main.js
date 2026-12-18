@@ -8,14 +8,14 @@ import { playWalkOverlay } from './scenes/walkOverlay.js';
 import { initMonitorOS } from './scenes/monitorOS.js';
 
 const PRELOAD_IMAGES = [
-  '/assets/eyes.png',
-  '/assets/headphones.png',
-  '/assets/hands.png',
-  '/assets/coffee.png',
-  '/assets/cables.png',
-  '/assets/last-key.png',
-  '/assets/monitor.png',
-  '/assets/monitor-person.png',
+  '/assets/eyes.webp',
+  '/assets/headphones.webp',
+  '/assets/hands.webp',
+  '/assets/coffee.webp',
+  '/assets/cables.webp',
+  '/assets/last-key.webp',
+  '/assets/monitor.webp',
+  '/assets/monitor-person.webp',
 ];
 
 const preloader = document.getElementById('preloader');
@@ -111,7 +111,7 @@ function enterMonitorOS({ seamless = false } = {}) {
   monitorOS.openDefault({ seamless });
 
   if (seamless) {
-    // Double-rAF guarantees Scene 5's identical monitor.png frame paints before hiding #monitor-layer
+    // Double-rAF guarantees Scene 5's identical monitor.webp frame paints before hiding #monitor-layer
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         if (activeScene) {
@@ -189,7 +189,7 @@ async function startSequence() {
   await rollback.promise;
   if (sequenceAborted) return;
 
-  // Scene 5: Seamless Kali Linux XFCE Desktop right inside that exact same monitor.png frame
+  // Scene 5: Seamless Kali Linux XFCE Desktop right inside that exact same monitor.webp frame
   enterMonitorOS({ seamless: true });
 }
 
