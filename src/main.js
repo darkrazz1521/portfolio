@@ -22,13 +22,16 @@ const PRELOAD_IMAGES = [
 const preloader = document.getElementById('preloader');
 const progressFill = document.getElementById('progress-fill');
 const loaderStatus = document.getElementById('loader-status');
-const enterBtn = document.getElementById('enter-btn');
 const preloaderSkipBtn = document.getElementById('preloader-skip-btn');
 const introStage = document.getElementById('intro-stage');
 const monitorOSRoot = document.getElementById('monitor-os-root');
+const comicVideo = document.getElementById('comic-video');
+const walkVideo = document.getElementById('walk-video');
 const flash = document.getElementById('flash-overlay');
 const skipBtn = document.getElementById('skip-btn');
 const soundToggle = document.getElementById('sound-toggle');
+
+const OS_SESSION_KEY = 'raj_os_active';
 
 inject();
 
@@ -37,9 +40,79 @@ let activeScene = null;
 let activeCorridor = null;
 let activeWalk = null;
 let rollbackCleanupTimer = null;
+let autoLaunchTimer = null;
+let preloaderHideTimer = null;
 let sequenceAborted = false;
+let userInteractedAudio = false;
 
-const monitorOS = initMonitorOS(() => startSequence(), audio);
+function pauseIntroVideos() {
+  comicVideo?.pause?.();
+  walkVideo?.pause?.();
+}
+
+function shouldResumeOS() {
+  let saved = false;
+  try {
+    saved = window.sessionStorage.getItem(OS_SESSION_KEY) === '1';
+  } catch {
+    saved = false;
+  }
+  return saved || window.location.hash === '#os';
+}
+
+function markOSActive() {
+  try {
+    window.sessionStorage.setItem(OS_SESSION_KEY, '1');
+  } catch {
+    // Ignore storage access errors
+  }
+  if (window.location.hash !== '#os') {
+    try {
+      window.history.replaceState(null, '', '#os');
+    } catch {
+      // Ignore history API restrictions
+    }
+  }
+}
+
+function clearOSActive() {
+  try {
+    window.sessionStorage.removeItem(OS_SESSION_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+  if (window.location.hash === '#os') {
+    try {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    } catch {
+      // Ignore history API restrictions
+    }
+  }
+}
+
+// Unlock Web Audio API on the first user gesture without throwing autoplay warnings
+function unlockAudioOnGesture() {
+  if (userInteractedAudio) return;
+  userInteractedAudio = true;
+  try {
+    audio.init();
+    audio.ctx?.resume?.().catch(() => {});
+  } catch {
+    // Ignore audio context init/resume restrictions
+  }
+  window.removeEventListener('pointerdown', unlockAudioOnGesture);
+  window.removeEventListener('keydown', unlockAudioOnGesture);
+  window.removeEventListener('touchstart', unlockAudioOnGesture);
+}
+
+window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
+window.addEventListener('keydown', unlockAudioOnGesture);
+window.addEventListener('touchstart', unlockAudioOnGesture, { passive: true });
+
+const monitorOS = initMonitorOS(() => {
+  clearOSActive();
+  startSequence();
+}, audio);
 
 function preloadAssets() {
   let loaded = 0;
@@ -63,10 +136,19 @@ function preloadAssets() {
 }
 
 function cleanupAllIntroScenes() {
+  if (autoLaunchTimer) {
+    window.clearTimeout(autoLaunchTimer);
+    autoLaunchTimer = null;
+  }
+  if (preloaderHideTimer) {
+    window.clearTimeout(preloaderHideTimer);
+    preloaderHideTimer = null;
+  }
   if (rollbackCleanupTimer) {
     window.clearTimeout(rollbackCleanupTimer);
     rollbackCleanupTimer = null;
   }
+  pauseIntroVideos();
   gsap.killTweensOf(flash);
   if (activeScene) {
     activeScene.kill?.();
@@ -88,9 +170,11 @@ function cleanupAllIntroScenes() {
 
 function enterMonitorOS({ seamless = false } = {}) {
   sequenceAborted = true;
+  markOSActive();
   if (!seamless) {
     cleanupAllIntroScenes();
     preloader.classList.add('hidden');
+    preloader.classList.remove('is-fading-out');
     introStage.classList.add('hidden');
     flash.style.opacity = '0';
   } else {
@@ -128,18 +212,36 @@ function enterMonitorOS({ seamless = false } = {}) {
   }
 }
 
-async function startSequence() {
+async function startSequence({ fadePreloader = false } = {}) {
   sequenceAborted = false;
   cleanupAllIntroScenes();
   monitorOS.reset();
-  audio.init();
+  if (userInteractedAudio) {
+    try {
+      audio.init();
+      audio.ctx?.resume?.().catch(() => {});
+    } catch {
+      // Ignore audio context init/resume restrictions
+    }
+  }
 
   // Re-sync sequence flag after cleanupAllIntroScenes reset
   sequenceAborted = false;
-  preloader.classList.add('hidden');
   monitorOSRoot.classList.add('hidden');
   introStage.classList.remove('hidden');
   flash.style.opacity = '0';
+
+  if (fadePreloader && !preloader.classList.contains('hidden')) {
+    preloader.classList.add('is-fading-out');
+    preloaderHideTimer = window.setTimeout(() => {
+      preloader.classList.add('hidden');
+      preloader.classList.remove('is-fading-out');
+      preloaderHideTimer = null;
+    }, 430);
+  } else {
+    preloader.classList.add('hidden');
+    preloader.classList.remove('is-fading-out');
+  }
 
   // Scene 1: Comic Montage
   activeScene = playComicMontage(audio);
@@ -196,7 +298,6 @@ async function startSequence() {
   enterMonitorOS({ seamless: true });
 }
 
-enterBtn.addEventListener('click', startSequence);
 preloaderSkipBtn?.addEventListener('click', () => enterMonitorOS({ seamless: false }));
 skipBtn.addEventListener('click', () => enterMonitorOS({ seamless: false }));
 
@@ -205,7 +306,20 @@ soundToggle.addEventListener('click', () => {
   soundToggle.textContent = isMuted ? 'SFX: OFF' : 'SFX: ON';
 });
 
-preloadAssets().then(() => {
-  loaderStatus.textContent = 'ALL SYSTEMS ONLINE // READY';
-  enterBtn.classList.remove('hidden');
-});
+// Prevent hidden autoplay video decode while waiting on preloader / straight-to-OS refresh
+pauseIntroVideos();
+
+if (shouldResumeOS()) {
+  preloader.classList.add('hidden');
+  enterMonitorOS({ seamless: false });
+} else {
+  preloadAssets().then(() => {
+    if (sequenceAborted) return;
+    loaderStatus.textContent = 'ALL SYSTEMS ONLINE // LAUNCHING...';
+    autoLaunchTimer = window.setTimeout(() => {
+      autoLaunchTimer = null;
+      if (sequenceAborted) return;
+      startSequence({ fadePreloader: true });
+    }, 220);
+  });
+}

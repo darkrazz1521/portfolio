@@ -26,7 +26,7 @@
   />
 </head>
 <body>
-  <!-- 1. PRELOADER & ENTRY GATE -->
+  <!-- 1. PRELOADER (AUTO-LAUNCHES INTO INTRO) -->
   <div id="preloader">
     <div class="loader-inner">
       <div class="loader-tag">SYSTEM // RAJ-OS PORTFOLIO</div>
@@ -35,10 +35,6 @@
         <div id="progress-fill"></div>
       </div>
       <div id="loader-status">PRELOADING CINEMATIC ASSETS... 0%</div>
-      <button id="enter-btn" class="hidden">
-        <span>LAUNCH EXPERIENCE</span>
-        <span class="btn-arrow">→</span>
-      </button>
       <button type="button" id="preloader-skip-btn" class="preloader-skip-btn">
         Skip Intro — Open Resume &amp; Projects →
       </button>
@@ -49,7 +45,7 @@
   <div id="intro-stage" class="hidden">
     <div class="stage-controls">
       <button id="sound-toggle" title="Toggle Sound">SFX: ON</button>
-      <button id="skip-btn">SKIP INTRO ⏭</button>
+      <button id="skip-btn" class="skip-pill">Skip Intro →</button>
     </div>
 
     <!-- Scene 1: Comic Montage -->
@@ -62,6 +58,7 @@
           poster="/assets/hands.webp"
           muted
           playsinline
+          autoplay
           preload="auto"
         ></video>
       </div>
@@ -105,6 +102,7 @@
       src="/assets/walk.mp4"
       muted
       playsinline
+      autoplay
       preload="auto"
       crossorigin="anonymous"
       style="display: none"

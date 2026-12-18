@@ -35,6 +35,13 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+#preloader.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .loader-inner {
@@ -163,6 +170,14 @@ html, body {
   border-color: var(--red);
   color: #fff;
   background: rgba(255, 30, 56, 0.2);
+}
+
+.stage-controls .skip-pill {
+  border-radius: 99px;
+  padding: 0.48rem 1.05rem;
+  letter-spacing: 0.06em;
+  background: rgba(12, 14, 22, 0.68);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 /* ================= SCENE 1: COMIC MONTAGE ================= */
