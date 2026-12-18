@@ -30,6 +30,7 @@ const CTX_ICONS = {
   resume: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9.5"/><path d="M6.2 9.2L10 13l3.8-3.8"/><path d="M3.5 15.5v1a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-1"/></svg>`,
   search: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.3"/><line x1="12.8" y1="12.8" x2="17" y2="17"/></svg>`,
   replay: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9"/><path d="M4.5 6.2V10h3.8"/></svg>`,
+  mic: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="6" height="9.5" rx="3"/><path d="M4.5 9.8a5.5 5.5 0 0 0 11 0"/><line x1="10" y1="15.3" x2="10" y2="18"/><line x1="7.2" y1="18" x2="12.8" y2="18"/></svg>`,
 };
 
 function buildExtraWallpaperSVGs() {
@@ -1977,6 +1978,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isVoiceListening) {
+        e.preventDefault();
+        stopVoiceListening();
+        return;
+      }
       if (e.key === 'Escape' && rofiBackdrop && !rofiBackdrop.classList.contains('hidden')) {
         e.preventDefault();
         closeRofi({ restoreFocus: true });
@@ -2397,6 +2403,329 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     neuralMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.neural}</span><span>Neural_Map (Skill Graph)</span>`;
     neuralMenuBtn.addEventListener('click', () => openApp('neural'));
     menuListEl.appendChild(neuralMenuBtn);
+  }
+
+  // ===== Voice-Controlled Kali OS (Zero-Cost Web Speech API) =====
+  let voiceBtn = null;
+  let voiceToast = null;
+  let voiceToastTimer = null;
+  let speechRecognition = null;
+  let isVoiceListening = false;
+
+  function setAudioMutedState(muted) {
+    if (!audio) return;
+    audio.muted = Boolean(muted);
+    const stageSoundBtn = document.getElementById('sound-toggle');
+    if (stageSoundBtn) {
+      stageSoundBtn.textContent = audio.muted ? 'SFX: OFF' : 'SFX: ON';
+    }
+    if (soundTrayBtn) {
+      soundTrayBtn.classList.toggle('is-muted', Boolean(audio.muted));
+      const label = audio.muted ? 'Sound Muted (Click to unmute)' : 'Sound On (Click to mute)';
+      soundTrayBtn.title = label;
+      soundTrayBtn.setAttribute('aria-label', label);
+    }
+  }
+
+  function showVoiceToast(text, kind = 'info', autoHideMs = 2500) {
+    if (!voiceToast) return;
+    if (voiceToastTimer) {
+      window.clearTimeout(voiceToastTimer);
+      voiceToastTimer = null;
+    }
+    voiceToast.textContent = text;
+    voiceToast.className = `voice-toast is-${kind}`;
+    voiceToast.classList.remove('hidden');
+    if (autoHideMs > 0) {
+      voiceToastTimer = window.setTimeout(() => {
+        voiceToast?.classList.add('hidden');
+        voiceToastTimer = null;
+      }, autoHideMs);
+    }
+  }
+
+  function syncVoiceButtonUI() {
+    if (!voiceBtn) return;
+    voiceBtn.classList.toggle('is-listening', isVoiceListening);
+    voiceBtn.setAttribute('aria-pressed', String(isVoiceListening));
+    voiceBtn.title = isVoiceListening
+      ? 'Listening… Click or press Esc to stop'
+      : 'Voice Commands (Speak to control Kali OS)';
+  }
+
+  function stopVoiceListening({ hideToast = true } = {}) {
+    isVoiceListening = false;
+    syncVoiceButtonUI();
+    if (speechRecognition) {
+      try {
+        speechRecognition.onresult = null;
+        speechRecognition.onerror = null;
+        speechRecognition.onend = null;
+        speechRecognition.abort?.();
+        speechRecognition.stop?.();
+      } catch {
+        // Ignore abort/stop errors
+      }
+      speechRecognition = null;
+    }
+    if (hideToast && voiceToast) {
+      if (voiceToastTimer) {
+        window.clearTimeout(voiceToastTimer);
+        voiceToastTimer = null;
+      }
+      voiceToast.classList.add('hidden');
+    }
+  }
+
+  function routeVoiceCommand(rawText) {
+    const q = String(rawText || '').trim().toLowerCase();
+    if (!q) return false;
+    const has = (terms) => terms.some((t) => q.includes(t));
+
+    // Wallpaper & OS Controls (checked before generic nouns so "matrix dark" doesn't flip Matrix Rain)
+    if (has(['matrix dark', 'green wallpaper', 'matrix theme'])) {
+      applyWallpaper('matrix', true);
+      showVoiceToast('[✓] Wallpaper: Matrix Dark', 'ok', 2500);
+      return true;
+    }
+    if (has(['matrix off', 'stop matrix', 'disable matrix', 'turn off matrix'])) {
+      setMatrixMode(false);
+      showVoiceToast('[✓] Matrix Rain: OFF', 'ok', 2500);
+      return true;
+    }
+    if (has(['matrix on', 'start matrix', 'enable matrix', 'turn on matrix'])) {
+      setMatrixMode(true);
+      showVoiceToast('[✓] Matrix Rain: ON', 'ok', 2500);
+      return true;
+    }
+    if (has(['crimson', 'marvel', 'red wallpaper'])) {
+      applyWallpaper('crimson', true);
+      showVoiceToast('[✓] Wallpaper: Marvel Crimson', 'ok', 2500);
+      return true;
+    }
+    if (has(['kali blue', 'blue wallpaper', 'default wallpaper'])) {
+      applyWallpaper('kali', true);
+      showVoiceToast('[✓] Wallpaper: Kali Blue', 'ok', 2500);
+      return true;
+    }
+    if (has(['obsidian', 'midnight'])) {
+      applyWallpaper('obsidian', true);
+      showVoiceToast('[✓] Wallpaper: Midnight Obsidian', 'ok', 2500);
+      return true;
+    }
+    if (has(['unmute', 'sound on', 'audio on'])) {
+      setAudioMutedState(false);
+      showVoiceToast('[✓] Sound unmuted', 'ok', 2500);
+      return true;
+    }
+    if (has(['mute', 'silence', 'sound off', 'audio off'])) {
+      setAudioMutedState(true);
+      showVoiceToast('[✓] Sound muted', 'ok', 2500);
+      return true;
+    }
+    if (has(['desk view', 'exit focus', 'exit full screen', 'exit fullscreen'])) {
+      applyFocusMode(false);
+      showVoiceToast('[✓] Switched to Desk View', 'ok', 2500);
+      return true;
+    }
+    if (has(['focus', 'fullscreen', 'full screen'])) {
+      applyFocusMode(true);
+      showVoiceToast('[✓] Focus Screen enabled', 'ok', 2500);
+      return true;
+    }
+    if (has(['ctf', 'hack', 'capture the flag'])) {
+      runTerminalCommand('ctf');
+      showVoiceToast('[✓] Starting Kali CTF Challenge', 'ok', 2500);
+      return true;
+    }
+
+    // Specific Projects (open Case Study directly)
+    const projectRoutes = [
+      { id: 'mathvision', label: 'MathVision', keys: ['mathvision', 'math vision'] },
+      { id: 'sentinelnet', label: 'SentinelNet', keys: ['sentinel', 'intrusion'] },
+      { id: 'reviewsense', label: 'ReviewSense', keys: ['reviewsense', 'review sense'] },
+      { id: 'flowforge', label: 'FlowForge', keys: ['flowforge', 'flow forge'] },
+      { id: 'phantomswarm', label: 'PhantomSwarm', keys: ['phantom'] },
+      { id: 'cadence', label: 'Cadence', keys: ['cadence'] },
+      { id: 'devyntra', label: 'Devyntra', keys: ['devyntra'] },
+      { id: 'isl-voice', label: 'ISL-Voice', keys: ['sign language', 'isl'] },
+    ];
+    for (const pr of projectRoutes) {
+      if (has(pr.keys)) {
+        openProjectCaseStudy(pr.id);
+        showVoiceToast(`[✓] Opening ${pr.label} Case Study`, 'ok', 2500);
+        return true;
+      }
+    }
+
+    // Apps
+    if (has(['resume', 'curriculum']) || /\bcv\b/.test(q)) {
+      applyFocusMode(true);
+      openApp('resume');
+      showVoiceToast('[✓] Opening Resume_CV.pdf', 'ok', 2500);
+      return true;
+    }
+    if (has(['projects', 'project'])) {
+      openApp('projects');
+      showVoiceToast('[✓] Opening /home/raj/Projects', 'ok', 2500);
+      return true;
+    }
+    if (has(['graph', 'neural', 'skill'])) {
+      openApp('neural');
+      showVoiceToast('[✓] Opening Neural_Map', 'ok', 2500);
+      return true;
+    }
+    if (has(['terminal', 'shell', 'bash', 'command line'])) {
+      openApp('terminal');
+      showVoiceToast('[✓] Opening raj@kali Terminal', 'ok', 2500);
+      return true;
+    }
+    if (has(['ask raj', 'assistant']) || /\bai\b/.test(q)) {
+      openApp('ai');
+      showVoiceToast('[✓] Opening Ask_Raj_AI', 'ok', 2500);
+      return true;
+    }
+    if (has(['contact', 'hire', 'email', 'reach out'])) {
+      openApp('contact');
+      showVoiceToast('[✓] Opening Contact.sh', 'ok', 2500);
+      return true;
+    }
+    if (has(['htop', 'monitor', 'telemetry', 'system stats'])) {
+      openApp('htop');
+      showVoiceToast('[✓] Opening htop System Monitor', 'ok', 2500);
+      return true;
+    }
+    if (has(['github', 'git hub', 'repository', 'repos'])) {
+      openGitHubInOS('');
+      showVoiceToast('[✓] Opening GitHub Browser', 'ok', 2500);
+      return true;
+    }
+
+    showVoiceToast(`[?] Didn't catch a command — try 'Open Projects'`, 'warn', 2500);
+    return false;
+  }
+
+  function startVoiceListening() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showVoiceToast('Voice commands require Chrome, Edge, or Safari', 'warn', 3200);
+      return;
+    }
+    if (isVoiceListening) {
+      stopVoiceListening({ hideToast: true });
+      return;
+    }
+
+    let handledFinal = false;
+    try {
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.continuous = false;
+      speechRecognition = rec;
+      isVoiceListening = true;
+      syncVoiceButtonUI();
+      showVoiceToast(
+        "Listening… Say 'Open Resume', 'Show MathVision', 'Start Matrix'...",
+        'listening',
+        0
+      );
+
+      rec.onresult = (event) => {
+        let interim = '';
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) {
+            finalText += piece;
+          } else {
+            interim += piece;
+          }
+        }
+        if (interim.trim() && !finalText.trim()) {
+          showVoiceToast(`“${interim.trim()}”`, 'listening', 0);
+        }
+        if (finalText.trim()) {
+          handledFinal = true;
+          isVoiceListening = false;
+          syncVoiceButtonUI();
+          routeVoiceCommand(finalText.trim());
+        }
+      };
+
+      rec.onerror = (event) => {
+        const err = event?.error || 'error';
+        isVoiceListening = false;
+        speechRecognition = null;
+        syncVoiceButtonUI();
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          showVoiceToast('Microphone permission denied — allow mic access to use voice.', 'warn', 3200);
+        } else if (err === 'no-speech') {
+          showVoiceToast('No speech detected — click mic to try again.', 'warn', 2600);
+        } else if (err === 'aborted') {
+          // User stopped cleanly
+        } else {
+          showVoiceToast('Voice recognition unavailable — click mic to retry.', 'warn', 2600);
+        }
+      };
+
+      rec.onend = () => {
+        if (speechRecognition === rec) {
+          speechRecognition = null;
+        }
+        isVoiceListening = false;
+        syncVoiceButtonUI();
+        if (!handledFinal && voiceToast?.classList.contains('is-listening')) {
+          voiceToast.classList.add('hidden');
+        }
+      };
+
+      rec.start();
+    } catch {
+      speechRecognition = null;
+      isVoiceListening = false;
+      syncVoiceButtonUI();
+      showVoiceToast('Voice commands require Chrome, Edge, or Safari', 'warn', 3200);
+    }
+  }
+
+  function toggleVoiceListening() {
+    if (isVoiceListening) {
+      stopVoiceListening({ hideToast: true });
+    } else {
+      startVoiceListening();
+    }
+  }
+
+  // Mount #os-voice-btn beside the Sound / Telemetry tray controls
+  if (trayRightEl) {
+    voiceBtn = document.createElement('button');
+    voiceBtn.type = 'button';
+    voiceBtn.id = 'os-voice-btn';
+    voiceBtn.className = 'xfce-tray-btn xfce-voice-btn';
+    voiceBtn.setAttribute('aria-label', 'Toggle Voice Commands');
+    voiceBtn.setAttribute('aria-pressed', 'false');
+    voiceBtn.title = 'Voice Commands (Speak to control Kali OS)';
+    voiceBtn.innerHTML = CTX_ICONS.mic;
+    voiceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleVoiceListening();
+    });
+    if (soundTrayBtn && soundTrayBtn.parentElement === trayRightEl) {
+      trayRightEl.insertBefore(voiceBtn, soundTrayBtn);
+    } else {
+      trayRightEl.appendChild(voiceBtn);
+    }
+  }
+
+  // Mount floating #os-voice-toast HUD at bottom-center of .linux-workspace
+  if (workspace) {
+    voiceToast = document.createElement('div');
+    voiceToast.id = 'os-voice-toast';
+    voiceToast.className = 'voice-toast hidden';
+    voiceToast.setAttribute('role', 'status');
+    voiceToast.setAttribute('aria-live', 'polite');
+    workspace.appendChild(voiceToast);
   }
 
   // Interactive Force-Directed Neural Skill & Project Graph Controller
@@ -3130,6 +3459,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'ctf hack flag nmap decode submit matrix security challenge',
       iconHTML: CTX_ICONS.terminal,
       run: () => runTerminalCommand('ctf'),
+    },
+    {
+      id: 'act-voice',
+      category: 'ACTION',
+      label: 'Voice Command Mode (Mic)',
+      subtitle: 'Control apps, projects, wallpapers & Matrix via speech',
+      keywords: 'voice mic speech recognition listen command audio talk',
+      iconHTML: CTX_ICONS.mic,
+      run: () => startVoiceListening(),
     },
     {
       id: 'act-replay',
@@ -4432,6 +4770,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">neofetch</span>      Kali ASCII logo + live specs\n` +
               `  <span class="term-cmd">htop</span>          open live System Monitor &amp; telemetry\n` +
               `  <span class="term-cmd">graph</span>         open Neural_Map Skill Graph (or neural-map)\n` +
+              `  <span class="term-cmd">voice</span>         toggle Voice Command Mode (Web Speech API)\n` +
               `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
               `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
               `  <span class="term-cmd">decode</span>        decode Base64 string (or base64 -d)\n` +
@@ -4499,6 +4838,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'neural-map':
           appendLine('Launching Neural_Map Skill & Project Graph...', 'term-hi');
           openApp('neural');
+          break;
+        case 'voice':
+          appendLine('Toggling Voice Command Mode (Web Speech API)...', 'term-hi');
+          toggleVoiceListening();
           break;
         case 'raj-ai':
           appendLine('Launching Ask_Raj_AI recruiter assistant...', 'term-hi');
@@ -4821,6 +5164,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
     closeContextMenu();
     closeRofi({ restoreFocus: false });
+    stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
     neuralController?.destroy();
@@ -4977,20 +5321,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   }
 
   if (soundTrayBtn && audio) {
-    const refreshSoundLabel = () => {
-      soundTrayBtn.classList.toggle('is-muted', Boolean(audio.muted));
-      const label = audio.muted ? 'Sound Muted (Click to unmute)' : 'Sound On (Click to mute)';
-      soundTrayBtn.title = label;
-      soundTrayBtn.setAttribute('aria-label', label);
-    };
-    refreshSoundLabel();
+    setAudioMutedState(audio.muted);
     soundTrayBtn.addEventListener('click', () => {
-      const muted = audio.toggleMute();
-      const stageSoundBtn = document.getElementById('sound-toggle');
-      if (stageSoundBtn) {
-        stageSoundBtn.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
-      }
-      refreshSoundLabel();
+      setAudioMutedState(!audio.muted);
     });
   }
 
@@ -5078,5 +5411,6 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     setMatrixMode,
     openDeepLink,
     parseDeepLink,
+    toggleVoice: toggleVoiceListening,
   };
 }
