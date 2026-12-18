@@ -284,6 +284,40 @@ const TECH_STACK = {
   },
 };
 
+function buildPosterThumb(title, subtitle, bgHex, accentHex, secondaryHex) {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">` +
+    `<defs>` +
+    `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0%" stop-color="#070a12"/>` +
+    `<stop offset="55%" stop-color="${bgHex}"/>` +
+    `<stop offset="100%" stop-color="#090d16"/>` +
+    `</linearGradient>` +
+    `<radialGradient id="r" cx="76%" cy="28%" r="58%">` +
+    `<stop offset="0%" stop-color="${accentHex}" stop-opacity="0.34"/>` +
+    `<stop offset="100%" stop-color="${accentHex}" stop-opacity="0"/>` +
+    `</radialGradient>` +
+    `<pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse">` +
+    `<path d="M28 0H0v28" fill="none" stroke="${secondaryHex}" stroke-opacity="0.12" stroke-width="1"/>` +
+    `</pattern>` +
+    `</defs>` +
+    `<rect width="640" height="360" fill="url(#g)"/>` +
+    `<rect width="640" height="360" fill="url(#p)"/>` +
+    `<rect width="640" height="360" fill="url(#r)"/>` +
+    `<rect x="34" y="34" width="572" height="292" rx="14" fill="none" stroke="${accentHex}" stroke-opacity="0.28" stroke-width="1.5"/>` +
+    `<rect x="64" y="72" width="136" height="8" rx="4" fill="${accentHex}" fill-opacity="0.82"/>` +
+    `<rect x="64" y="92" width="84" height="6" rx="3" fill="${secondaryHex}" fill-opacity="0.45"/>` +
+    `<rect x="440" y="72" width="132" height="10" rx="5" fill="${secondaryHex}" fill-opacity="0.25"/>` +
+    `<rect x="440" y="92" width="96" height="10" rx="5" fill="${accentHex}" fill-opacity="0.3"/>` +
+    `<rect x="440" y="112" width="118" height="10" rx="5" fill="${secondaryHex}" fill-opacity="0.18"/>` +
+    `<text x="64" y="218" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="62" font-weight="800" letter-spacing="4">${title}</text>` +
+    `<text x="66" y="258" fill="${accentHex}" font-family="ui-monospace,Consolas,monospace" font-size="18" font-weight="700" letter-spacing="3">${subtitle}</text>` +
+    `<circle cx="556" cy="244" r="18" fill="${accentHex}" fill-opacity="0.16" stroke="${accentHex}" stroke-opacity="0.65" stroke-width="1.5"/>` +
+    `<circle cx="556" cy="244" r="5" fill="${accentHex}"/>` +
+    `</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 // Paste public Netlify / Render / Vercel / Streamlit URLs into `liveUrl` to automatically show "Live Demo ↗".
 const PROJECTS = [
   {
@@ -292,7 +326,7 @@ const PROJECTS = [
     category: 'AI / ML • Web IDE',
     folder: 'mathvision/',
     repoName: 'MathVision',
-    liveUrl: null, // e.g. 'https://your-mathvision.netlify.app'
+    liveUrl: 'https://mathvision1521.netlify.app/',
     date: 'Nov 2026',
     image: '/assets/corridor/wall-4.webp',
     tagline: '60 FPS Bezier canvas, FastAPI USCV & 6.6M-param DenseNet HMER IDE',
@@ -384,7 +418,7 @@ const PROJECTS = [
     category: 'Multi-Agent Security',
     folder: 'phantomswarm/',
     repoName: 'PhantomSwarm',
-    liveUrl: null, // e.g. 'https://your-phantomswarm.vercel.app'
+    liveUrl: 'https://phantom-swarm-one.vercel.app/',
     date: '2026',
     image: '/assets/corridor/wall-6.webp',
     tagline: '16-agent autonomous passive reconnaissance OS',
@@ -423,6 +457,52 @@ const PROJECTS = [
     ],
     tags: ['ONNX', 'MediaPipe', 'PyTorch', 'T5'],
     highlight: '136.7 ms CPU Latency • Local-First AI',
+  },
+  {
+    id: 'cadence',
+    name: 'Cadence',
+    category: 'Productivity PWA',
+    folder: 'cadence/',
+    repoName: 'Cadence',
+    liveUrl: 'https://cadence-lake-eight.vercel.app/',
+    date: '2026',
+    image: buildPosterThumb('CADENCE', 'TIME-BLOCKING • PWA', '#0b182c', '#00d2ff', '#367bf0'),
+    tagline: 'Full-stack productivity & time-blocking PWA (Brain Dump Inbox, recurring tasks, routine templates, stopwatch Flow mode)',
+    metrics: [
+      { value: 'PWA', label: 'Time-Blocking App' },
+      { value: 'Routines', label: 'Recurring Templates' },
+      { value: 'Flow Mode', label: 'Stopwatch Focus' },
+    ],
+    bullets: [
+      'Brain Dump Inbox for capturing tasks and organizing them into structured daily time blocks.',
+      'Recurring task scheduling and reusable routine templates for repeatable workflows.',
+      'Built-in stopwatch Flow mode packaged as a live deployed PWA on Vercel.',
+    ],
+    tags: ['PWA', 'Time-Blocking', 'Vercel'],
+    highlight: 'Brain Dump Inbox • Routine Templates • Flow Mode',
+  },
+  {
+    id: 'devyntra',
+    name: 'Devyntra',
+    category: 'Web Application',
+    folder: 'devyntra/',
+    repoName: null,
+    liveUrl: 'https://devyntra.netlify.app/',
+    date: '2026',
+    image: buildPosterThumb('DEVYNTRA', 'LIVE WEB APPLICATION', '#1c0b12', '#ff3b4a', '#38bdf8'),
+    tagline: 'Live deployed web application hosted on Netlify',
+    metrics: [
+      { value: 'Live', label: 'Production Deploy' },
+      { value: 'Netlify', label: 'Edge Hosting' },
+      { value: 'Web App', label: 'Responsive UI' },
+    ],
+    bullets: [
+      'Production web application deployed live on Netlify for direct browser access.',
+      'Clean responsive layout accessible across desktop and mobile viewports.',
+      'Open the live deployment directly via the Live Demo link.',
+    ],
+    tags: ['Web App', 'Netlify'],
+    highlight: 'Live Deployed Web Application • Netlify',
   },
 ];
 
@@ -512,6 +592,18 @@ const GITHUB_FALLBACK_REPOS = [
     default_branch: 'main',
     topics: ['onnx', 'mediapipe', 'nlp', 'deep-learning'],
   },
+  {
+    name: 'Cadence',
+    description:
+      'Full-Stack Productivity & Time-Blocking PWA: Brain Dump Inbox, recurring tasks, routine templates & stopwatch Flow mode.',
+    language: 'TypeScript',
+    stargazers_count: 0,
+    forks_count: 0,
+    updated_at: '2026-11-10T10:00:00Z',
+    html_url: `${GITHUB_URL}/Cadence`,
+    default_branch: 'main',
+    topics: ['pwa', 'productivity', 'time-blocking', 'vercel'],
+  },
 ];
 
 const LANG_COLORS = {
@@ -595,7 +687,8 @@ function answerRajAI(rawQuery) {
         "MathVision: Scientific HMER Web IDE (Nov 2026) is Raj's flagship deep learning + full-stack project:\n\n" +
         '• Architecture: 6.6M-parameter PyTorch DenseNet + 2D Coverage Transformer trained from scratch on 247.8k images with Dual Dirichlet Evidential heads.\n' +
         '• Benchmarks: 57.8%–67.4% ExpRate and 0.85 AUROC; Uncertainty-Guided Selective Verification (USCV) cuts decoding steps by >50% with SymPy validation.\n' +
-        '• Product: 60 FPS Bezier canvas, Mobile QR camera sync, FastAPI + ONNX inference, and React/TypeScript Web IDE with sub-millisecond KaTeX typesetting.',
+        '• Product: 60 FPS Bezier canvas, Mobile QR camera sync, FastAPI + ONNX inference, and React/TypeScript Web IDE with sub-millisecond KaTeX typesetting.\n' +
+        '• Live Demo: https://mathvision1521.netlify.app/',
       actions: [
         { label: 'View MathVision on GitHub', github: 'MathVision' },
         { label: 'Open Projects', app: 'projects' },
@@ -648,9 +741,37 @@ function answerRajAI(rawQuery) {
   if (hasAny(['phantomswarm', 'phantom', 'recon', 'bug bounty', 'multi-agent', '16-agent'])) {
     return {
       text:
-        'PhantomSwarm is a 16-agent (4-squad) autonomous passive reconnaissance OS featuring a live Neural Brain execution graph, CVE matching, and verifiable advisory drafting.',
+        'PhantomSwarm is a 16-agent (4-squad) autonomous passive reconnaissance OS featuring a live Neural Brain execution graph, CVE matching, and verifiable advisory drafting.\n\n' +
+        '• Live Demo: https://phantom-swarm-one.vercel.app/',
       actions: [
         { label: 'View PhantomSwarm on GitHub', github: 'PhantomSwarm' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  if (hasAny(['cadence', 'brain dump', 'time-block', 'time block', 'pwa', 'productivity', 'routine', 'stopwatch', 'flow mode'])) {
+    return {
+      text:
+        'Cadence is a full-stack productivity & time-blocking PWA featuring a Brain Dump Inbox, recurring tasks, reusable routine templates, and a stopwatch Flow mode.\n\n' +
+        '• Live Demo: https://cadence-lake-eight.vercel.app/\n' +
+        `• GitHub: ${GITHUB_URL}/Cadence`,
+      actions: [
+        { label: 'View Cadence on GitHub', github: 'Cadence' },
+        { label: 'Open Projects', app: 'projects' },
+      ],
+    };
+  }
+
+  if (hasAny(['devyntra', 'live demo', 'deployed'])) {
+    return {
+      text:
+        'Raj has 4 live deployed web apps right inside /home/raj/Projects:\n\n' +
+        '• MathVision — https://mathvision1521.netlify.app/\n' +
+        '• PhantomSwarm — https://phantom-swarm-one.vercel.app/\n' +
+        '• Cadence — https://cadence-lake-eight.vercel.app/\n' +
+        '• Devyntra — https://devyntra.netlify.app/',
+      actions: [
         { label: 'Open Projects', app: 'projects' },
       ],
     };
@@ -675,7 +796,7 @@ function answerRajAI(rawQuery) {
         '1. MathVision (Nov 2026) — 6.6M-param PyTorch DenseNet + 2D Coverage Transformer HMER Web IDE (247.8k images, 57.8%–67.4% ExpRate, 0.85 AUROC, USCV >50% faster decoding).\n' +
         '2. ReviewSense (May 2026) — NLP sentiment/aspect intelligence + grounded RAG Q&A + Streamlit dashboard.\n' +
         '3. SentinelNet (Mar 2026) — Network IDS hitting 0.999858 ROC-AUC, SHAP explainability, 504k+ records @ 546+ rows/sec.\n' +
-        '4. Also: ISL-Voice (INT8 ONNX), FlowForge (NestJS/BullMQ/PostgreSQL), and PhantomSwarm (16-agent recon).',
+        '4. Live Deployed Apps: MathVision, PhantomSwarm, Cadence (productivity PWA), and Devyntra — plus ISL-Voice (INT8 ONNX) and FlowForge (NestJS/BullMQ/PostgreSQL).',
       actions: [
         { label: 'Open Projects', app: 'projects' },
         { label: 'Open Resume_CV.pdf', app: 'resume' },
@@ -905,9 +1026,11 @@ function buildProjectsGridHTML() {
             <button type="button" class="proj-case-btn" data-proj-case="${escapeHtml(p.id)}">
               Case Study
             </button>
-            <button type="button" class="proj-gh-btn" data-open-github="${escapeHtml(p.repoName || '')}">
-              View in GitHub
-            </button>
+            ${
+              p.repoName
+                ? `<button type="button" class="proj-gh-btn" data-open-github="${escapeHtml(p.repoName)}">View in GitHub</button>`
+                : ''
+            }
             ${
               liveUrl
                 ? `<a href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener noreferrer" class="proj-live-btn" data-proj-live="1">Live Demo ↗</a>`
@@ -986,7 +1109,11 @@ function buildProjectDetailHTML(project) {
                 <p class="proj-detail-copy">${escapeHtml(project.tagline)}</p>
               </div>
               <div class="proj-detail-actions">
-                <button type="button" class="win-btn" data-open-github="${escapeHtml(project.repoName || '')}">View in GitHub</button>
+                ${
+                  project.repoName
+                    ? `<button type="button" class="win-btn" data-open-github="${escapeHtml(project.repoName)}">View in GitHub</button>`
+                    : ''
+                }
                 ${
                   liveUrl
                     ? `<a href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener noreferrer" class="win-btn proj-detail-live" data-proj-live="1">Live Demo ↗</a>`
@@ -1818,6 +1945,17 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   let rofiActiveIdx = 0;
   let rofiPrevFocus = null;
 
+  function openProjectCaseStudy(projId) {
+    const proj = PROJECTS.find((p) => p.id === projId);
+    if (!proj) return;
+    openApp('projects');
+    const projWin = windows.get('projects');
+    if (projWin) {
+      projWin.body.innerHTML = buildProjectDetailHTML(proj);
+      focusWindow('projects');
+    }
+  }
+
   function runTerminalCommand(cmd) {
     openApp('terminal');
     if (terminalRunner) {
@@ -1899,15 +2037,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       iconHTML: APP_ICONS.contact,
       run: () => openApp('contact'),
     },
-    // PROJECTs (open directly inside in-OS GitHub Browser)
+    // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
       id: `proj-${p.id}`,
       category: 'PROJECT',
-      label: p.id === 'sentinelnet' ? 'SentinelNet (AI Network IDS)' : p.repoName,
+      label: p.id === 'sentinelnet' ? 'SentinelNet (AI Network IDS)' : p.repoName || p.name,
       subtitle: p.tagline,
-      keywords: `${p.name} ${p.folder} ${p.highlight} ${p.tags.join(' ')}`,
+      keywords: `${p.name} ${p.folder} ${p.highlight} ${p.tags.join(' ')}${p.liveUrl ? ' live demo' : ''}`,
       iconHTML: APP_ICONS.projects,
-      run: () => openGitHubInOS(p.repoName),
+      run: () => (p.repoName ? openGitHubInOS(p.repoName) : openProjectCaseStudy(p.id)),
     })),
     // ACTIONs
     {
