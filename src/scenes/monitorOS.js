@@ -9,6 +9,7 @@ const MOBILE_NUMBER = '+91-9693451773';
 const MOBILE_TEL = '+919693451773';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/rajkumar1521/';
 const CV_PDF_URL = '/assets/CV.pdf';
+const PORTFOLIO_SHARE_BASE = 'https://darkrazz1521.vercel.app/';
 const WALLPAPER_STORAGE_KEY = 'raj_kali_wallpaper';
 const CTF_STORAGE_KEY = 'raj_kali_ctf_solved';
 const CTF_FLAG = 'FLAG{HIRE_RAJ_2027}';
@@ -1095,6 +1096,12 @@ function buildProjectDetailHTML(project) {
           <button type="button" class="nb-back-btn" data-proj-back="1">← Back to Projects</button>
           <span class="nb-crumb">/home/raj/Projects/</span>
           <span class="nb-crumb current">${escapeHtml(project.folder)}</span>
+          <button
+            type="button"
+            class="nb-copy-link-btn"
+            data-copy-text="${PORTFOLIO_SHARE_BASE}#projects/${escapeHtml(project.id)}"
+            title="Copy shareable link to this Case Study"
+          >Copy Link</button>
         </div>
         <div class="nautilus-scroll">
           <div class="proj-detail">
@@ -1208,6 +1215,12 @@ function buildResumeHTML() {
         <span class="ev-chip">Page 1 / 1</span>
         <span class="ev-chip">CV.pdf</span>
         <div class="ev-spacer"></div>
+        <button
+          type="button"
+          class="win-btn secondary ev-gh-btn"
+          data-copy-text="${PORTFOLIO_SHARE_BASE}#resume"
+          title="Copy direct link to Resume_CV.pdf"
+        >Copy Link</button>
         <button type="button" class="win-btn secondary ev-gh-btn" data-open-github="">GitHub (${GITHUB_HANDLE})</button>
         <a href="${CV_PDF_URL}" download="Raj_Kumar_CV.pdf" class="win-btn ev-gh-btn">⬇ Download CV.pdf</a>
       </div>
@@ -2967,12 +2980,36 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       }
       const copyBtn = e.target.closest('[data-copy-text]');
       if (copyBtn) {
-        const txt = copyBtn.dataset.copyText;
-        navigator.clipboard?.writeText(txt).catch(() => {});
-        const orig = copyBtn.textContent;
+        e.stopPropagation();
+        const txt = copyBtn.dataset.copyText || '';
+        const doFallbackCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+          } catch {
+            // Ignore copy errors in restricted contexts
+          }
+          ta.remove();
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(txt).catch(doFallbackCopy);
+        } else {
+          doFallbackCopy();
+        }
+        if (!copyBtn.dataset.origLabel) {
+          copyBtn.dataset.origLabel = copyBtn.textContent;
+        }
         copyBtn.textContent = 'Copied!';
-        window.setTimeout(() => {
-          copyBtn.textContent = orig;
+        if (copyBtn._copyTimer) window.clearTimeout(copyBtn._copyTimer);
+        copyBtn._copyTimer = window.setTimeout(() => {
+          copyBtn.textContent = copyBtn.dataset.origLabel || 'Copy';
+          copyBtn._copyTimer = null;
         }, 1500);
         return;
       }
@@ -3719,9 +3756,81 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     renderTaskbarTabs();
   }
 
-  function bootDesktop({ seamless = false } = {}) {
+  function parseDeepLink(rawHash) {
+    const clean = String(rawHash || '')
+      .trim()
+      .replace(/^#/, '')
+      .replace(/^\/+/, '')
+      .replace(/\/+$/, '')
+      .toLowerCase();
+    if (!clean) return null;
+    if (clean === 'os') return { hash: '#os', type: 'os' };
+    if (clean === 'resume' || clean === 'cv') {
+      return { hash: '#resume', type: 'app', appId: 'resume', focusMode: true };
+    }
+    if (clean === 'projects') return { hash: '#projects', type: 'app', appId: 'projects' };
+    if (clean.startsWith('projects/')) {
+      const slug = clean.slice('projects/'.length).trim();
+      const proj = PROJECTS.find((p) => p.id.toLowerCase() === slug);
+      if (proj) {
+        return { hash: `#projects/${proj.id}`, type: 'project', projectId: proj.id };
+      }
+      return { hash: '#projects', type: 'app', appId: 'projects' };
+    }
+    if (clean === 'contact') return { hash: '#contact', type: 'app', appId: 'contact' };
+    if (clean === 'ai') return { hash: '#ai', type: 'app', appId: 'ai' };
+    if (clean === 'github') return { hash: '#github', type: 'github' };
+    if (clean === 'terminal') return { hash: '#terminal', type: 'app', appId: 'terminal' };
+    if (clean === 'ctf') return { hash: '#ctf', type: 'ctf' };
+    return null;
+  }
+
+  function openDeepLink(rawHash) {
+    const route = parseDeepLink(rawHash);
+    if (!route || route.type === 'os') {
+      openApp('intro');
+      return false;
+    }
+    if (route.type === 'app') {
+      if (route.focusMode) {
+        applyFocusMode(true);
+      }
+      openApp(route.appId);
+      if (route.appId === 'projects') {
+        const projWin = windows.get('projects');
+        if (projWin && projWin.body.querySelector('.proj-detail')) {
+          projWin.body.innerHTML = buildProjectsGridHTML();
+        }
+      }
+      return true;
+    }
+    if (route.type === 'project') {
+      openProjectCaseStudy(route.projectId);
+      return true;
+    }
+    if (route.type === 'github') {
+      openGitHubInOS('');
+      return true;
+    }
+    if (route.type === 'ctf') {
+      runTerminalCommand('ctf');
+      return true;
+    }
+    return false;
+  }
+
+  function bootDesktop({ seamless = false, initialHash = '' } = {}) {
     resetDesktop();
-    applyFocusMode(window.innerWidth < 768);
+    const route = parseDeepLink(initialHash);
+    const hasSpecificDeepLink = Boolean(route && route.type !== 'os');
+    applyFocusMode(Boolean(route?.focusMode) || window.innerWidth < 768);
+
+    if (hasSpecificDeepLink) {
+      bootOverlay?.classList.add('hidden');
+      bootOverlay?.classList.remove('fade-out', 'is-warm-glow');
+      openDeepLink(initialHash);
+      return;
+    }
 
     if (bootOverlay) {
       bootOverlay.classList.remove('hidden', 'fade-out');
@@ -3872,5 +3981,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     setWallpaper: applyWallpaper,
     openLauncher: openRofi,
     setMatrixMode,
+    openDeepLink,
+    parseDeepLink,
   };
 }

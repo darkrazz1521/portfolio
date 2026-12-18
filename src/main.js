@@ -51,24 +51,27 @@ function pauseIntroVideos() {
 }
 
 function shouldResumeOS() {
-  let saved = false;
-  try {
-    saved = window.sessionStorage.getItem(OS_SESSION_KEY) === '1';
-  } catch {
-    saved = false;
+  if (monitorOS.parseDeepLink(window.location.hash)) {
+    return true;
   }
-  return saved || window.location.hash === '#os';
+  try {
+    return window.sessionStorage.getItem(OS_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
-function markOSActive() {
+function markOSActive(preferredHash = '') {
   try {
     window.sessionStorage.setItem(OS_SESSION_KEY, '1');
   } catch {
     // Ignore storage access errors
   }
-  if (window.location.hash !== '#os') {
+  const route = monitorOS.parseDeepLink(preferredHash || window.location.hash);
+  const nextHash = route ? route.hash : '#os';
+  if (window.location.hash.toLowerCase() !== nextHash.toLowerCase()) {
     try {
-      window.history.replaceState(null, '', '#os');
+      window.history.replaceState(null, '', nextHash);
     } catch {
       // Ignore history API restrictions
     }
@@ -81,7 +84,7 @@ function clearOSActive() {
   } catch {
     // Ignore storage access errors
   }
-  if (window.location.hash === '#os') {
+  if (window.location.hash) {
     try {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
     } catch {
@@ -168,9 +171,10 @@ function cleanupAllIntroScenes() {
   document.getElementById('walk-overlay')?.classList.add('hidden');
 }
 
-function enterMonitorOS({ seamless = false } = {}) {
+function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
   sequenceAborted = true;
-  markOSActive();
+  const resolvedHash = deepLinkHash || window.location.hash;
+  markOSActive(resolvedHash);
   if (!seamless) {
     cleanupAllIntroScenes();
     preloader.classList.add('hidden');
@@ -195,7 +199,7 @@ function enterMonitorOS({ seamless = false } = {}) {
   }
 
   monitorOSRoot.classList.remove('hidden');
-  monitorOS.openDefault({ seamless });
+  monitorOS.openDefault({ seamless, initialHash: resolvedHash });
 
   if (seamless) {
     // Double-rAF guarantees Scene 5's identical monitor.webp frame paints before hiding #monitor-layer
@@ -309,9 +313,20 @@ soundToggle.addEventListener('click', () => {
 // Prevent hidden autoplay video decode while waiting on preloader / straight-to-OS refresh
 pauseIntroVideos();
 
+window.addEventListener('hashchange', () => {
+  const route = monitorOS.parseDeepLink(window.location.hash);
+  if (!route) return;
+  if (monitorOSRoot.classList.contains('hidden')) {
+    enterMonitorOS({ seamless: false, deepLinkHash: route.hash });
+  } else {
+    markOSActive(route.hash);
+    monitorOS.openDeepLink(route.hash);
+  }
+});
+
 if (shouldResumeOS()) {
   preloader.classList.add('hidden');
-  enterMonitorOS({ seamless: false });
+  enterMonitorOS({ seamless: false, deepLinkHash: window.location.hash });
 } else {
   preloadAssets().then(() => {
     if (sequenceAborted) return;

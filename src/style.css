@@ -2369,6 +2369,28 @@ html {
   color: #fff;
 }
 
+.nb-copy-link-btn {
+  margin-left: auto;
+  background: #1e2433;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 3px;
+  padding: 0.14rem 0.48rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.nb-copy-link-btn:hover {
+  background: #367bf0;
+  border-color: #60a5fa;
+  color: #fff;
+}
+
 .nautilus-scroll {
   flex: 1;
   overflow-y: auto;
@@ -2714,7 +2736,8 @@ html {
   border-bottom: 1px solid #232938;
   display: flex;
   align-items: center;
-  gap: 0.42rem;
+  flex-wrap: wrap;
+  gap: 0.36rem 0.42rem;
 }
 
 .ev-chip {
