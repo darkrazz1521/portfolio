@@ -183,6 +183,15 @@ const APP_ICONS = {
       <circle cx="23.5" cy="8.8" r="1.7" fill="#367bf0"/>
       <circle cx="8.8" cy="23.2" r="1.4" fill="#dc1424"/>
     </svg>`,
+  htop: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <rect x="3" y="4" width="26" height="24" rx="3" fill="#0a0f18" stroke="#22c55e" stroke-width="1.5"/>
+      <rect x="7" y="16" width="3.5" height="8" rx="0.8" fill="#22c55e"/>
+      <rect x="12.2" y="11" width="3.5" height="13" rx="0.8" fill="#00d2ff"/>
+      <rect x="17.4" y="14" width="3.5" height="10" rx="0.8" fill="#facc15"/>
+      <rect x="22.6" y="8" width="3.5" height="16" rx="0.8" fill="#4ade80"/>
+      <line x1="6.5" y1="8.5" x2="18" y2="8.5" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`,
 };
 
 // Verified CV.pdf data
@@ -661,7 +670,103 @@ const APP_META = {
     shortLabel: 'Ask_Raj_AI',
     focusSize: { w: 690, h: 520 },
   },
+  htop: {
+    title: 'htop — System Monitor & DevOps Telemetry',
+    shortLabel: 'htop',
+    focusSize: { w: 740, h: 490 },
+  },
 };
+
+const HTOP_DAEMONS = [
+  { pid: 1042, user: 'root', baseCpu: 4.8, baseMem: 14.2, status: 'RUN', cmd: 'pytorch-mathvision-worker --uscv --fp16' },
+  { pid: 1187, user: 'raj', baseCpu: 2.9, baseMem: 6.4, status: 'RUN', cmd: 'onnx-isl-inference --int8 --cpu-136ms' },
+  { pid: 1294, user: 'sec', baseCpu: 3.4, baseMem: 8.1, status: 'RUN', cmd: 'sentinelnet-tgnn-ids --roc-0.9998' },
+  { pid: 1410, user: 'root', baseCpu: 1.9, baseMem: 5.6, status: 'RUN', cmd: 'dockerd / k8s-kubelet --pods=8' },
+  { pid: 1528, user: 'raj', baseCpu: 1.6, baseMem: 3.8, status: 'SLEEP', cmd: 'fastapi-gateway --workers=4 :8080' },
+  { pid: 1603, user: 'edge', baseCpu: 1.1, baseMem: 2.2, status: 'RUN', cmd: 'vercel-edge-cdn --region=bom1' },
+  { pid: 1719, user: 'raj', baseCpu: 1.4, baseMem: 4.5, status: 'SLEEP', cmd: 'reviewsense-rag-retriever --hybrid' },
+];
+
+const WIN_PROC_NAMES = {
+  intro: 'mousepad ~/Introduction.md',
+  projects: 'thunar /home/raj/Projects',
+  github: 'firefox-esr github.com/darkrazz1521',
+  resume: 'atril Resume_CV.pdf',
+  stack: 'xfce4-taskmanager Tech_Stack.json',
+  terminal: 'xfce4-terminal --raj@kali',
+  contact: 'bash Contact.sh',
+  ai: 'ask-raj-ai --kb-offline',
+  htop: 'htop --telemetry',
+};
+
+function formatUptime(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const ss = String(totalSec % 60).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function buildAsciiMeter(pct, width = 20) {
+  const clamped = Math.max(0, Math.min(100, pct));
+  const filled = Math.round((clamped / 100) * width);
+  const empty = Math.max(0, width - filled);
+  const cls = clamped >= 75 ? 'hot' : clamped >= 45 ? 'mid' : 'ok';
+  return `<span class="htop-bar-track">[<span class="htop-bar-fill ${cls}">${'|'.repeat(filled)}</span><span class="htop-bar-empty">${'·'.repeat(empty)}</span>]</span>`;
+}
+
+function buildHtopHTML() {
+  return `
+    <div class="htop-shell" data-htop-shell="1">
+      <div class="htop-meters">
+        <div class="htop-meter-row">
+          <span class="htop-m-lbl">CPU</span>
+          <span data-htop-cpu-bar="1"></span>
+          <span class="htop-m-val" data-htop-cpu-val="1">14.0%</span>
+        </div>
+        <div class="htop-meter-row">
+          <span class="htop-m-lbl">GPU</span>
+          <span data-htop-gpu-bar="1"></span>
+          <span class="htop-m-val" data-htop-gpu-val="1">8.0%</span>
+        </div>
+        <div class="htop-meter-row">
+          <span class="htop-m-lbl">RAM</span>
+          <span data-htop-ram-bar="1"></span>
+          <span class="htop-m-val" data-htop-ram-val="1">4.1 / 16.0G</span>
+        </div>
+        <div class="htop-summary">
+          <span>FPS: <strong data-htop-fps="1">60</strong></span>
+          <span>Windows: <strong data-htop-wins="1">0</strong></span>
+          <span>Uptime: <strong data-htop-up="1">00:00:00</strong></span>
+          <span>Load: <strong data-htop-load="1">0.42</strong></span>
+        </div>
+      </div>
+      <div class="htop-help-bar hidden" data-htop-help="1">
+        Simulated realistic DevOps/AI telemetry scaled by open OS windows &amp; Matrix Rain load. Press <strong>F5</strong> to refresh or <strong>Esc</strong> / <strong>F10</strong> to quit.
+      </div>
+      <div class="htop-table-wrap">
+        <table class="htop-table" aria-label="Running processes">
+          <thead>
+            <tr>
+              <th>PID</th>
+              <th>USER</th>
+              <th>CPU%</th>
+              <th>MEM%</th>
+              <th>STATUS</th>
+              <th>COMMAND</th>
+            </tr>
+          </thead>
+          <tbody data-htop-tbody="1"></tbody>
+        </table>
+      </div>
+      <div class="htop-footer">
+        <button type="button" class="htop-fkey" data-htop-act="help"><kbd>F1</kbd><span>Help</span></button>
+        <button type="button" class="htop-fkey" data-htop-act="refresh"><kbd>F5</kbd><span>Refresh</span></button>
+        <button type="button" class="htop-fkey quit" data-htop-act="quit"><kbd>F10</kbd><span>Quit (Esc)</span></button>
+      </div>
+    </div>
+  `;
+}
 
 const AI_QUICK_PROMPTS = [
   "Summarize Raj's AI/ML projects",
@@ -1774,7 +1879,25 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         ) {
           e.preventDefault();
           projWin.body.innerHTML = buildProjectsGridHTML();
+          return;
         }
+        const htopWin = windows.get('htop');
+        if (htopWin && !htopWin.minimized && focusedApp === 'htop') {
+          e.preventDefault();
+          closeWindow('htop');
+        }
+      }
+      if (e.key === 'F10' && focusedApp === 'htop' && windows.has('htop')) {
+        e.preventDefault();
+        closeWindow('htop');
+      }
+      if (e.key === 'F5' && focusedApp === 'htop' && windows.has('htop')) {
+        e.preventDefault();
+        updateHtopTelemetry();
+      }
+      if (e.key === 'F1' && focusedApp === 'htop' && windows.has('htop')) {
+        e.preventDefault();
+        windows.get('htop')?.body.querySelector('[data-htop-help]')?.classList.toggle('hidden');
       }
     });
   }
@@ -1948,6 +2071,210 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     wpResizeObs.observe(wallpaperEl);
   }
 
+  // Live htop System Monitor & Top-Panel FPS/CPU Telemetry
+  const osBootPerfMs = performance.now();
+  let telemetryPillBtn = null;
+  let lastMeasuredFps = 60;
+  let lastCpuPct = 14;
+  let htopIntervalId = null;
+  let htopFpsRafId = null;
+  let htopFrameCount = 0;
+  let htopFpsWindowStart = 0;
+
+  function computeTelemetry() {
+    const openCount = Array.from(windows.values()).filter((w) => !w.minimized).length;
+    const rainCpu = matrixActive ? 14 : 0;
+    const rainGpu = matrixActive ? 22 : 0;
+    const rainRam = matrixActive ? 4.5 : 0;
+    const aiBoost = windows.has('ai') ? 16 : 0;
+    const projBoost = windows.has('projects') ? 6 : 0;
+
+    const jitter = (min, max) => min + Math.random() * (max - min);
+    const cpuPct = Math.max(4, Math.min(96, 9 + openCount * 2.4 + rainCpu + jitter(-3.2, 4.4)));
+    const gpuPct = Math.max(2, Math.min(95, 5.5 + aiBoost + projBoost + rainGpu + jitter(-2.4, 3.8)));
+    const ramPct = Math.max(14, Math.min(92, 23 + openCount * 3.1 + rainRam + jitter(-1.1, 1.4)));
+    lastCpuPct = Math.round(cpuPct);
+
+    const procs = HTOP_DAEMONS.map((d) => ({
+      pid: d.pid,
+      user: d.user,
+      cpu: Math.max(0.2, d.baseCpu + jitter(-0.8, 1.2) + (d.pid === 1042 && windows.has('projects') ? 1.8 : 0)),
+      mem: Math.max(0.4, d.baseMem + jitter(-0.3, 0.4)),
+      status: d.status,
+      cmd: d.cmd,
+      isWin: false,
+    }));
+
+    if (matrixActive) {
+      procs.push({
+        pid: 2027,
+        user: 'root',
+        cpu: Math.max(8, 12.6 + jitter(-1.8, 2.6)),
+        mem: 3.4,
+        status: 'RUN',
+        cmd: 'matrix-rain-compositor --60fps',
+        isWin: true,
+      });
+    }
+
+    let winIdx = 0;
+    windows.forEach((win, id) => {
+      procs.push({
+        pid: 4100 + winIdx * 37,
+        user: 'raj',
+        cpu: win.minimized
+          ? 0.1
+          : focusedApp === id
+            ? Math.max(0.6, 2.4 + jitter(-0.4, 1.1))
+            : Math.max(0.2, 0.9 + jitter(-0.2, 0.5)),
+        mem: id === 'github' ? 4.9 : id === 'projects' ? 3.2 : 1.8 + (winIdx % 3) * 0.4,
+        status: win.minimized ? 'SLEEP' : focusedApp === id ? 'RUN' : 'IDLE',
+        cmd: WIN_PROC_NAMES[id] || id,
+        isWin: true,
+      });
+      winIdx += 1;
+    });
+
+    procs.sort((a, b) => b.cpu - a.cpu);
+    return { cpuPct, gpuPct, ramPct, openCount, totalCount: windows.size, procs };
+  }
+
+  function syncTelemetryPill() {
+    if (!telemetryPillBtn) return;
+    telemetryPillBtn.textContent = `${lastMeasuredFps} FPS • CPU ${lastCpuPct}%`;
+  }
+
+  function updateHtopTelemetry() {
+    const htopWin = windows.get('htop');
+    if (!htopWin || htopWin.minimized) return;
+    const body = htopWin.body;
+    const t = computeTelemetry();
+    const ramGb = ((t.ramPct / 100) * 16).toFixed(1);
+    const loadAvg = (0.28 + (t.cpuPct / 100) * 2.1).toFixed(2);
+
+    const setHtml = (sel, html) => {
+      const el = body.querySelector(sel);
+      if (el) el.innerHTML = html;
+    };
+    const setText = (sel, txt) => {
+      const el = body.querySelector(sel);
+      if (el) el.textContent = txt;
+    };
+
+    setHtml('[data-htop-cpu-bar]', buildAsciiMeter(t.cpuPct));
+    setText('[data-htop-cpu-val]', `${t.cpuPct.toFixed(1)}%`);
+    setHtml('[data-htop-gpu-bar]', buildAsciiMeter(t.gpuPct));
+    setText('[data-htop-gpu-val]', `${t.gpuPct.toFixed(1)}%`);
+    setHtml('[data-htop-ram-bar]', buildAsciiMeter(t.ramPct));
+    setText('[data-htop-ram-val]', `${ramGb} / 16.0G`);
+    setText('[data-htop-fps]', String(lastMeasuredFps));
+    setText('[data-htop-wins]', String(t.totalCount));
+    setText('[data-htop-up]', formatUptime(performance.now() - osBootPerfMs));
+    setText('[data-htop-load]', loadAvg);
+
+    const tbody = body.querySelector('[data-htop-tbody]');
+    if (tbody) {
+      tbody.innerHTML = t.procs
+        .map(
+          (p) => `
+          <tr class="${p.isWin ? 'htop-win-row' : ''}">
+            <td class="htop-pid">${p.pid}</td>
+            <td class="htop-user">${escapeHtml(p.user)}</td>
+            <td class="htop-num ${p.cpu >= 10 ? 'hot' : p.cpu >= 4 ? 'mid' : ''}">${p.cpu.toFixed(1)}</td>
+            <td class="htop-num">${p.mem.toFixed(1)}</td>
+            <td><span class="htop-st ${p.status.toLowerCase()}">${p.status}</span></td>
+            <td class="htop-cmd">${escapeHtml(p.cmd)}</td>
+          </tr>`
+        )
+        .join('');
+    }
+    syncTelemetryPill();
+  }
+
+  function htopFpsTick(ts) {
+    if (!htopFpsRafId) return;
+    if (!htopFpsWindowStart) htopFpsWindowStart = ts;
+    htopFrameCount += 1;
+    const elapsed = ts - htopFpsWindowStart;
+    if (elapsed >= 480) {
+      lastMeasuredFps = Math.max(1, Math.min(144, Math.round((htopFrameCount * 1000) / elapsed)));
+      htopFrameCount = 0;
+      htopFpsWindowStart = ts;
+    }
+    htopFpsRafId = window.requestAnimationFrame(htopFpsTick);
+  }
+
+  function startHtopTelemetry() {
+    if (htopIntervalId === null) {
+      htopIntervalId = window.setInterval(updateHtopTelemetry, 500);
+    }
+    if (htopFpsRafId === null) {
+      htopFrameCount = 0;
+      htopFpsWindowStart = 0;
+      htopFpsRafId = window.requestAnimationFrame(htopFpsTick);
+    }
+    updateHtopTelemetry();
+  }
+
+  function stopHtopTelemetry() {
+    if (htopIntervalId !== null) {
+      window.clearInterval(htopIntervalId);
+      htopIntervalId = null;
+    }
+    if (htopFpsRafId !== null) {
+      window.cancelAnimationFrame(htopFpsRafId);
+      htopFpsRafId = null;
+    }
+  }
+
+  function bindHtop(bodyEl) {
+    bodyEl.addEventListener('click', (e) => {
+      const actBtn = e.target.closest('[data-htop-act]');
+      if (!actBtn) return;
+      const act = actBtn.dataset.htopAct;
+      if (act === 'help') {
+        bodyEl.querySelector('[data-htop-help]')?.classList.toggle('hidden');
+      } else if (act === 'refresh') {
+        updateHtopTelemetry();
+        actBtn.classList.add('is-flash');
+        window.setTimeout(() => actBtn.classList.remove('is-flash'), 220);
+      } else if (act === 'quit') {
+        closeWindow('htop');
+      }
+    });
+  }
+
+  // Mount compact live FPS/CPU pill in the Kali top panel
+  if (trayRightEl) {
+    telemetryPillBtn = document.createElement('button');
+    telemetryPillBtn.type = 'button';
+    telemetryPillBtn.id = 'os-telemetry-pill';
+    telemetryPillBtn.className = 'xfce-telemetry-pill';
+    telemetryPillBtn.title = 'Open htop System Monitor & DevOps Telemetry';
+    telemetryPillBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openApp('htop');
+    });
+    const ctfOrCpu = trayRightEl.querySelector('#os-ctf-badge') || trayRightEl.querySelector('.xfce-cpu');
+    if (ctfOrCpu) {
+      trayRightEl.insertBefore(telemetryPillBtn, ctfOrCpu);
+    } else {
+      trayRightEl.prepend(telemetryPillBtn);
+    }
+    syncTelemetryPill();
+  }
+
+  // Add System Monitor (htop) entry into the Applications popover menu
+  const menuListEl = activitiesMenu?.querySelector('.xfce-menu-list');
+  if (menuListEl) {
+    const htopMenuBtn = document.createElement('button');
+    htopMenuBtn.type = 'button';
+    htopMenuBtn.dataset.activityApp = 'htop';
+    htopMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.htop}</span><span>System Monitor (htop)</span>`;
+    htopMenuBtn.addEventListener('click', () => openApp('htop'));
+    menuListEl.appendChild(htopMenuBtn);
+  }
+
   // Rofi / Spotlight Quick Launcher (Ctrl + K / Cmd + K)
   let terminalRunner = null;
   let rofiBackdrop = null;
@@ -2049,6 +2376,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'contact email phone linkedin message hire',
       iconHTML: APP_ICONS.contact,
       run: () => openApp('contact'),
+    },
+    {
+      id: 'app-htop',
+      category: 'APP',
+      label: 'System Monitor (htop)',
+      subtitle: 'Live FPS, CPU/GPU/RAM telemetry & AI/DevOps processes',
+      keywords: 'htop system monitor cpu ram gpu fps telemetry devops top',
+      iconHTML: APP_ICONS.htop,
+      run: () => openApp('htop'),
     },
     // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
@@ -2625,6 +2961,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   function minimizeWindow(appId) {
     const win = windows.get(appId);
     if (!win) return;
+    if (appId === 'htop') stopHtopTelemetry();
     win.minimized = true;
     win.el.classList.add('is-minimized');
     win.el.classList.remove('is-focused');
@@ -2638,6 +2975,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   function closeWindow(appId) {
     const win = windows.get(appId);
     if (!win) return;
+    if (appId === 'htop') stopHtopTelemetry();
     audio?.windowClose?.();
     win.el.remove();
     windows.delete(appId);
@@ -3390,6 +3728,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
             `<span class="term-hi">Available commands:</span>\n` +
               `  <span class="term-cmd">help</span>          show this menu\n` +
               `  <span class="term-cmd">neofetch</span>      Kali ASCII logo + live specs\n` +
+              `  <span class="term-cmd">htop</span>          open live System Monitor &amp; telemetry\n` +
               `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
               `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
               `  <span class="term-cmd">decode</span>        decode Base64 string (or base64 -d)\n` +
@@ -3448,6 +3787,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
           break;
         case 'neofetch':
           appendLine(buildNeofetchHTML());
+          break;
+        case 'htop':
+          appendLine('Launching htop System Monitor...', 'term-hi');
+          openApp('htop');
           break;
         case 'raj-ai':
           appendLine('Launching Ask_Raj_AI recruiter assistant...', 'term-hi');
@@ -3655,6 +3998,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return buildContactHTML();
       case 'ai':
         return buildAskRajAIHTML();
+      case 'htop':
+        return buildHtopHTML();
       default:
         return '';
     }
@@ -3674,6 +4019,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         existing.minimized = false;
         existing.el.classList.remove('is-minimized');
         audio?.windowOpen?.();
+        if (appId === 'htop') startHtopTelemetry();
       }
       focusWindow(appId);
       return;
@@ -3682,6 +4028,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     audio?.windowOpen?.();
     const winEl = document.createElement('section');
     winEl.className = 'linux-win';
+    if (appId === 'htop') {
+      winEl.id = 'win-htop';
+    }
     winEl.dataset.winApp = appId;
     winEl.dataset.spawnIdx = String(spawnCounter);
     winEl.innerHTML = `
@@ -3733,6 +4082,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       bindAskRajAI(bodyEl);
     } else if (appId === 'contact') {
       bindContactForm(bodyEl);
+    } else if (appId === 'htop') {
+      bindHtop(bodyEl);
     }
 
     windows.set(appId, {
@@ -3742,6 +4093,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       maximized: winEl.classList.contains('is-maximized'),
       prevRect: null,
     });
+    if (appId === 'htop') {
+      startHtopTelemetry();
+    }
     focusWindow(appId);
   }
 
@@ -3753,6 +4107,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     closeContextMenu();
     closeRofi({ restoreFocus: false });
     setMatrixMode(false);
+    stopHtopTelemetry();
     terminalRunner = null;
     githubController = null;
     activitiesMenu?.classList.add('hidden');
@@ -3943,6 +4298,12 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       })
       .join(' ');
     cpuLineEl.setAttribute('points', pts);
+    if (!htopIntervalId) {
+      lastCpuPct = Math.round(
+        Math.max(4, Math.min(96, 9 + windows.size * 2.4 + (matrixActive ? 14 : 0) + (Math.random() - 0.5) * 6))
+      );
+      syncTelemetryPill();
+    }
   }
   updateSparkline();
   window.setInterval(updateSparkline, 1800);
