@@ -284,15 +284,23 @@ const TECH_STACK = {
   },
 };
 
+// Paste public Netlify / Render / Vercel / Streamlit URLs into `liveUrl` to automatically show "Live Demo ↗".
 const PROJECTS = [
   {
     id: 'mathvision',
     name: 'MathVision: Scientific HMER Web IDE',
+    category: 'AI / ML • Web IDE',
     folder: 'mathvision/',
     repoName: 'MathVision',
+    liveUrl: null, // e.g. 'https://your-mathvision.netlify.app'
     date: 'Nov 2026',
     image: '/assets/corridor/wall-4.webp',
     tagline: '60 FPS Bezier canvas, FastAPI USCV & 6.6M-param DenseNet HMER IDE',
+    metrics: [
+      { value: '57.8%–67.4%', label: 'ExpRate' },
+      { value: '0.85', label: 'AUROC' },
+      { value: '>50%', label: 'Fewer Decode Steps' },
+    ],
     bullets: [
       'Integrated 60 FPS Bezier canvas and Mobile QR camera sync into a FastAPI pipeline with Uncertainty-Guided Selective Verification (USCV), cutting decoding steps by >50% with SymPy validation.',
       'Developed a 6.6M-param PyTorch DenseNet + 2D Coverage Transformer trained on 247.8k images with Dual Dirichlet Evidential heads (57.8%–67.4% ExpRate, 0.85 AUROC).',
@@ -304,11 +312,18 @@ const PROJECTS = [
   {
     id: 'reviewsense',
     name: 'Customer Review Intelligence Platform (ReviewSense)',
+    category: 'NLP / RAG',
     folder: 'reviewsense/',
     repoName: 'ReviewSense',
+    liveUrl: null, // e.g. 'https://your-reviewsense.streamlit.app'
     date: 'May 2026',
     image: '/assets/corridor/wall-5.webp',
     tagline: 'NLP review analytics, grounded RAG Q&A & Streamlit dashboard',
+    metrics: [
+      { value: 'Grounded RAG', label: 'Hybrid Retrieval' },
+      { value: 'Multi-Stage', label: 'Sentiment & Aspects' },
+      { value: 'Streamlit', label: 'Interactive Analytics' },
+    ],
     bullets: [
       'Engineered NLP pipelines for sentiment analysis, semantic themes, aspect detection, and feature-request classification.',
       'Implemented a grounded RAG-based Q&A system using embeddings, hybrid retrieval, vector search, and LLM fallback mechanisms.',
@@ -320,11 +335,18 @@ const PROJECTS = [
   {
     id: 'sentinelnet',
     name: 'AI Network Intrusion Detection System (SentinelNet)',
+    category: 'Cybersecurity ML',
     folder: 'sentinelnet-ids/',
     repoName: 'SentinelNet',
+    liveUrl: null, // e.g. 'https://your-sentinelnet.vercel.app'
     date: 'Mar 2026',
     image: '/assets/corridor/wall-2.webp',
     tagline: '0.999858 ROC-AUC ensemble IDS with SHAP explainability & React SOC',
+    metrics: [
+      { value: '0.999858', label: 'Binary ROC-AUC' },
+      { value: '504k+', label: 'Records Processed' },
+      { value: '546+ rows/s', label: 'Inference Throughput' },
+    ],
     bullets: [
       'Trained Random Forest, XGBoost, LightGBM, DNN, LSTM, and autoencoder models for network attack detection, achieving 0.999858 binary ROC-AUC.',
       'Orchestrated ensemble and anomaly detection methods with SHAP explainability, risk scoring, and automated alert generation.',
@@ -336,13 +358,22 @@ const PROJECTS = [
   {
     id: 'flowforge',
     name: 'FlowForge',
+    category: 'Distributed Systems',
     folder: 'flowforge/',
     repoName: 'FlowForge',
+    liveUrl: null, // e.g. 'https://your-flowforge.onrender.com'
     date: '2026',
     image: '/assets/corridor/wall-1.webp',
     tagline: 'Distributed workflow & job orchestration engine',
+    metrics: [
+      { value: 'BullMQ', label: 'Async Worker Queues' },
+      { value: 'NestJS', label: 'REST Control API' },
+      { value: 'PostgreSQL', label: 'Durable Job State' },
+    ],
     bullets: [
-      'Fault-tolerant asynchronous job orchestration built with NestJS REST API, BullMQ worker queues, retry policies, and PostgreSQL state persistence.',
+      'Fault-tolerant asynchronous job orchestration built with a modular NestJS REST API and TypeScript service layer.',
+      'Decoupled BullMQ worker queues supporting retry policies and horizontal worker scaling.',
+      'Backed by PostgreSQL for durable workflow and job state persistence.',
     ],
     tags: ['TypeScript', 'NestJS', 'BullMQ', 'PostgreSQL'],
     highlight: 'Distributed Queues • Horizontal Workers',
@@ -350,13 +381,22 @@ const PROJECTS = [
   {
     id: 'phantomswarm',
     name: 'PhantomSwarm',
+    category: 'Multi-Agent Security',
     folder: 'phantomswarm/',
     repoName: 'PhantomSwarm',
+    liveUrl: null, // e.g. 'https://your-phantomswarm.vercel.app'
     date: '2026',
     image: '/assets/corridor/wall-6.webp',
     tagline: '16-agent autonomous passive reconnaissance OS',
+    metrics: [
+      { value: '16 Agents', label: '4 Recon Squads' },
+      { value: '24/7', label: 'Passive OSINT' },
+      { value: 'CVE Match', label: 'Advisory Drafting' },
+    ],
     bullets: [
-      '4-squad, 16-agent passive security reconnaissance platform with live Neural Brain execution graph, CVE matching, and verifiable advisory drafting.',
+      '4-squad, 16-agent passive security reconnaissance platform built on FastAPI, MongoDB, and React.',
+      'Live Neural Brain execution graph visualizing coordinated multi-agent task flows.',
+      'Automated CVE matching paired with verifiable advisory drafting for passive OSINT.',
     ],
     tags: ['FastAPI', 'MongoDB', 'React', 'Multi-Agent'],
     highlight: '16 Synchronized Agents • 24/7 Passive OSINT',
@@ -364,13 +404,22 @@ const PROJECTS = [
   {
     id: 'isl-voice',
     name: 'ISL-Voice',
+    category: 'Edge AI / CV',
     folder: 'isl-voice/',
     repoName: 'ISL-Voice',
+    liveUrl: null, // e.g. 'https://your-isl-voice.vercel.app'
     date: '2026',
     image: '/assets/corridor/wall-3.webp',
     tagline: 'Real-time Indian Sign Language translator (INT8 ONNX)',
+    metrics: [
+      { value: '136.7 ms', label: 'CPU Latency' },
+      { value: 'INT8 ONNX', label: 'Quantized Bi-LSTM' },
+      { value: 'Local-First', label: 'Edge Inference' },
+    ],
     bullets: [
-      'Edge-optimized sign language translation pipeline using MediaPipe landmarks, INT8 quantized ONNX Bi-LSTM, and quantized T5 achieving 136.7 ms CPU latency.',
+      'Edge-optimized sign language translation pipeline extracting hand/pose landmarks via MediaPipe.',
+      'INT8 quantized ONNX Bi-LSTM sequence model paired with a quantized T5 text generation stage.',
+      'Achieves 136.7 ms CPU latency for responsive, local-first AI translation without cloud dependency.',
     ],
     tags: ['ONNX', 'MediaPipe', 'PyTorch', 'T5'],
     highlight: '136.7 ms CPU Latency • Local-First AI',
@@ -832,8 +881,9 @@ function buildIntroHTML() {
 }
 
 function buildProjectsGridHTML() {
-  const cards = PROJECTS.map(
-    (p) => `
+  const cards = PROJECTS.map((p) => {
+    const liveUrl = p.liveUrl && String(p.liveUrl).trim() ? String(p.liveUrl).trim() : '';
+    return `
       <div class="proj-card" role="button" tabindex="0" data-proj-id="${escapeHtml(p.id)}">
         <div class="proj-thumb">
           <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" />
@@ -852,14 +902,22 @@ function buildProjectsGridHTML() {
               .join('')}
           </div>
           <div class="proj-card-actions">
+            <button type="button" class="proj-case-btn" data-proj-case="${escapeHtml(p.id)}">
+              Case Study
+            </button>
             <button type="button" class="proj-gh-btn" data-open-github="${escapeHtml(p.repoName || '')}">
               View in GitHub
             </button>
+            ${
+              liveUrl
+                ? `<a href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener noreferrer" class="proj-live-btn" data-proj-live="1">Live Demo ↗</a>`
+                : ''
+            }
           </div>
         </div>
       </div>
-    `
-  ).join('');
+    `;
+  }).join('');
 
   return `
     <div class="nautilus-shell">
@@ -888,6 +946,18 @@ function buildProjectsGridHTML() {
 }
 
 function buildProjectDetailHTML(project) {
+  const liveUrl = project.liveUrl && String(project.liveUrl).trim() ? String(project.liveUrl).trim() : '';
+  const metricsHTML = (project.metrics || [])
+    .map(
+      (m) => `
+        <div class="proj-metric-card">
+          <span class="proj-metric-val">${escapeHtml(m.value)}</span>
+          <span class="proj-metric-lbl">${escapeHtml(m.label)}</span>
+        </div>
+      `
+    )
+    .join('');
+
   return `
     <div class="nautilus-shell">
       <aside class="nautilus-sidebar">
@@ -899,26 +969,45 @@ function buildProjectDetailHTML(project) {
       </aside>
       <div class="nautilus-main">
         <div class="nautilus-pathbar">
-          <button type="button" class="nb-back-btn" data-proj-back="1">← Back</button>
+          <button type="button" class="nb-back-btn" data-proj-back="1">← Back to Projects</button>
           <span class="nb-crumb">/home/raj/Projects/</span>
           <span class="nb-crumb current">${escapeHtml(project.folder)}</span>
         </div>
         <div class="nautilus-scroll">
           <div class="proj-detail">
             <img class="proj-detail-img" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)}" />
+            <div class="proj-detail-meta">
+              <span class="proj-cat-badge">${escapeHtml(project.category || 'Engineering')}</span>
+              <span class="proj-detail-date">${escapeHtml(project.date)}</span>
+            </div>
             <div class="proj-detail-head">
               <div>
                 <h3>${escapeHtml(project.name)}</h3>
-                <p class="proj-detail-sub">${escapeHtml(project.date)} • ${escapeHtml(project.highlight)}</p>
+                <p class="proj-detail-copy">${escapeHtml(project.tagline)}</p>
               </div>
-              <button type="button" class="win-btn" data-open-github="${escapeHtml(project.repoName || '')}">GitHub</button>
+              <div class="proj-detail-actions">
+                <button type="button" class="win-btn" data-open-github="${escapeHtml(project.repoName || '')}">View in GitHub</button>
+                ${
+                  liveUrl
+                    ? `<a href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener noreferrer" class="win-btn proj-detail-live" data-proj-live="1">Live Demo ↗</a>`
+                    : ''
+                }
+              </div>
             </div>
-            <ul class="proj-detail-bullets">
-              ${project.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
-            </ul>
-            <div class="proj-tags">
-              ${project.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
-            </div>
+            ${metricsHTML ? `<div class="proj-metrics-bar" aria-label="Key Impact Metrics">${metricsHTML}</div>` : ''}
+            <section class="proj-detail-sec">
+              <h4>ARCHITECTURE &amp; ENGINEERING HIGHLIGHTS</h4>
+              <ul class="proj-detail-bullets">
+                ${project.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+              </ul>
+            </section>
+            <section class="proj-detail-sec">
+              <h4>TECH STACK</h4>
+              <div class="proj-tags">
+                ${project.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}
+              </div>
+            </section>
+            <div class="proj-esc-hint">Press <kbd>Esc</kbd> to return to Projects</div>
           </div>
         </div>
       </div>
@@ -1533,6 +1622,19 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       }
       if (e.key === 'Escape' && ctxMenu && !ctxMenu.classList.contains('hidden')) {
         closeContextMenu();
+        return;
+      }
+      if (e.key === 'Escape') {
+        const projWin = windows.get('projects');
+        if (
+          projWin &&
+          !projWin.minimized &&
+          focusedApp === 'projects' &&
+          projWin.body.querySelector('.proj-detail')
+        ) {
+          e.preventDefault();
+          projWin.body.innerHTML = buildProjectsGridHTML();
+        }
       }
     });
   }
@@ -2686,6 +2788,20 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       if (ghBtn) {
         e.stopPropagation();
         openGitHubInOS(ghBtn.dataset.openGithub || '');
+        return;
+      }
+      const liveLink = e.target.closest('[data-proj-live]');
+      if (liveLink) {
+        e.stopPropagation();
+        return;
+      }
+      const caseBtn = e.target.closest('[data-proj-case]');
+      if (caseBtn) {
+        e.stopPropagation();
+        const proj = PROJECTS.find((p) => p.id === caseBtn.dataset.projCase);
+        if (proj) {
+          bodyEl.innerHTML = buildProjectDetailHTML(proj);
+        }
         return;
       }
       const openBtn = e.target.closest('[data-open-app]');

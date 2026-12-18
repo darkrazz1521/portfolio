@@ -2315,7 +2315,8 @@ html {
   border-bottom: 1px solid #232938;
   display: flex;
   align-items: center;
-  gap: 0.28rem;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.28rem;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.64rem;
   color: #7c8aa0;
@@ -2337,11 +2338,20 @@ html {
   border: 1px solid #334155;
   color: #e2e8f0;
   border-radius: 3px;
-  padding: 0.12rem 0.42rem;
+  padding: 0.14rem 0.48rem;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.6rem;
   cursor: pointer;
   margin-right: 0.25rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.nb-back-btn:hover {
+  background: #367bf0;
+  border-color: #60a5fa;
+  color: #fff;
 }
 
 .nautilus-scroll {
@@ -2358,6 +2368,8 @@ html {
 
 .proj-card {
   width: 100%;
+  display: flex;
+  flex-direction: column;
   text-align: left;
   background: #171b24;
   border: 1px solid #2b3140;
@@ -2377,6 +2389,7 @@ html {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #0d1117;
+  flex-shrink: 0;
 }
 
 .proj-thumb img {
@@ -2387,6 +2400,9 @@ html {
 }
 
 .proj-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: 0.58rem 0.65rem;
 }
 
@@ -2425,28 +2441,64 @@ html {
 }
 
 .proj-card-actions {
-  margin-top: 0.52rem;
+  margin-top: auto;
+  padding-top: 0.58rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0.34rem;
+}
+
+.proj-case-btn,
+.proj-gh-btn,
+.proj-live-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.3rem 0.48rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.57rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.proj-case-btn {
+  border: 1px solid rgba(54, 123, 240, 0.58);
+  background: rgba(54, 123, 240, 0.18);
+  color: #e0f2fe;
+}
+
+.proj-case-btn:hover {
+  background: #367bf0;
+  border-color: #60a5fa;
+  color: #fff;
 }
 
 .proj-gh-btn {
-  width: 100%;
-  padding: 0.32rem 0.55rem;
-  border-radius: 4px;
   border: 1px solid #30363d;
   background: #1c222d;
   color: #58a6ff;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .proj-gh-btn:hover {
   background: #1f6feb;
   border-color: #58a6ff;
+  color: #fff;
+}
+
+.proj-live-btn {
+  border: 1px solid rgba(34, 197, 94, 0.52);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+
+.proj-live-btn:hover {
+  background: #16a34a;
+  border-color: #4ade80;
   color: #fff;
 }
 
@@ -2468,26 +2520,96 @@ html {
   color: #bae6fd;
 }
 
+@keyframes projDetailIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.proj-detail {
+  animation: projDetailIn 0.22s ease-out;
+}
+
 .proj-detail-img {
   width: 100%;
   aspect-ratio: 16 / 9;
+  max-height: 225px;
   object-fit: cover;
   border-radius: 5px;
   border: 1px solid #2b3140;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.proj-detail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.42rem;
+}
+
+.proj-cat-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.46rem;
+  border-radius: 99px;
+  color: #67e8f9;
+  background: rgba(0, 210, 255, 0.13);
+  border: 1px solid rgba(0, 210, 255, 0.38);
+}
+
+.proj-detail-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: #94a3b8;
 }
 
 .proj-detail-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.62rem;
+}
+
+.proj-detail-head > div:first-child {
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 .proj-detail-head h3 {
-  font-size: 1.12rem;
+  font-size: 1.06rem;
   color: #f8fafc;
+  line-height: 1.25;
+}
+
+.proj-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+  flex-shrink: 0;
+}
+
+.proj-detail-live {
+  background: #16a34a !important;
+  border: 1px solid #4ade80 !important;
+  color: #ffffff !important;
+  text-decoration: none;
+}
+
+.proj-detail-live:hover {
+  background: #15803d !important;
 }
 
 .proj-detail-sub {
@@ -2498,10 +2620,69 @@ html {
 }
 
 .proj-detail-copy {
-  font-size: 0.8rem;
-  line-height: 1.58;
+  font-size: 0.74rem;
+  line-height: 1.48;
   color: #9aa8bd;
-  margin-bottom: 0.7rem;
+  margin-top: 0.24rem;
+}
+
+.proj-metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  gap: 0.48rem;
+  margin-bottom: 0.78rem;
+}
+
+.proj-metric-card {
+  background: #111622;
+  border: 1px solid #263147;
+  border-radius: 5px;
+  padding: 0.48rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.proj-metric-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #00d2ff;
+  line-height: 1.2;
+}
+
+.proj-metric-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.54rem;
+  color: #8b9bb4;
+}
+
+.proj-detail-sec {
+  margin-bottom: 0.72rem;
+}
+
+.proj-detail-sec h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #60a5fa;
+  margin-bottom: 0.36rem;
+}
+
+.proj-esc-hint {
+  margin-top: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  color: #64748b;
+}
+
+.proj-esc-hint kbd {
+  background: #171e2d;
+  border: 1px solid #2b354a;
+  border-radius: 3px;
+  padding: 0 0.26rem;
+  color: #cbd5e1;
 }
 
 /* --- App 3: Resume_CV.pdf (Atril Document Viewer) --- */
@@ -3815,6 +3996,13 @@ html {
 @media (max-width: 768px) {
   .gh-page {
     grid-template-columns: 1fr;
+  }
+  .nautilus-sidebar {
+    display: none;
+  }
+  .nautilus-pathbar {
+    flex-wrap: wrap;
+    row-gap: 0.2rem;
   }
   .fx-ext-btn {
     display: none;
