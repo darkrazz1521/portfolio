@@ -2653,6 +2653,35 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  // ===== Lightweight Personalized Recruiter Welcome Hook (Lazy-loads src/features/recruiterWelcome.js) =====
+  let rwMod = null;
+
+  async function loadRecruiterWelcome() {
+    if (rwMod) return rwMod;
+    const mod = await import('../features/recruiterWelcome.js');
+    rwMod = mod;
+    return mod;
+  }
+
+  async function launchRecruiterWelcome(companyRaw) {
+    try {
+      const mod = await loadRecruiterWelcome();
+      mod.showRecruiterWelcome(companyRaw, {
+        getWorkspaceEl: () => workspace,
+        startTour: () => launchAutoTour(),
+        openJdMatcher: () => openJdMatcherInOS(),
+        openResume: () => {
+          applyFocusMode(true);
+          openApp('resume');
+        },
+        openCleanMode: () => launchCleanMode(),
+        playTick: () => audio?.copyClick?.(),
+      });
+    } catch {
+      // Ignore dynamic import error
+    }
+  }
+
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
   if (wallpaperEl) {
@@ -2912,6 +2941,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && rwMod?.closeRecruiterWelcome?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && dossierMod?.closeDossierCard?.()) {
         e.preventDefault();
         return;
@@ -4882,6 +4915,17 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       },
     },
     {
+      id: 'act-invite-link',
+      category: 'ACTION',
+      label: 'Generate Recruiter Invite Link',
+      subtitle: 'Create a personalized #for/<Company> VIP link in Terminal',
+      keywords: 'invite link recruiter company personalized welcome share for vip',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.2-2.2a3.5 3.5 0 0 0-5-5L9.5 5.5"/><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0L4.3 10.7a3.5 3.5 0 0 0 5 5l1.2-1.2"/></svg>`,
+      run: () => {
+        runTerminalCommand('invite');
+      },
+    },
+    {
       id: 'act-replay',
       category: 'ACTION',
       label: 'Replay Cinematic Intro',
@@ -6315,6 +6359,33 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return;
       }
 
+      if (lower === 'invite' || lower.startsWith('invite ')) {
+        const rawCompany = cmd.slice('invite'.length).trim();
+        if (!rawCompany) {
+          appendLine(
+            `Usage: <span class="term-cmd">invite &lt;company-name&gt;</span> (e.g. <span class="term-cmd">invite Motorola</span>)`,
+            'term-warn'
+          );
+          return;
+        }
+        loadRecruiterWelcome()
+          .then((mod) => {
+            const { company, url } = mod.generateInviteLink(rawCompany);
+            audio?.copyClick?.();
+            if (navigator.clipboard?.writeText) {
+              navigator.clipboard.writeText(url).catch(() => {});
+            }
+            appendLine(
+              `<span class="term-hi">[✓] Personalized invite link generated for ${escapeHtml(company)}!</span>\n` +
+                `<span class="term-cmd">${escapeHtml(url)}</span>\n` +
+                `<span class="term-muted">Copied to clipboard — share directly with the hiring team.</span>`
+            );
+          })
+          .catch(() => {
+            appendLine('Failed to load invite generator.', 'term-err');
+          });
+        return;
+      }
       if (
         lower === 'layout' ||
         lower === 'tile' ||
@@ -6425,6 +6496,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">match</span>         open Recruiter JD-to-Raj Matcher (or jd)\n` +
               `  <span class="term-cmd">layout</span>        tile workspace presets (or tile recruiter|ai|hacker|reset)\n` +
               `  <span class="term-cmd">card</span>          export 1200×675 PNG recruiter card (or dossier)\n` +
+              `  <span class="term-cmd">invite</span>        generate #for/&lt;Company&gt; VIP recruiter link\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6863,6 +6935,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     jdMod?.teardownJdMatcher?.();
     layoutsMod?.teardownLayoutToast?.();
     dossierMod?.teardownDossierCard?.();
+    rwMod?.teardownRecruiterWelcome?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
@@ -6884,13 +6957,22 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   }
 
   function parseDeepLink(rawHash) {
-    const clean = String(rawHash || '')
+    const rawTrimmed = String(rawHash || '')
       .trim()
       .replace(/^#/, '')
       .replace(/^\/+/, '')
-      .replace(/\/+$/, '')
-      .toLowerCase();
+      .replace(/\/+$/, '');
+    const clean = rawTrimmed.toLowerCase();
     if (!clean) return null;
+    if (clean.startsWith('for/')) {
+      const companyRaw = rawTrimmed.slice('for/'.length).trim();
+      return {
+        hash: companyRaw ? `#for/${companyRaw}` : '#for/Hiring-Team',
+        type: 'for',
+        company: companyRaw,
+        focusMode: true,
+      };
+    }
     if (clean === 'os') return { hash: '#os', type: 'os' };
     if (clean === 'resume' || clean === 'cv') {
       return { hash: '#resume', type: 'app', appId: 'resume', focusMode: true };
@@ -6967,6 +7049,12 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       applyFocusMode(true);
       openApp('intro');
       openJdMatcherInOS();
+      return true;
+    }
+    if (route.type === 'for') {
+      applyFocusMode(true);
+      openApp('intro');
+      launchRecruiterWelcome(route.company);
       return true;
     }
     return false;

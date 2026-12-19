@@ -2597,6 +2597,138 @@ html {
   }
 }
 
+/* --- Feature: Personalized Recruiter Welcome Banner (#for/<Company>) --- */
+.rw-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 265;
+  width: min(620px, calc(100% - 16px));
+  max-width: 100%;
+  padding: 0.72rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(10, 16, 28, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(0, 210, 255, 0.5);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68), 0 0 24px rgba(0, 210, 255, 0.14);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.56rem;
+  animation: rw-drop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rw-drop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.rw-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.rw-copy {
+  min-width: 0;
+}
+
+.rw-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.rw-sub {
+  margin-top: 0.14rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: #7dd3fc;
+  line-height: 1.35;
+}
+
+.rw-close {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+  flex-shrink: 0;
+}
+
+.rw-close:hover {
+  color: #ffffff;
+}
+
+.rw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+}
+
+.rw-btn {
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 0.28rem 0.66rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.rw-btn:hover {
+  background: rgba(54, 123, 240, 0.24);
+  border-color: #367bf0;
+  color: #ffffff;
+}
+
+.rw-btn-primary {
+  background: rgba(220, 20, 36, 0.24);
+  border-color: rgba(244, 63, 94, 0.6);
+  color: #ffe4e6;
+}
+
+.rw-btn-primary:hover {
+  background: rgba(220, 20, 36, 0.42);
+  border-color: #fb7185;
+  color: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .rw-banner {
+    top: 8px;
+    width: calc(100% - 12px);
+    padding: 0.62rem 0.7rem;
+  }
+
+  .rw-title {
+    font-size: 0.82rem;
+  }
+
+  .rw-btn {
+    flex: 1 1 calc(50% - 0.36rem);
+    text-align: center;
+    padding: 0.3rem 0.42rem;
+    font-size: 0.54rem;
+  }
+}
+
 /* --- Feature: Clean Recruiter Mode (Apple / Notion-Style Light Portfolio) --- */
 .cm-overlay {
   position: fixed;
@@ -7524,8 +7656,15 @@ html {
   }
 
   .dh-dot,
-  .os-crt-overlay {
+  .os-crt-overlay,
+  .rw-banner {
     animation: none !important;
+  }
+
+  .dc-theme-btn,
+  .dc-btn,
+  .rw-btn {
+    transition-duration: 0.01ms !important;
   }
 
   .os-display-toast,

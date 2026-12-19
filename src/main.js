@@ -78,7 +78,7 @@ function hasKnownDeepLink(rawHash) {
   const clean = normalizeHash(rawHash);
   if (!clean) return false;
   if (DEEP_LINK_ROUTES.has(clean)) return true;
-  return clean.startsWith('projects/');
+  return clean.startsWith('projects/') || clean.startsWith('for/');
 }
 
 function loadGsap() {
