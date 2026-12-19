@@ -2379,6 +2379,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
           openContact: () => openApp('contact'),
           playTick: () => audio?.copyClick?.(),
           isMuted: () => Boolean(audio?.muted),
+          onLofiToggle: (on) => {
+            if (on) triggerAchievement('night_owl');
+          },
         });
       }
       return;
@@ -2398,6 +2401,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
           openContact: () => openApp('contact'),
           playTick: () => audio?.copyClick?.(),
           isMuted: () => Boolean(audio?.muted),
+          onLofiToggle: (on) => {
+            if (on) triggerAchievement('night_owl');
+          },
         });
       }
     } catch {
@@ -2432,7 +2438,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   async function invokeCycleDisplayMode() {
     try {
       const mod = await loadCrtMode();
-      return mod.cycleDisplayMode(crtApi());
+      const next = mod.cycleDisplayMode(crtApi());
+      if (next === 'crt' || next === 'contrast') triggerAchievement('retro_fan');
+      return next;
     } catch {
       return null;
     }
@@ -2441,7 +2449,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   async function invokeSetDisplayMode(mode, { silent = false } = {}) {
     try {
       const mod = await loadCrtMode();
-      return mod.setDisplayMode(mode, crtApi({ silent }));
+      const next = mod.setDisplayMode(mode, crtApi({ silent }));
+      if (!silent && (next === 'crt' || next === 'contrast')) triggerAchievement('retro_fan');
+      return next;
     } catch {
       return null;
     }
@@ -2455,6 +2465,73 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       }
     } catch {
       // Ignore storage restrictions
+    }
+  }
+
+  // ===== Lightweight Visitor Achievements Hooks (Lazy-loads src/features/achievements.js) =====
+  const ACH_STORAGE_KEY = 'raj_os_achievements';
+  const ACH_TOTAL = 7;
+  let achMod = null;
+  let achBtn = null;
+  const openedAppsSet = new Set();
+  const achUnlockedSet = (() => {
+    try {
+      const raw = window.localStorage.getItem(ACH_STORAGE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === 'string') : []);
+    } catch {
+      return new Set();
+    }
+  })();
+
+  function syncAchPill() {
+    if (!achBtn) return;
+    const count = Math.min(ACH_TOTAL, achUnlockedSet.size);
+    achBtn.innerHTML = `<span aria-hidden="true">🏆</span><span class="xfce-ach-count">${count}/${ACH_TOTAL}</span>`;
+    achBtn.classList.toggle('is-complete', count === ACH_TOTAL);
+    const label = `View Visitor Achievements (${count}/${ACH_TOTAL} unlocked)`;
+    achBtn.title = label;
+    achBtn.setAttribute('aria-label', label);
+  }
+
+  function achApi() {
+    return {
+      getRootEl: () => osRoot,
+      openContact: () => openApp('contact'),
+      playTick: () => audio?.copyClick?.(),
+      onUpdate: (_count, nextSet) => {
+        achUnlockedSet.clear();
+        if (nextSet) nextSet.forEach((id) => achUnlockedSet.add(id));
+        syncAchPill();
+      },
+    };
+  }
+
+  async function triggerAchievement(id) {
+    if (!id || achUnlockedSet.has(id)) return;
+    achUnlockedSet.add(id);
+    syncAchPill();
+    try {
+      const mod = achMod || (await import('../features/achievements.js'));
+      achMod = mod;
+      mod.unlockAchievement(id, achApi());
+    } catch {
+      achUnlockedSet.delete(id);
+      syncAchPill();
+    }
+  }
+
+  async function openAchievements() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = achMod || (await import('../features/achievements.js'));
+      achMod = mod;
+      mod.openAchievementsPanel(achApi());
+    } catch {
+      // Ignore dynamic import error
     }
   }
 
@@ -2705,6 +2782,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && achMod?.closeAchievementsPanel?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && deskHotspotsMod?.closeHotspotPopover?.()) {
         e.preventDefault();
         return;
@@ -3450,11 +3531,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
             b.classList.toggle('is-active', b === presetBtn);
           });
           renderScan(true);
+          triggerAchievement('red_teamer');
         }
         return;
       }
       if (e.target.closest('[data-pg-scan]')) {
         renderScan(true);
+        triggerAchievement('red_teamer');
       }
     });
 
@@ -4583,6 +4666,17 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       },
     },
     {
+      id: 'act-achievements',
+      category: 'ACTION',
+      label: 'Visitor Achievements (Trophies)',
+      subtitle: 'Track unlocked badges, progress bar & 7/7 root easter egg',
+      keywords: 'achievements trophies badges progress gamified explorer rewards',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8v4a4 4 0 0 1-8 0v-4z"/><path d="M6 5H3.8a2 2 0 0 0 2 3.5"/><path d="M14 5h2.2a2 2 0 0 1-2 3.5"/><line x1="10" y1="11.5" x2="10" y2="15.5"/><line x1="6.8" y1="15.5" x2="13.2" y2="15.5"/></svg>`,
+      run: () => {
+        openAchievements();
+      },
+    },
+    {
       id: 'act-replay',
       category: 'ACTION',
       label: 'Replay Cinematic Intro',
@@ -4802,6 +4896,18 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         launchCleanMode();
       }
     });
+
+    // Mount compact 🏆 0/7 Visitor Achievements pill beside Simple View
+    achBtn = document.createElement('button');
+    achBtn.type = 'button';
+    achBtn.id = 'os-ach-btn';
+    achBtn.className = 'xfce-ach-btn';
+    cleanBtn.insertAdjacentElement('afterend', achBtn);
+    syncAchPill();
+    achBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openAchievements();
+    });
   }
 
   function syncCleanUI(active) {
@@ -4825,6 +4931,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     try {
       const mod = cleanModeMod || (await import('../features/cleanMode.js'));
       cleanModeMod = mod;
+      triggerAchievement('recruiter');
       mod.openCleanMode({
         name: 'Raj Kumar',
         headline: 'AI/ML, Full-Stack & DevOps Engineer · B.Tech CSE, LPU',
@@ -5905,6 +6012,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
 
       history.push(cmd);
       histIdx = history.length;
+      triggerAchievement('hacker');
 
       const lower = cmd.toLowerCase();
       // CTF / Matrix Rain commands
@@ -6079,7 +6187,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">projects</span>      real CV projects with metrics\n` +
               `  <span class="term-cmd">skills</span>        languages, ML, frameworks &amp; tools\n` +
               `  <span class="term-cmd">certs</span>         certifications &amp; training\n` +
-              `  <span class="term-cmd">achievements</span>  NPTEL Top 1% &amp; DSA\n` +
+              `  <span class="term-cmd">achievements</span>  CV achievements &amp; visitor badges (or badges)\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6226,8 +6334,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
           break;
         case 'achievements':
           appendLine(
-            ACHIEVEMENTS.map((a) => `  ★ ${escapeHtml(a.text)} (${escapeHtml(a.date)})`).join('\n')
+            `<span class="term-hi">Raj's Achievements:</span>\n` +
+              ACHIEVEMENTS.map((a) => `  ★ ${escapeHtml(a.text)} (${escapeHtml(a.date)})`).join('\n') +
+              `\n\n<span class="term-cmd">Opening Visitor Achievements panel (${Math.min(ACH_TOTAL, achUnlockedSet.size)}/${ACH_TOTAL})...</span>`
           );
+          openAchievements();
+          break;
+        case 'badges':
+          appendLine(`Opening Visitor Achievements (${Math.min(ACH_TOTAL, achUnlockedSet.size)}/${ACH_TOTAL})...`, 'term-hi');
+          openAchievements();
           break;
         case 'github':
           appendLine(`Launching Firefox ESR -> ${GITHUB_URL} inside monitor OS...`, 'term-hi');
@@ -6479,6 +6594,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       startHtopTelemetry();
     }
     focusWindow(appId);
+    openedAppsSet.add(appId);
+    if (openedAppsSet.size >= 3) triggerAchievement('explorer');
+    if (appId === 'resume') triggerAchievement('recruiter');
+    if (appId === 'neural') triggerAchievement('graph_walker');
+    if (appId === 'pulse') triggerAchievement('night_owl');
   }
 
   function resetDesktop() {
@@ -6492,6 +6612,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     dismissCleanMode();
     teardownDeskHotspots();
     crtModeMod?.teardownDisplayMode?.();
+    achMod?.teardownAchievements?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();

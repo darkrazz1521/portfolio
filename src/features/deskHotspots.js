@@ -166,6 +166,7 @@ function startLoFiSynth() {
     lofiNodes = nodes;
     lofiActive = true;
     syncLoFiUI();
+    currentApi?.onLofiToggle?.(true);
     return true;
   } catch {
     lofiActive = false;
