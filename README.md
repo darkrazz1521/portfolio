@@ -68,6 +68,7 @@ A dark **XFCE / Kali-Dark** desktop environment with draggable multi-window Chro
 - **Guided Recruiter Auto-Tour (`▶ Tour`)** — Lazy-loaded 5-stop auto-pilot walkthrough ([src/features/autoTour.js](src/features/autoTour.js), ~35s total) cycling through `Introduction.md`, `MathVision` Case Study, `Neural_Map`, `PromptGuard`, and `Resume_CV.pdf` with a floating Tour HUD pill (`Prev`, `Pause / Resume`, `Next`, `Exit (Esc)`).
 - **Clean Recruiter Mode (`☀ Simple View` / `/#clean`)** — Lazy-loaded Apple/Notion-style light-mode portfolio overlay ([src/features/cleanMode.js](src/features/cleanMode.js)) featuring sticky minimal navigation, verified CV highlights, 2-column projects grid (with `Live Demo ↗`, `GitHub ↗`, and `Case Study in OS →`), grouped skills matrix, experience/education timeline, and direct contact footer.
 - **Interactive Desk Hotspots (Desk View Only)** — Lazy-loaded ambient overlay ([src/features/deskHotspots.js](src/features/deskHotspots.js)) with 3 pulsing pins outside the monitor bezel: **Quick Pitch** sticky note (`Copy Email` + `Open Resume →`), **Lo-Fi Synth** (zero-asset Web Audio API ambient pad respecting global mute), and **Room Lighting** (`Studio Default` / `Midnight Cyber` / `Warm Amber`). Hidden automatically in Focus Screen and mobile (`<= 768px`).
+- **Retro CRT & Display Visual Modes** — Lazy-loaded pure-CSS display filters ([src/features/crtMode.js](src/features/crtMode.js)) persisted in `localStorage` (`raj_os_display_mode`): **`Normal HD`**, **`Retro CRT`** (`pointer-events: none` scanlines, phosphor vignette, bloom, reduced-motion safe flicker), and **`High-Contrast`** (crisp borders, reduced blur). Switch via Rofi (`Ctrl + K`), Right-Click Desktop menu, or `crt` / `display` terminal commands.
 - **Voice-Controlled Kali OS (Web Speech API)** — Zero-cost top-panel mic button (`#os-voice-btn`), pulsing listening indicator, floating Voice HUD toast (`#os-voice-toast`), Rofi `Voice Command Mode (Mic)` action, and `voice` terminal command. Speak commands like `"Open Resume"`, `"Show MathVision"`, `"Start Matrix"`, `"Crimson"`, `"Open Neural Map"`, or `"Mute"` (with clean unsupported/permission fallbacks).
 - **`Terminal` (`raj㉿kali`)** — Interactive shell with command history (`↑`/`↓`), authentic two-line Kali prompt, and an unlockable **Mini Kali CTF** that activates a 60 FPS **Matrix Rain** wallpaper canvas + persistent **`CTF ✓`** top-panel toggle (`raj_kali_ctf_solved`).
 
@@ -102,6 +103,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `pulse` / `commits` | Opens `GitHub_Pulse` live activity feed & 16-week contribution heatmap |
 | `tour` | Launches the lazy-loaded 5-stop Guided Recruiter Auto-Tour (~35s) |
 | `clean` / `simple` | Switches to Clean Recruiter Mode (light-mode portfolio overlay) |
+| `crt` / `display [hd\|crt\|contrast]` | Cycles or sets display visual mode (`localStorage`-persisted) |
 | `voice` | Toggles Voice Command Mode (zero-cost Web Speech API) |
 | `raj-ai` | Launches `Ask_Raj_AI` recruiter assistant |
 | `sudo hire-raj` | Grants access and opens `Resume_CV.pdf` & `Contact.sh` side-by-side |

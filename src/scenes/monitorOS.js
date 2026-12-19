@@ -2411,6 +2411,53 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     deskHotspotsMod?.destroyDeskHotspots?.();
   }
 
+  const DISPLAY_MODE_STORAGE_KEY = 'raj_os_display_mode';
+  let crtModeMod = null;
+
+  function crtApi(extra = {}) {
+    return {
+      getViewportEl: () => screenViewport,
+      playTick: () => audio?.copyClick?.(),
+      ...extra,
+    };
+  }
+
+  async function loadCrtMode() {
+    if (crtModeMod) return crtModeMod;
+    const mod = await import('../features/crtMode.js');
+    crtModeMod = mod;
+    return mod;
+  }
+
+  async function invokeCycleDisplayMode() {
+    try {
+      const mod = await loadCrtMode();
+      return mod.cycleDisplayMode(crtApi());
+    } catch {
+      return null;
+    }
+  }
+
+  async function invokeSetDisplayMode(mode, { silent = false } = {}) {
+    try {
+      const mod = await loadCrtMode();
+      return mod.setDisplayMode(mode, crtApi({ silent }));
+    } catch {
+      return null;
+    }
+  }
+
+  function restoreSavedDisplayMode() {
+    try {
+      const saved = window.localStorage.getItem(DISPLAY_MODE_STORAGE_KEY);
+      if (saved === 'crt' || saved === 'contrast') {
+        invokeSetDisplayMode(saved, { silent: true });
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
   if (wallpaperEl) {
@@ -2564,6 +2611,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         <span class="kali-ctx-ic">${CTX_ICONS.focus}</span>
         <span class="kali-ctx-label">Toggle Focus Screen</span>
       </button>
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="display">
+        <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="1.8"/><line x1="7" y1="17" x2="13" y2="17"/><line x1="10" y1="14" x2="10" y2="17"/></svg></span>
+        <span class="kali-ctx-label">Display Mode (HD / CRT / High-Contrast)</span>
+      </button>
       <div class="kali-ctx-sep" role="separator"></div>
       <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="resume">
         <span class="kali-ctx-ic">${CTX_ICONS.resume}</span>
@@ -2609,6 +2660,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         openApp('ai');
       } else if (action === 'focus') {
         applyFocusMode(!isFocusedLayout());
+      } else if (action === 'display') {
+        invokeCycleDisplayMode();
       } else if (action === 'resume') {
         triggerResumeDownload();
       }
@@ -4519,6 +4572,17 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       },
     },
     {
+      id: 'act-display',
+      category: 'ACTION',
+      label: 'Display Mode (HD / CRT / High-Contrast)',
+      subtitle: 'Cycle Normal HD, Retro 90s CRT scanlines, or High-Contrast Minimal',
+      keywords: 'crt retro scanlines display mode contrast accessibility visual filter',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="1.8"/><line x1="7" y1="17" x2="13" y2="17"/><line x1="10" y1="14" x2="10" y2="17"/></svg>`,
+      run: () => {
+        invokeCycleDisplayMode();
+      },
+    },
+    {
       id: 'act-replay',
       category: 'ACTION',
       label: 'Replay Cinematic Intro',
@@ -5938,6 +6002,24 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return;
       }
 
+      if (lower === 'crt' || lower === 'display' || lower.startsWith('display ')) {
+        const arg = lower.startsWith('display ') ? lower.slice('display '.length).trim() : '';
+        if (arg && arg !== 'hd' && arg !== 'crt' && arg !== 'contrast') {
+          appendLine(
+            `Unknown mode "${escapeHtml(arg)}". Usage: <span class="term-cmd">display hd|crt|contrast</span>`,
+            'term-warn'
+          );
+          return;
+        }
+        const promise = arg ? invokeSetDisplayMode(arg) : invokeCycleDisplayMode();
+        promise.then((mode) => {
+          if (!mode) return;
+          const label =
+            mode === 'crt' ? 'Retro CRT' : mode === 'contrast' ? 'High-Contrast' : 'Normal HD';
+          appendLine(`Display mode set to <span class="term-cmd">${label}</span> (${mode}).`);
+        });
+        return;
+      }
       if (lower === 'wallpaper' || lower.startsWith('wallpaper ')) {
         const arg = lower.slice('wallpaper'.length).trim();
         if (!arg || arg === 'list' || arg === '--list') {
@@ -5980,6 +6062,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">pulse</span>         open GitHub_Pulse live commits (or commits)\n` +
               `  <span class="term-cmd">tour</span>          start 5-stop Guided Recruiter Auto-Tour\n` +
               `  <span class="term-cmd">clean</span>         open Clean Recruiter Mode (or simple)\n` +
+              `  <span class="term-cmd">crt</span>           cycle display mode (or display hd|crt|contrast)\n` +
               `  <span class="term-cmd">voice</span>         toggle Voice Command Mode (Web Speech API)\n` +
               `  <span class="term-cmd">ctf</span>           start mini Kali CTF mission\n` +
               `  <span class="term-cmd">nmap</span>          recon raj.local open ports\n` +
@@ -6408,6 +6491,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     cancelAutoTour();
     dismissCleanMode();
     teardownDeskHotspots();
+    crtModeMod?.teardownDisplayMode?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
@@ -6513,6 +6597,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     const route = parseDeepLink(initialHash);
     const hasSpecificDeepLink = Boolean(route && route.type !== 'os');
     applyFocusMode(Boolean(route?.focusMode) || window.innerWidth < 768);
+    restoreSavedDisplayMode();
 
     if (hasSpecificDeepLink) {
       bootOverlay?.classList.add('hidden');
