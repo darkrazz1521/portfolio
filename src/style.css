@@ -3076,6 +3076,457 @@ html {
   }
 }
 
+/* --- Feature: Live OS Accent & Theme Engine (data-os-theme on #monitor-os-root) --- */
+#monitor-os-root[data-os-theme='matrix'] {
+  --os-accent: #10b981;
+  --os-accent-2: #34d399;
+  --os-surface: #060d0a;
+  --os-surface-alt: #0a1611;
+  --os-bar: #07120e;
+  --os-border: #173a2c;
+  --os-text: #ecfdf5;
+  --os-muted: #86efac;
+  --os-term-bg: #040a07;
+  --os-glow: rgba(16, 185, 129, 0.28);
+}
+
+#monitor-os-root[data-os-theme='dracula'] {
+  --os-accent: #a855f7;
+  --os-accent-2: #f472b6;
+  --os-surface: #13111c;
+  --os-surface-alt: #1a1626;
+  --os-bar: #171324;
+  --os-border: #3a2d57;
+  --os-text: #f5f3ff;
+  --os-muted: #c4b5fd;
+  --os-term-bg: #0f0d17;
+  --os-glow: rgba(168, 85, 247, 0.3);
+}
+
+#monitor-os-root[data-os-theme='amber'] {
+  --os-accent: #f59e0b;
+  --os-accent-2: #fbbf24;
+  --os-surface: #120e08;
+  --os-surface-alt: #1b150c;
+  --os-bar: #171109;
+  --os-border: #4a3516;
+  --os-text: #fffbeb;
+  --os-muted: #fcd34d;
+  --os-term-bg: #0d0a05;
+  --os-glow: rgba(245, 158, 11, 0.28);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .xfce-topbar,
+#monitor-os-root[data-os-theme='dracula'] .xfce-topbar,
+#monitor-os-root[data-os-theme='amber'] .xfce-topbar {
+  background: var(--os-bar);
+  border-bottom-color: var(--os-border);
+  color: var(--os-text);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .xfce-ws.active,
+#monitor-os-root[data-os-theme='dracula'] .xfce-ws.active,
+#monitor-os-root[data-os-theme='amber'] .xfce-ws.active,
+#monitor-os-root[data-os-theme='matrix'] .xfce-tab.is-active,
+#monitor-os-root[data-os-theme='dracula'] .xfce-tab.is-active,
+#monitor-os-root[data-os-theme='amber'] .xfce-tab.is-active {
+  background: var(--os-accent);
+  border-color: var(--os-accent-2);
+  color: #05080d;
+}
+
+#monitor-os-root[data-os-theme='matrix'] .linux-win,
+#monitor-os-root[data-os-theme='dracula'] .linux-win,
+#monitor-os-root[data-os-theme='amber'] .linux-win {
+  background: var(--os-surface);
+  border-color: var(--os-border);
+  color: var(--os-text);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .linux-win.is-focused,
+#monitor-os-root[data-os-theme='dracula'] .linux-win.is-focused,
+#monitor-os-root[data-os-theme='amber'] .linux-win.is-focused {
+  border-color: var(--os-accent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 18px var(--os-glow);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .linux-win-bar,
+#monitor-os-root[data-os-theme='dracula'] .linux-win-bar,
+#monitor-os-root[data-os-theme='amber'] .linux-win-bar {
+  background: var(--os-bar);
+  border-bottom-color: var(--os-border);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .term-shell,
+#monitor-os-root[data-os-theme='dracula'] .term-shell,
+#monitor-os-root[data-os-theme='amber'] .term-shell {
+  background: var(--os-term-bg);
+  color: var(--os-text);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .term-cmd,
+#monitor-os-root[data-os-theme='dracula'] .term-cmd,
+#monitor-os-root[data-os-theme='amber'] .term-cmd,
+#monitor-os-root[data-os-theme='matrix'] .term-hi,
+#monitor-os-root[data-os-theme='dracula'] .term-hi,
+#monitor-os-root[data-os-theme='amber'] .term-hi,
+#monitor-os-root[data-os-theme='matrix'] .term-prompt,
+#monitor-os-root[data-os-theme='dracula'] .term-prompt,
+#monitor-os-root[data-os-theme='amber'] .term-prompt {
+  color: var(--os-accent-2);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .rofi-modal,
+#monitor-os-root[data-os-theme='dracula'] .rofi-modal,
+#monitor-os-root[data-os-theme='amber'] .rofi-modal,
+#monitor-os-root[data-os-theme='matrix'] .kali-ctx-menu,
+#monitor-os-root[data-os-theme='dracula'] .kali-ctx-menu,
+#monitor-os-root[data-os-theme='amber'] .kali-ctx-menu {
+  background: var(--os-surface-alt);
+  border-color: var(--os-border);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .rofi-item.is-active,
+#monitor-os-root[data-os-theme='dracula'] .rofi-item.is-active,
+#monitor-os-root[data-os-theme='amber'] .rofi-item.is-active {
+  background: var(--os-glow);
+  border-color: var(--os-accent);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .xfce-rofi-btn:hover,
+#monitor-os-root[data-os-theme='dracula'] .xfce-rofi-btn:hover,
+#monitor-os-root[data-os-theme='amber'] .xfce-rofi-btn:hover {
+  border-color: var(--os-accent);
+}
+
+/* Sakura Pearl — Light frosted rose palette with dark ink readability */
+#monitor-os-root[data-os-theme='sakura'] {
+  --os-accent: #e11d48;
+  --os-accent-2: #fb7185;
+  --os-surface: #fdf4f5;
+  --os-surface-alt: #ffffff;
+  --os-bar: rgba(255, 241, 242, 0.96);
+  --os-border: #fecdd3;
+  --os-text: #1e293b;
+  --os-muted: #64748b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-topbar {
+  background: var(--os-bar);
+  border-bottom: 1px solid var(--os-border);
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-apps-btn,
+#monitor-os-root[data-os-theme='sakura'] .xfce-rofi-btn,
+#monitor-os-root[data-os-theme='sakura'] .xfce-tab,
+#monitor-os-root[data-os-theme='sakura'] .xfce-ws,
+#monitor-os-root[data-os-theme='sakura'] .xfce-clock,
+#monitor-os-root[data-os-theme='sakura'] .xfce-tray-btn,
+#monitor-os-root[data-os-theme='sakura'] .xfce-focus-btn,
+#monitor-os-root[data-os-theme='sakura'] .xfce-telemetry-pill,
+#monitor-os-root[data-os-theme='sakura'] .xfce-voice-btn {
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-rofi-btn,
+#monitor-os-root[data-os-theme='sakura'] .xfce-tab {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: #fda4af;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-ws.active,
+#monitor-os-root[data-os-theme='sakura'] .xfce-tab.is-active {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #ffffff;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-clean-btn {
+  background: rgba(225, 29, 72, 0.1);
+  border-color: #fda4af;
+  color: #9f1239;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-ach-btn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: #fbbf24;
+  color: #92400e;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-win {
+  background: rgba(253, 244, 245, 0.97);
+  border-color: #fecdd3;
+  color: #1e293b;
+  box-shadow: 0 14px 36px rgba(136, 19, 55, 0.18);
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-win.is-focused {
+  border-color: #e11d48;
+  box-shadow: 0 16px 40px rgba(136, 19, 55, 0.24), 0 0 0 1px rgba(225, 29, 72, 0.3);
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-win-bar {
+  background: #ffe4e6;
+  border-bottom: 1px solid #fecdd3;
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-win-title,
+#monitor-os-root[data-os-theme='sakura'] .lx-ctl {
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-win-body {
+  background: #fff7f8;
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .md-body,
+#monitor-os-root[data-os-theme='sakura'] .md-body h1,
+#monitor-os-root[data-os-theme='sakura'] .md-body h2,
+#monitor-os-root[data-os-theme='sakura'] .md-body p,
+#monitor-os-root[data-os-theme='sakura'] .md-body strong,
+#monitor-os-root[data-os-theme='sakura'] .md-stat strong,
+#monitor-os-root[data-os-theme='sakura'] .contact-card,
+#monitor-os-root[data-os-theme='sakura'] .contact-row {
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .term-shell {
+  background: #fff5f6;
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .term-output,
+#monitor-os-root[data-os-theme='sakura'] .term-input {
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .term-cmd,
+#monitor-os-root[data-os-theme='sakura'] .term-hi,
+#monitor-os-root[data-os-theme='sakura'] .term-prompt {
+  color: #be123c;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .rofi-modal,
+#monitor-os-root[data-os-theme='sakura'] .kali-ctx-menu,
+#monitor-os-root[data-os-theme='sakura'] .xfce-menu {
+  background: rgba(255, 245, 246, 0.98);
+  border-color: #fda4af;
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .rofi-input,
+#monitor-os-root[data-os-theme='sakura'] .rofi-item-label,
+#monitor-os-root[data-os-theme='sakura'] .kali-ctx-item {
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .rofi-item.is-active,
+#monitor-os-root[data-os-theme='sakura'] .kali-ctx-item:hover {
+  background: rgba(225, 29, 72, 0.12);
+  border-color: #e11d48;
+}
+
+/* Theme Picker Modal & Toast */
+.te-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 976;
+  background: rgba(4, 7, 14, 0.76);
+  backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.te-modal {
+  width: min(640px, 100%);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  background: #0b111d;
+  border: 1px solid #2b3549;
+  border-radius: 14px;
+  padding: 1rem 1.12rem;
+  color: #e2e8f0;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.74);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  outline: none;
+}
+
+.te-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.te-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #00d2ff;
+}
+
+.te-title {
+  margin: 0.18rem 0 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.te-close {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+
+.te-close:hover {
+  color: #ffffff;
+}
+
+.te-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 0.52rem;
+}
+
+.te-card {
+  border-radius: 10px;
+  padding: 0.68rem 0.74rem;
+  border: 1px solid #223047;
+  background: #0f1625;
+  color: #e2e8f0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+}
+
+.te-card:hover {
+  border-color: #64748b;
+  background: #141e33;
+}
+
+.te-card.is-active {
+  border-color: #00d2ff;
+  background: rgba(0, 210, 255, 0.12);
+}
+
+.te-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.te-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.te-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.te-active-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #34d399;
+}
+
+.te-card-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.te-card-desc {
+  font-size: 0.62rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.te-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #1e293b;
+}
+
+.te-foot-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  color: #94a3b8;
+}
+
+.te-foot-hint code {
+  color: #7dd3fc;
+}
+
+.te-btn {
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  border-radius: 7px;
+  padding: 0.32rem 0.72rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.te-btn:hover {
+  border-color: #64748b;
+  color: #ffffff;
+}
+
+.te-toast {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 280;
+  pointer-events: none;
+  padding: 0.34rem 0.82rem;
+  border-radius: 999px;
+  background: rgba(9, 14, 24, 0.94);
+  border: 1px solid rgba(0, 210, 255, 0.5);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
+}
+
+.te-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* --- Feature: Clean Recruiter Mode (Apple / Notion-Style Light Portfolio) --- */
 .cm-overlay {
   position: fixed;
@@ -8013,7 +8464,9 @@ html {
   .rw-btn,
   .gt-pill,
   .gt-row,
-  .gt-btn {
+  .gt-btn,
+  .te-card,
+  .te-toast {
     transition-duration: 0.01ms !important;
   }
 

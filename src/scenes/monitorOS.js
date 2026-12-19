@@ -2468,6 +2468,80 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  // ===== Lightweight OS Accent & Theme Engine Hook (Lazy-loads src/features/themeEngine.js) =====
+  const OS_THEME_STORAGE_KEY = 'raj_os_theme';
+  const OS_THEME_IDS = ['kali', 'matrix', 'dracula', 'amber', 'sakura'];
+  let themeMod = null;
+
+  function themeApi(extra = {}) {
+    return {
+      getRootEl: () => osRoot,
+      getWorkspaceEl: () => workspace,
+      playTick: () => audio?.copyClick?.(),
+      ...extra,
+    };
+  }
+
+  async function loadThemeEngine() {
+    if (themeMod) return themeMod;
+    const mod = await import('../features/themeEngine.js');
+    themeMod = mod;
+    return mod;
+  }
+
+  function getActiveOsThemeId() {
+    if (themeMod) return themeMod.getOsTheme();
+    try {
+      const saved = window.localStorage.getItem(OS_THEME_STORAGE_KEY);
+      if (saved && OS_THEME_IDS.includes(saved)) return saved;
+    } catch {
+      // Ignore storage access errors
+    }
+    return 'kali';
+  }
+
+  async function invokeSetOsTheme(id, { silent = false } = {}) {
+    try {
+      const mod = await loadThemeEngine();
+      return mod.setOsTheme(id, themeApi({ silent }));
+    } catch {
+      return null;
+    }
+  }
+
+  async function invokeCycleOsTheme() {
+    try {
+      const mod = await loadThemeEngine();
+      return mod.cycleOsTheme(themeApi());
+    } catch {
+      return null;
+    }
+  }
+
+  async function openThemePickerInOS() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = await loadThemeEngine();
+      mod.openThemePicker(themeApi());
+    } catch {
+      // Ignore dynamic import error
+    }
+  }
+
+  function restoreSavedOsTheme() {
+    try {
+      const saved = window.localStorage.getItem(OS_THEME_STORAGE_KEY);
+      if (saved && saved !== 'kali' && OS_THEME_IDS.includes(saved)) {
+        invokeSetOsTheme(saved, { silent: true });
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
   // ===== Lightweight Visitor Achievements Hooks (Lazy-loads src/features/achievements.js) =====
   const ACH_STORAGE_KEY = 'raj_os_achievements';
   const ACH_TOTAL = 7;
@@ -2873,6 +2947,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="11" y="10.5" width="6.5" height="6" rx="1.2"/></svg></span>
         <span class="kali-ctx-label">Tile: AI Lab</span>
       </button>
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="theme-picker">
+        <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><circle cx="7.4" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="6.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="13" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.2" cy="12.2" r="1.5"/></svg></span>
+        <span class="kali-ctx-label">Switch OS Theme...</span>
+      </button>
       <div class="kali-ctx-sep" role="separator"></div>
       <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="resume">
         <span class="kali-ctx-ic">${CTX_ICONS.resume}</span>
@@ -2924,6 +3002,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         runWorkspaceLayout('recruiter');
       } else if (action === 'tile-ai') {
         runWorkspaceLayout('ai');
+      } else if (action === 'theme-picker') {
+        openThemePickerInOS();
       } else if (action === 'resume') {
         triggerResumeDownload();
       }
@@ -2967,6 +3047,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && themeMod?.closeThemePicker?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && gtMod?.closeGitTimeline?.()) {
         e.preventDefault();
         return;
@@ -4972,6 +5056,28 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       },
     },
     {
+      id: 'act-theme-picker',
+      category: 'ACTION',
+      label: 'OS Theme Engine (Switch Palette)',
+      subtitle: 'Pick Kali Cyan, Matrix Emerald, Dracula Purple, Amber Retro, or Sakura Pearl',
+      keywords: 'theme palette color accent skin dracula matrix amber sakura kali dark light',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><circle cx="7.4" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="6.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="13" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.2" cy="12.2" r="1.5"/></svg>`,
+      run: () => {
+        openThemePickerInOS();
+      },
+    },
+    {
+      id: 'act-theme-cycle',
+      category: 'ACTION',
+      label: 'Cycle OS Theme',
+      subtitle: 'Step to the next OS accent & surface palette instantly',
+      keywords: 'cycle next theme palette color accent skin',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 0 1 9.5-3.8L15.5 7.6"/><path d="M15.5 10a5.5 5.5 0 0 1-9.5 3.8L4.5 12.4"/></svg>`,
+      run: () => {
+        invokeCycleOsTheme();
+      },
+    },
+    {
       id: 'act-replay',
       category: 'ACTION',
       label: 'Replay Cinematic Intro',
@@ -6461,6 +6567,41 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         runWorkspaceLayout(arg);
         return;
       }
+      if (lower === 'theme' || lower.startsWith('theme ')) {
+        const arg = lower.slice('theme'.length).trim();
+        const activeId = getActiveOsThemeId();
+        if (!arg || arg === 'list' || arg === '--list') {
+          appendLine(
+            `<span class="term-hi">Available OS Themes:</span>\n` +
+              OS_THEME_IDS.map(
+                (id) =>
+                  `  <span class="term-cmd">${id.padEnd(10, ' ')}</span>${
+                    id === activeId ? ' <span class="term-hi">[active]</span>' : ''
+                  }`
+              ).join('\n') +
+              `\nUsage: <span class="term-cmd">theme &lt;kali|matrix|dracula|amber|sakura|picker&gt;</span>`
+          );
+          return;
+        }
+        if (arg === 'picker' || arg === 'ui' || arg === 'menu') {
+          appendLine('Opening OS Theme Engine picker...', 'term-hi');
+          openThemePickerInOS();
+          return;
+        }
+        if (!OS_THEME_IDS.includes(arg)) {
+          appendLine(
+            `Unknown theme "${escapeHtml(arg)}". Valid: <span class="term-cmd">${OS_THEME_IDS.join(' | ')} | picker</span>`,
+            'term-warn'
+          );
+          return;
+        }
+        invokeSetOsTheme(arg).then((applied) => {
+          if (applied) {
+            appendLine(`OS theme switched to <span class="term-cmd">${escapeHtml(applied)}</span>.`);
+          }
+        });
+        return;
+      }
       if (lower === 'crt' || lower === 'display' || lower.startsWith('display ')) {
         const arg = lower.startsWith('display ') ? lower.slice('display '.length).trim() : '';
         if (arg && arg !== 'hd' && arg !== 'crt' && arg !== 'contrast') {
@@ -6544,6 +6685,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">card</span>          export 1200×675 PNG recruiter card (or dossier)\n` +
               `  <span class="term-cmd">invite</span>        generate #for/&lt;Company&gt; VIP recruiter link\n` +
               `  <span class="term-cmd">gitlog</span>        open Git-Graph Career Timeline (or timeline)\n` +
+              `  <span class="term-cmd">theme</span>         switch OS theme (kali|matrix|dracula|amber|sakura|picker)\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6989,6 +7131,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     dossierMod?.teardownDossierCard?.();
     rwMod?.teardownRecruiterWelcome?.();
     gtMod?.teardownGitTimeline?.();
+    themeMod?.teardownThemeEngine?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
@@ -7128,6 +7271,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     const hasSpecificDeepLink = Boolean(route && route.type !== 'os');
     applyFocusMode(Boolean(route?.focusMode) || window.innerWidth < 768);
     restoreSavedDisplayMode();
+    restoreSavedOsTheme();
 
     if (hasSpecificDeepLink) {
       bootOverlay?.classList.add('hidden');
