@@ -2616,6 +2616,43 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  // ===== Lightweight Recruiter Card PNG Exporter Hook (Lazy-loads src/features/dossierCard.js) =====
+  let dossierMod = null;
+
+  async function openDossierCardInOS() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = dossierMod || (await import('../features/dossierCard.js'));
+      dossierMod = mod;
+      const topProjects = ['mathvision', 'sentinelnet', 'flowforge']
+        .map((id) => PROJECTS.find((p) => p.id === id))
+        .filter(Boolean)
+        .map((p) => ({
+          title: p.repoName || p.name.split(':')[0],
+          category: p.category,
+          impact: p.highlight || p.tagline,
+          stack: (p.tags || []).slice(0, 3).join(' · '),
+        }));
+      mod.openDossierCard({
+        getRootEl: () => osRoot,
+        name: 'Raj Kumar',
+        headline: 'AI/ML, Full-Stack & DevOps Engineer · B.Tech CSE (LPU)',
+        website: 'darkrazz1521.vercel.app',
+        github: `github.com/${GITHUB_USER}`,
+        email: EMAIL_ADDRESS,
+        badges: ['NPTEL Top 1% (94%)', 'Oracle Data Platform 2025', 'LPU CGPA 7.98'],
+        projects: topProjects,
+        stack: ['Python', 'PyTorch', 'FastAPI', 'React', 'Node.js', 'Docker', 'Kubernetes', 'PostgreSQL'],
+        playTick: () => audio?.copyClick?.(),
+      });
+    } catch {
+      // Ignore dynamic import error
+    }
+  }
+
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
   if (wallpaperEl) {
@@ -2875,6 +2912,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && dossierMod?.closeDossierCard?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && jdMod?.closeJdMatcher?.()) {
         e.preventDefault();
         return;
@@ -3343,6 +3384,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     jdMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#0b1320" stroke="#34d399" stroke-width="1.5"/><circle cx="14" cy="14" r="5.5" fill="none" stroke="#00d2ff" stroke-width="1.8"/><line x1="18.2" y1="18.2" x2="23" y2="23" stroke="#34d399" stroke-width="2.1" stroke-linecap="round"/><path d="M11.6 14.2l1.8 1.8 3.2-3.4" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>JD_Matcher (Role Fit)</span>`;
     jdMenuBtn.addEventListener('click', () => openJdMatcherInOS());
     menuListEl.appendChild(jdMenuBtn);
+
+    const cardMenuBtn = document.createElement('button');
+    cardMenuBtn.type = 'button';
+    cardMenuBtn.dataset.activityApp = 'card';
+    cardMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="4" fill="#0b1320" stroke="#00d2ff" stroke-width="1.5"/><rect x="7" y="11" width="7" height="7" rx="1.5" fill="#367bf0"/><line x1="17" y1="12.5" x2="25" y2="12.5" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/><line x1="17" y1="16.5" x2="23" y2="16.5" stroke="#34d399" stroke-width="1.5" stroke-linecap="round"/><line x1="7" y1="21.5" x2="25" y2="21.5" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/></svg></span><span>Recruiter_Card.png (Export)</span>`;
+    cardMenuBtn.addEventListener('click', () => openDossierCardInOS());
+    menuListEl.appendChild(cardMenuBtn);
   }
 
   function bindGitHubPulse(bodyEl) {
@@ -4820,6 +4868,17 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="11" y="10.5" width="6.5" height="6" rx="1.2"/></svg>`,
       run: () => {
         runWorkspaceLayout('hacker');
+      },
+    },
+    {
+      id: 'act-dossier-card',
+      category: 'ACTION',
+      label: 'Download Recruiter Card (PNG)',
+      subtitle: 'Render 1200×675 HD dossier card (Kali Dark / Clean Light) & export PNG',
+      keywords: 'card dossier png export image recruiter download share linkedin',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="4" width="15.6" height="12" rx="2"/><rect x="5" y="7" width="4" height="4" rx="0.8"/><line x1="11" y1="8" x2="15" y2="8"/><line x1="11" y1="10.8" x2="14" y2="10.8"/><line x1="5" y1="13.5" x2="15" y2="13.5"/></svg>`,
+      run: () => {
+        openDossierCardInOS();
       },
     },
     {
@@ -6365,6 +6424,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">achievements</span>  CV achievements &amp; visitor badges (or badges)\n` +
               `  <span class="term-cmd">match</span>         open Recruiter JD-to-Raj Matcher (or jd)\n` +
               `  <span class="term-cmd">layout</span>        tile workspace presets (or tile recruiter|ai|hacker|reset)\n` +
+              `  <span class="term-cmd">card</span>          export 1200×675 PNG recruiter card (or dossier)\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6525,6 +6585,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'jd':
           appendLine('Opening Recruiter JD-to-Raj Matcher...', 'term-hi');
           openJdMatcherInOS();
+          break;
+        case 'card':
+        case 'dossier':
+          appendLine('Opening Recruiter_Card.png (1200×675 HD Exporter)...', 'term-hi');
+          openDossierCardInOS();
           break;
         case 'github':
           appendLine(`Launching Firefox ESR -> ${GITHUB_URL} inside monitor OS...`, 'term-hi');
@@ -6797,6 +6862,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     achMod?.teardownAchievements?.();
     jdMod?.teardownJdMatcher?.();
     layoutsMod?.teardownLayoutToast?.();
+    dossierMod?.teardownDossierCard?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
