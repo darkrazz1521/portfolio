@@ -2565,6 +2565,57 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  // ===== Lightweight Hyprland / Tiling Workspace Presets Hook (Lazy-loads src/features/workspaceLayouts.js) =====
+  let layoutsMod = null;
+
+  function closeAllWindowsSilently() {
+    stopHtopTelemetry();
+    neuralController?.destroy();
+    neuralController = null;
+    terminalRunner = null;
+    githubController = null;
+    windows.forEach((win) => win.el.remove());
+    windows.clear();
+    focusedApp = null;
+    renderTaskbarTabs();
+  }
+
+  function positionTiledWindow(appId, rect) {
+    const win = windows.get(appId);
+    if (!win || !rect) return;
+    win.minimized = false;
+    win.maximized = false;
+    win.el.classList.remove('is-minimized', 'is-maximized');
+    win.el.style.left = `${Math.round(rect.x)}px`;
+    win.el.style.top = `${Math.round(rect.y)}px`;
+    win.el.style.width = `${Math.round(rect.w)}px`;
+    win.el.style.height = `${Math.round(rect.h)}px`;
+    if (appId === 'neural') neuralController?.resume();
+  }
+
+  async function runWorkspaceLayout(presetId) {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = layoutsMod || (await import('../features/workspaceLayouts.js'));
+      layoutsMod = mod;
+      return mod.applyWorkspaceLayout(presetId, {
+        getWorkspaceEl: () => workspace,
+        getWorkspaceSize: () => getTargetWorkspaceSize(),
+        setFocusMode: applyFocusMode,
+        openApp,
+        closeAllWindows: closeAllWindowsSilently,
+        positionWindow: positionTiledWindow,
+        bringToFront: focusWindow,
+        playTick: () => audio?.copyClick?.(),
+      });
+    } catch {
+      return null;
+    }
+  }
+
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
   if (wallpaperEl) {
@@ -2722,6 +2773,14 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="1.8"/><line x1="7" y1="17" x2="13" y2="17"/><line x1="10" y1="14" x2="10" y2="17"/></svg></span>
         <span class="kali-ctx-label">Display Mode (HD / CRT / High-Contrast)</span>
       </button>
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="tile-recruiter">
+        <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="13" rx="1.2"/></svg></span>
+        <span class="kali-ctx-label">Tile: Recruiter Split</span>
+      </button>
+      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="tile-ai">
+        <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="11" y="10.5" width="6.5" height="6" rx="1.2"/></svg></span>
+        <span class="kali-ctx-label">Tile: AI Lab</span>
+      </button>
       <div class="kali-ctx-sep" role="separator"></div>
       <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="resume">
         <span class="kali-ctx-ic">${CTX_ICONS.resume}</span>
@@ -2769,6 +2828,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         applyFocusMode(!isFocusedLayout());
       } else if (action === 'display') {
         invokeCycleDisplayMode();
+      } else if (action === 'tile-recruiter') {
+        runWorkspaceLayout('recruiter');
+      } else if (action === 'tile-ai') {
+        runWorkspaceLayout('ai');
       } else if (action === 'resume') {
         triggerResumeDownload();
       }
@@ -4727,6 +4790,39 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       },
     },
     {
+      id: 'act-tile-recruiter',
+      category: 'ACTION',
+      label: 'Tile Layout: Recruiter Split (CV + Projects)',
+      subtitle: 'Snap Resume_CV.pdf (50%) and Projects (50%) side-by-side',
+      keywords: 'tile layout hyprland split workspace recruiter cv projects',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="13" rx="1.2"/></svg>`,
+      run: () => {
+        runWorkspaceLayout('recruiter');
+      },
+    },
+    {
+      id: 'act-tile-ai',
+      category: 'ACTION',
+      label: 'Tile Layout: AI Security Lab (PromptGuard + Neural_Map)',
+      subtitle: 'Snap PromptGuard (52%) and Neural_Map (48%) side-by-side',
+      keywords: 'tile layout hyprland split workspace ai security promptguard neural map',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="13" rx="1.2"/></svg>`,
+      run: () => {
+        runWorkspaceLayout('ai');
+      },
+    },
+    {
+      id: 'act-tile-hacker',
+      category: 'ACTION',
+      label: 'Tile Layout: Hacker Deck (Terminal + Pulse + AI)',
+      subtitle: '3-pane tiling grid: Terminal left, GitHub_Pulse & Ask_Raj_AI right',
+      keywords: 'tile layout hyprland split workspace hacker deck terminal pulse ai',
+      iconHTML: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="11" y="10.5" width="6.5" height="6" rx="1.2"/></svg>`,
+      run: () => {
+        runWorkspaceLayout('hacker');
+      },
+    },
+    {
       id: 'act-replay',
       category: 'ACTION',
       label: 'Replay Cinematic Intro',
@@ -6160,6 +6256,35 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return;
       }
 
+      if (
+        lower === 'layout' ||
+        lower === 'tile' ||
+        lower.startsWith('layout ') ||
+        lower.startsWith('tile ')
+      ) {
+        const arg = lower.replace(/^(?:layout|tile)\s*/, '').trim();
+        if (!arg || arg === 'list' || arg === '--list') {
+          appendLine(
+            `<span class="term-hi">Available Workspace Tiling Presets:</span>\n` +
+              `  <span class="term-cmd">recruiter</span>  Resume_CV.pdf (50%) + Projects (50%)\n` +
+              `  <span class="term-cmd">ai</span>         PromptGuard (52%) + Neural_Map (48%)\n` +
+              `  <span class="term-cmd">hacker</span>     Terminal (55%) + GitHub_Pulse + Ask_Raj_AI\n` +
+              `  <span class="term-cmd">reset</span>      Single centered Introduction.md window\n` +
+              `Usage: <span class="term-cmd">layout &lt;recruiter|ai|hacker|reset&gt;</span>`
+          );
+          return;
+        }
+        if (arg !== 'recruiter' && arg !== 'ai' && arg !== 'hacker' && arg !== 'reset') {
+          appendLine(
+            `Unknown layout "${escapeHtml(arg)}". Usage: <span class="term-cmd">layout recruiter|ai|hacker|reset</span>`,
+            'term-warn'
+          );
+          return;
+        }
+        appendLine(`Applying tiling layout: <span class="term-cmd">${arg}</span>...`);
+        runWorkspaceLayout(arg);
+        return;
+      }
       if (lower === 'crt' || lower === 'display' || lower.startsWith('display ')) {
         const arg = lower.startsWith('display ') ? lower.slice('display '.length).trim() : '';
         if (arg && arg !== 'hd' && arg !== 'crt' && arg !== 'contrast') {
@@ -6239,6 +6364,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">certs</span>         certifications &amp; training\n` +
               `  <span class="term-cmd">achievements</span>  CV achievements &amp; visitor badges (or badges)\n` +
               `  <span class="term-cmd">match</span>         open Recruiter JD-to-Raj Matcher (or jd)\n` +
+              `  <span class="term-cmd">layout</span>        tile workspace presets (or tile recruiter|ai|hacker|reset)\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6670,6 +6796,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     crtModeMod?.teardownDisplayMode?.();
     achMod?.teardownAchievements?.();
     jdMod?.teardownJdMatcher?.();
+    layoutsMod?.teardownLayoutToast?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();

@@ -1366,6 +1366,34 @@ html {
   transform: translateX(-50%) translateY(0);
 }
 
+/* --- Feature: Hyprland / Tiling Workspace Presets Toast --- */
+.os-layout-toast {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 275;
+  pointer-events: none;
+  padding: 0.34rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(9, 14, 24, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(54, 123, 240, 0.58);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.62);
+  color: #e0f2fe;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.os-layout-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* Authentic Kali-Dark SVG Wallpaper + Live Theme Cross-Fade */
 .kali-wallpaper {
   position: absolute;
@@ -7330,6 +7358,7 @@ html {
   }
 
   .os-display-toast,
+  .os-layout-toast,
   .ach-toast,
   .ach-progress-fill,
   .xfce-ach-btn,
