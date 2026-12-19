@@ -216,6 +216,15 @@ const APP_ICONS = {
       <rect x="12.5" y="14.5" width="7" height="5.6" rx="1.2" fill="#00d2ff"/>
       <path d="M13.8 14.5v-1.8a2.2 2.2 0 0 1 4.4 0v1.8" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round"/>
     </svg>`,
+  games: `
+    <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
+      <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h6.4l2.4 2.8H26.5A2.5 2.5 0 0 1 29 11.3v13.2a2.5 2.5 0 0 1-2.5 2.5h-21A2.5 2.5 0 0 1 3 24.5V8.5z" fill="#1e3a8a"/>
+      <path d="M3 11.5h26v13a2.5 2.5 0 0 1-2.5 2.5h-21A2.5 2.5 0 0 1 3 24.5v-13z" fill="#2563eb"/>
+      <rect x="8.5" y="15.2" width="15" height="7.6" rx="3.8" fill="#0b1120" stroke="#67e8f9" stroke-width="1.2"/>
+      <path d="M12.8 17.5v3M11.3 19h3" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="19.3" cy="18.1" r="1" fill="#00d2ff"/>
+      <circle cx="21" cy="19.8" r="1" fill="#fb7185"/>
+    </svg>`,
   pulse: `
     <svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true">
       <rect x="3" y="3" width="26" height="26" rx="6" fill="#0a111a" stroke="#22c55e" stroke-width="1.5"/>
@@ -719,6 +728,11 @@ const APP_META = {
     title: 'GitHub_Pulse — Live Activity & Heatmap',
     shortLabel: 'GH_Pulse',
     focusSize: { w: 800, h: 560 },
+  },
+  games: {
+    title: '/home/raj/Games/',
+    shortLabel: 'Games',
+    focusSize: { w: 620, h: 390 },
   },
 };
 
@@ -3388,6 +3402,12 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         if (htopWin && !htopWin.minimized && focusedApp === 'htop') {
           e.preventDefault();
           closeWindow('htop');
+          return;
+        }
+        const gamesWin = windows.get('games');
+        if (gamesWin && !gamesWin.minimized && focusedApp === 'games') {
+          e.preventDefault();
+          closeWindow('games');
         }
       }
       if (e.key === 'F10' && focusedApp === 'htop' && windows.has('htop')) {
@@ -3832,6 +3852,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     chessMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#090e17" stroke="#00d2ff" stroke-width="1.5"/><rect x="7" y="7" width="9" height="9" fill="#1e293b"/><rect x="16" y="7" width="9" height="9" fill="#334155"/><rect x="7" y="16" width="9" height="9" fill="#334155"/><rect x="16" y="16" width="9" height="9" fill="#1e293b"/><text x="16" y="21.5" text-anchor="middle" fill="#f8fafc" font-size="14" font-family="serif">♞</text></svg></span><span>Chess_Arena (AI / 2P)</span>`;
     chessMenuBtn.addEventListener('click', () => openChessGameInOS());
     menuListEl.appendChild(chessMenuBtn);
+
+    const gamesMenuBtn = document.createElement('button');
+    gamesMenuBtn.type = 'button';
+    gamesMenuBtn.dataset.activityApp = 'games';
+    gamesMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.games}</span><span>Games (Chess &amp; Typing)</span>`;
+    gamesMenuBtn.addEventListener('click', () => openApp('games'));
+    menuListEl.appendChild(gamesMenuBtn);
   }
 
   function bindGitHubPulse(bodyEl) {
@@ -5243,6 +5270,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'chess game robot ai 2p two player board strategy minimax',
       iconHTML: `<svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#090e17" stroke="#00d2ff" stroke-width="1.5"/><rect x="7" y="7" width="9" height="9" fill="#1e293b"/><rect x="16" y="7" width="9" height="9" fill="#334155"/><rect x="7" y="16" width="9" height="9" fill="#334155"/><rect x="16" y="16" width="9" height="9" fill="#1e293b"/><text x="16" y="21.5" text-anchor="middle" fill="#f8fafc" font-size="14" font-family="serif">♞</text></svg>`,
       run: () => openChessGameInOS(),
+    },
+    {
+      id: 'app-games-folder',
+      category: 'APP',
+      label: 'Games Folder (Chess & Typing)',
+      subtitle: 'Open /home/raj/Games/ launcher for Chess_Arena & Typing_Test',
+      keywords: 'games folder chess typing wpm play arcade fun',
+      iconHTML: APP_ICONS.games,
+      run: () => openApp('games'),
     },
     // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
@@ -7041,6 +7077,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">theme</span>         switch OS theme (kali|matrix|dracula|amber|sakura|picker)\n` +
               `  <span class="term-cmd">wpm</span>           launch Hacker Typing Speed Challenge (or type)\n` +
               `  <span class="term-cmd">chess</span>         launch Chess_Arena (vs Robot AI / 2-Player)\n` +
+              `  <span class="term-cmd">games</span>         open /home/raj/Games/ folder\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -7221,6 +7258,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
           appendLine('Launching Chess_Arena (Vs Robot AI / 2-Player)...', 'term-hi');
           openChessGameInOS();
           break;
+        case 'games':
+          appendLine('Opening /home/raj/Games/ folder...', 'term-hi');
+          openApp('games');
+          break;
         case 'github':
           appendLine(`Launching Firefox ESR -> ${GITHUB_URL} inside monitor OS...`, 'term-hi');
           openGitHubInOS('');
@@ -7361,6 +7402,35 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return buildPromptGuardHTML();
       case 'pulse':
         return buildGitHubPulseHTML();
+      case 'games':
+        return `
+          <div class="gf-shell">
+            <div class="gf-pathbar">
+              <span class="gf-crumb">~</span>
+              <span class="gf-sep">/</span>
+              <span class="gf-crumb current">Games</span>
+              <span class="gf-meta">2 items</span>
+            </div>
+            <div class="gf-grid">
+              <article class="gf-card">
+                <div class="gf-ic gf-ic-chess" aria-hidden="true">♞</div>
+                <div class="gf-info">
+                  <h3 class="gf-title">Chess_Arena</h3>
+                  <p class="gf-desc">Vs Robot (Easy / Medium / Hard) &amp; 2-Player Local</p>
+                </div>
+                <button type="button" class="gf-play-btn" data-gf-launch="chess">Play →</button>
+              </article>
+              <article class="gf-card">
+                <div class="gf-ic gf-ic-type" aria-hidden="true">⌨</div>
+                <div class="gf-info">
+                  <h3 class="gf-title">Typing_Test (WPM)</h3>
+                  <p class="gf-desc">30s Hacker Typing Speed Challenge</p>
+                </div>
+                <button type="button" class="gf-play-btn" data-gf-launch="typing">Play →</button>
+              </article>
+            </div>
+          </div>
+        `;
       default:
         return '';
     }
@@ -7398,6 +7468,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       winEl.id = 'win-promptguard';
     } else if (appId === 'pulse') {
       winEl.id = 'win-github-pulse';
+    } else if (appId === 'games') {
+      winEl.id = 'win-games';
     }
     winEl.dataset.winApp = appId;
     winEl.dataset.spawnIdx = String(spawnCounter);
@@ -7458,6 +7530,18 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       bindPromptGuard(bodyEl);
     } else if (appId === 'pulse') {
       bindGitHubPulse(bodyEl);
+    } else if (appId === 'games') {
+      bodyEl.addEventListener('click', (e) => {
+        const launchBtn = e.target.closest('[data-gf-launch]');
+        if (!launchBtn) return;
+        const target = launchBtn.dataset.gfLaunch;
+        audio?.copyClick?.();
+        if (target === 'chess') {
+          openChessGameInOS();
+        } else if (target === 'typing') {
+          openTypingTestInOS();
+        }
+      });
     }
 
     windows.set(appId, {
