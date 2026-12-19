@@ -35,6 +35,7 @@ const DEEP_LINK_ROUTES = new Set([
   'jd',
   'timeline',
   'gitlog',
+  'chess',
 ]);
 
 const preloader = document.getElementById('preloader');
