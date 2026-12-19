@@ -410,7 +410,7 @@ export function teardownJdMatcher() {
 export function openJdMatcher(api = {}) {
   closeJdMatcher();
   activeApi = api;
-  const host = api?.getRootEl?.() || document.body;
+  const host = api?.getWorkspaceEl?.() || api?.getRootEl?.() || document.body;
   const projects = Array.isArray(api?.projects) ? api.projects : [];
   if (!host) return;
 
@@ -419,19 +419,23 @@ export function openJdMatcher(api = {}) {
       `<button type="button" class="jd-preset${idx === 0 ? ' is-active' : ''}" data-jd-preset="${esc(p.id)}">${esc(p.label)}</button>`
   ).join('');
 
-  backdropEl = document.createElement('div');
+  backdropEl = document.createElement('section');
   backdropEl.id = 'os-jd-panel';
-  backdropEl.className = 'jd-backdrop';
+  backdropEl.className = 'linux-win os-feat-win jd-win';
+  backdropEl.tabIndex = -1;
+  backdropEl.setAttribute('role', 'dialog');
+  backdropEl.setAttribute('aria-label', 'Recruiter JD-to-Raj Matcher');
   backdropEl.innerHTML = `
-    <div class="jd-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Recruiter JD-to-Raj Matcher">
-      <header class="jd-head">
-        <div>
-          <div class="jd-kicker">RECRUITER ROLE-FIT ANALYZER // CLIENT-SIDE</div>
-          <h2 class="jd-title">JD_Matcher — Paste a Job Description</h2>
-        </div>
-        <button type="button" class="jd-close" data-jd="close" aria-label="Close JD Matcher">×</button>
-      </header>
-
+    <header class="linux-win-bar os-feat-bar">
+      <div class="lx-win-left">
+        <span class="linux-win-title">JD_Matcher — Paste a Job Description</span>
+      </div>
+      <div class="lx-win-controls">
+        <button type="button" class="lx-ctl close" data-jd="close" aria-label="Close JD Matcher">×</button>
+      </div>
+    </header>
+    <div class="linux-win-body os-feat-body jd-body">
+      <div class="jd-kicker">RECRUITER ROLE-FIT ANALYZER // CLIENT-SIDE</div>
       <div class="jd-presets" role="group" aria-label="Role presets">${presetsHTML}</div>
 
       <div class="jd-input-row">
@@ -463,10 +467,6 @@ export function openJdMatcher(api = {}) {
   }
 
   backdropEl.addEventListener('click', (e) => {
-    if (e.target === backdropEl) {
-      closeJdMatcher();
-      return;
-    }
     const presetBtn = e.target.closest('[data-jd-preset]');
     if (presetBtn) {
       const preset = ROLE_PRESETS.find((p) => p.id === presetBtn.dataset.jdPreset);
@@ -520,12 +520,15 @@ export function openJdMatcher(api = {}) {
 
   runAnalysis({ withTick: false });
   host.appendChild(backdropEl);
+  api.attachWindowChrome?.(backdropEl, backdropEl.querySelector('.os-feat-bar'), {
+    w: 790,
+    h: 550,
+  });
 
-  // Defer focus to non-destructive modal container so Enter from Rofi/Terminal doesn't auto-close it
-  const modalEl = backdropEl.querySelector('.jd-modal');
+  const winEl = backdropEl;
   window.requestAnimationFrame(() => {
-    if (backdropEl && modalEl?.isConnected) {
-      modalEl.focus({ preventScroll: true });
+    if (backdropEl === winEl && winEl.isConnected) {
+      winEl.focus({ preventScroll: true });
     }
   });
 }

@@ -130,6 +130,7 @@ export function setOsTheme(themeId, api = {}) {
   }
 
   syncPickerActive();
+  api.onThemeChange?.(target);
 
   if (!api.silent) {
     const toastHost = api.getWorkspaceEl?.() || root || document.body;
@@ -158,7 +159,7 @@ export function closeThemePicker() {
 export function openThemePicker(api = {}) {
   closeThemePicker();
   activeApi = api;
-  const host = api?.getRootEl?.() || document.body;
+  const host = api?.getWorkspaceEl?.() || api?.getRootEl?.() || document.body;
   if (!host) return;
   if (api?.getRootEl?.()) boundRoot = api.getRootEl();
 
@@ -180,18 +181,23 @@ export function openThemePicker(api = {}) {
     `;
   }).join('');
 
-  pickerEl = document.createElement('div');
+  pickerEl = document.createElement('section');
   pickerEl.id = 'os-theme-panel';
-  pickerEl.className = 'te-backdrop';
+  pickerEl.className = 'linux-win os-feat-win te-win';
+  pickerEl.tabIndex = -1;
+  pickerEl.setAttribute('role', 'dialog');
+  pickerEl.setAttribute('aria-label', 'OS Accent and Theme Engine');
   pickerEl.innerHTML = `
-    <div class="te-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="OS Accent and Theme Engine">
-      <header class="te-head">
-        <div>
-          <div class="te-kicker">OS ACCENT &amp; THEME ENGINE // LOCALSTORAGE</div>
-          <h2 class="te-title">Switch Desktop Palette</h2>
-        </div>
-        <button type="button" class="te-close" data-te="close" aria-label="Close Theme Picker">×</button>
-      </header>
+    <header class="linux-win-bar os-feat-bar">
+      <div class="lx-win-left">
+        <span class="linux-win-title">Theme_Engine — Live Desktop Palette</span>
+      </div>
+      <div class="lx-win-controls">
+        <button type="button" class="lx-ctl close" data-te="close" aria-label="Close Theme Picker">×</button>
+      </div>
+    </header>
+    <div class="linux-win-body os-feat-body te-body">
+      <div class="te-kicker">OS ACCENT &amp; THEME ENGINE // LIVE PREVIEW</div>
       <div class="te-grid">${cardsHTML}</div>
       <div class="te-foot">
         <span class="te-foot-hint">Terminal: <code>theme &lt;kali|matrix|dracula|amber|sakura&gt;</code></span>
@@ -201,10 +207,6 @@ export function openThemePicker(api = {}) {
   `;
 
   pickerEl.addEventListener('click', (e) => {
-    if (e.target === pickerEl) {
-      closeThemePicker();
-      return;
-    }
     const themeBtn = e.target.closest('[data-te-theme]');
     if (themeBtn) {
       setOsTheme(themeBtn.dataset.teTheme, {
@@ -220,11 +222,12 @@ export function openThemePicker(api = {}) {
   });
 
   host.appendChild(pickerEl);
+  api.attachWindowChrome?.(pickerEl, pickerEl.querySelector('.os-feat-bar'), { w: 560, h: 365 });
 
-  const modalEl = pickerEl.querySelector('.te-modal');
+  const winEl = pickerEl;
   window.requestAnimationFrame(() => {
-    if (pickerEl && modalEl?.isConnected) {
-      modalEl.focus({ preventScroll: true });
+    if (pickerEl === winEl && winEl.isConnected) {
+      winEl.focus({ preventScroll: true });
     }
   });
 }

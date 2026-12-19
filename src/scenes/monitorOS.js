@@ -2470,13 +2470,84 @@ export function initMonitorOS(onReplayIntro, audio = null) {
 
   // ===== Lightweight OS Accent & Theme Engine Hook (Lazy-loads src/features/themeEngine.js) =====
   const OS_THEME_STORAGE_KEY = 'raj_os_theme';
-  const OS_THEME_IDS = ['kali', 'matrix', 'dracula', 'amber', 'sakura'];
+  const OS_THEME_DEFS = [
+    { id: 'kali', label: 'Kali Cyber Cyan', swatch: '#00d2ff' },
+    { id: 'matrix', label: 'Matrix Emerald', swatch: '#10b981' },
+    { id: 'dracula', label: 'Dracula Purple', swatch: '#a855f7' },
+    { id: 'amber', label: 'Amber Retro', swatch: '#f59e0b' },
+    { id: 'sakura', label: 'Sakura Pearl', swatch: '#e11d48' },
+  ];
+  const OS_THEME_IDS = OS_THEME_DEFS.map((t) => t.id);
   let themeMod = null;
+
+  // Shared native OS window chrome helper for lazy-loaded feature windows inside .linux-workspace
+  function attachNativeWindowChrome(winEl, barEl, { w = 680, h = 480 } = {}) {
+    if (!winEl || !workspace) return;
+    const bringFront = () => {
+      topZ += 1;
+      winEl.style.zIndex = String(topZ);
+      document.querySelectorAll('.linux-win.is-focused').forEach((el) => {
+        if (el !== winEl) el.classList.remove('is-focused');
+      });
+      winEl.classList.add('is-focused');
+    };
+
+    const { wsW, wsH } = getTargetWorkspaceSize();
+    if (window.innerWidth <= 768) {
+      winEl.style.left = '0px';
+      winEl.style.top = '0px';
+      winEl.style.width = '100%';
+      winEl.style.height = '100%';
+      winEl.classList.add('is-maximized');
+    } else {
+      const targetW = Math.min(w, Math.max(280, wsW - 20));
+      const targetH = Math.min(h, Math.max(200, wsH - 20));
+      winEl.style.width = `${Math.round(targetW)}px`;
+      winEl.style.height = `${Math.round(targetH)}px`;
+      winEl.style.left = `${Math.max(8, Math.round((wsW - targetW) / 2))}px`;
+      winEl.style.top = `${Math.max(8, Math.round((wsH - targetH) / 2))}px`;
+      winEl.classList.remove('is-maximized');
+    }
+
+    bringFront();
+    winEl.addEventListener('pointerdown', bringFront);
+
+    if (barEl) {
+      barEl.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a, input, textarea, select')) return;
+        if (window.innerWidth <= 768) return;
+        bringFront();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startLeft = winEl.offsetLeft;
+        const startTop = winEl.offsetTop;
+        const wsCurW = workspace.clientWidth || 640;
+        const wsCurH = workspace.clientHeight || 400;
+
+        const onMove = (ev) => {
+          const nx = Math.max(0, Math.min(startLeft + (ev.clientX - startX), Math.max(0, wsCurW - 120)));
+          const ny = Math.max(0, Math.min(startTop + (ev.clientY - startY), Math.max(0, wsCurH - 40)));
+          winEl.style.left = `${Math.round(nx)}px`;
+          winEl.style.top = `${Math.round(ny)}px`;
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+  }
 
   function themeApi(extra = {}) {
     return {
       getRootEl: () => osRoot,
       getWorkspaceEl: () => workspace,
+      attachWindowChrome: attachNativeWindowChrome,
+      onThemeChange: () => syncThemeMenuUI(),
       playTick: () => audio?.copyClick?.(),
       ...extra,
     };
@@ -2503,7 +2574,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   async function invokeSetOsTheme(id, { silent = false } = {}) {
     try {
       const mod = await loadThemeEngine();
-      return mod.setOsTheme(id, themeApi({ silent }));
+      const applied = mod.setOsTheme(id, themeApi({ silent }));
+      syncThemeMenuUI();
+      return applied;
     } catch {
       return null;
     }
@@ -2512,7 +2585,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   async function invokeCycleOsTheme() {
     try {
       const mod = await loadThemeEngine();
-      return mod.cycleOsTheme(themeApi());
+      const applied = mod.cycleOsTheme(themeApi());
+      syncThemeMenuUI();
+      return applied;
     } catch {
       return null;
     }
@@ -2571,6 +2646,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
   function achApi() {
     return {
       getRootEl: () => osRoot,
+      getWorkspaceEl: () => workspace,
+      attachWindowChrome: attachNativeWindowChrome,
       openContact: () => openApp('contact'),
       playTick: () => audio?.copyClick?.(),
       onUpdate: (_count, nextSet) => {
@@ -2622,6 +2699,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       jdMod = mod;
       mod.openJdMatcher({
         getRootEl: () => osRoot,
+        getWorkspaceEl: () => workspace,
+        attachWindowChrome: attachNativeWindowChrome,
         projects: PROJECTS,
         skills: TECH_STACK,
         achievements: ACHIEVEMENTS,
@@ -2712,6 +2791,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         }));
       mod.openDossierCard({
         getRootEl: () => osRoot,
+        getWorkspaceEl: () => workspace,
+        attachWindowChrome: attachNativeWindowChrome,
         name: 'Raj Kumar',
         headline: 'AI/ML, Full-Stack & DevOps Engineer · B.Tech CSE (LPU)',
         website: 'darkrazz1521.vercel.app',
@@ -2769,6 +2850,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       gtMod = mod;
       mod.openGitTimeline({
         getRootEl: () => osRoot,
+        getWorkspaceEl: () => workspace,
+        attachWindowChrome: attachNativeWindowChrome,
         openCaseStudy: (pid) => openProjectCaseStudy(pid),
         openResume: () => {
           applyFocusMode(true);
@@ -2795,6 +2878,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       ttMod = mod;
       mod.openTypingTest({
         getRootEl: () => osRoot,
+        getWorkspaceEl: () => workspace,
+        attachWindowChrome: attachNativeWindowChrome,
         playTick: () => audio?.copyClick?.(),
         triggerAchievement,
       });
@@ -2855,10 +2940,23 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     link.remove();
   }
 
-  // Right-click Kali context menu + Wallpaper submenu
+  // Right-click Kali context menu + Wallpaper & OS Theme submenus
   let ctxMenu = null;
   let ctxSubmenu = null;
   let ctxWpTrigger = null;
+  let ctxThemeSubmenu = null;
+  let ctxThemeTrigger = null;
+
+  function syncThemeMenuUI() {
+    if (!ctxThemeSubmenu) return;
+    const activeId = getActiveOsThemeId();
+    ctxThemeSubmenu.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+      const isActive = btn.dataset.themeChoice === activeId;
+      btn.classList.toggle('is-active', isActive);
+      const checkEl = btn.querySelector('.kali-ctx-check');
+      if (checkEl) checkEl.textContent = isActive ? '✓' : '';
+    });
+  }
 
   function syncWallpaperMenuUI() {
     if (!ctxSubmenu) return;
@@ -2897,26 +2995,42 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     ctxSubmenu?.classList.add('hidden');
     ctxSubmenu?.classList.remove('open-left');
     ctxWpTrigger?.classList.remove('is-open');
+    ctxThemeSubmenu?.classList.add('hidden');
+    ctxThemeSubmenu?.classList.remove('open-left');
+    ctxThemeTrigger?.classList.remove('is-open');
   }
 
-  function positionSubmenu() {
-    if (!ctxMenu || !ctxSubmenu || !ctxWpTrigger || !workspace) return;
-    ctxSubmenu.classList.remove('hidden', 'open-left');
-    ctxSubmenu.style.top = '-4px';
-    ctxWpTrigger.classList.add('is-open');
+  function positionSubmenuFor(submenuEl, triggerEl) {
+    if (!ctxMenu || !submenuEl || !triggerEl || !workspace) return;
+    submenuEl.classList.remove('hidden', 'open-left');
+    submenuEl.style.top = '-4px';
+    triggerEl.classList.add('is-open');
 
     const wsRect = workspace.getBoundingClientRect();
-    const subRect = ctxSubmenu.getBoundingClientRect();
+    const subRect = submenuEl.getBoundingClientRect();
     if (subRect.right > wsRect.right - 6) {
-      ctxSubmenu.classList.add('open-left');
+      submenuEl.classList.add('open-left');
     }
-    const updatedRect = ctxSubmenu.getBoundingClientRect();
+    const updatedRect = submenuEl.getBoundingClientRect();
     if (updatedRect.bottom > wsRect.bottom - 6) {
       const shiftUp = Math.min(updatedRect.bottom - (wsRect.bottom - 6), updatedRect.top - (wsRect.top + 6));
       if (shiftUp > 0) {
-        ctxSubmenu.style.top = `${Math.round(-4 - shiftUp)}px`;
+        submenuEl.style.top = `${Math.round(-4 - shiftUp)}px`;
       }
     }
+  }
+
+  function positionSubmenu() {
+    ctxThemeSubmenu?.classList.add('hidden');
+    ctxThemeTrigger?.classList.remove('is-open');
+    positionSubmenuFor(ctxSubmenu, ctxWpTrigger);
+  }
+
+  function positionThemeSubmenu() {
+    ctxSubmenu?.classList.add('hidden');
+    ctxWpTrigger?.classList.remove('is-open');
+    syncThemeMenuUI();
+    positionSubmenuFor(ctxThemeSubmenu, ctxThemeTrigger);
   }
 
   if (workspace) {
@@ -2968,10 +3082,23 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="6.5" height="13" rx="1.2"/><rect x="11" y="3.5" width="6.5" height="6" rx="1.2"/><rect x="11" y="10.5" width="6.5" height="6" rx="1.2"/></svg></span>
         <span class="kali-ctx-label">Tile: AI Lab</span>
       </button>
-      <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="theme-picker">
-        <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><circle cx="7.4" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="6.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="13" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.2" cy="12.2" r="1.5"/></svg></span>
-        <span class="kali-ctx-label">Switch OS Theme...</span>
-      </button>
+      <div class="kali-ctx-has-sub" data-ctx-theme-wrap="1">
+        <button type="button" class="kali-ctx-item" role="menuitem" aria-haspopup="true" data-ctx-action="theme-toggle">
+          <span class="kali-ctx-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><circle cx="7.4" cy="8.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="6.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="13" cy="8.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.2" cy="12.2" r="1.5"/></svg></span>
+          <span class="kali-ctx-label">Switch OS Theme</span>
+          <span class="kali-ctx-arrow" aria-hidden="true">▸</span>
+        </button>
+        <div class="kali-ctx-submenu hidden" data-ctx-theme-submenu="1" role="menu" aria-label="OS Accent Themes">
+          ${OS_THEME_DEFS.map(
+            (th) => `
+              <button type="button" class="kali-ctx-item kali-ctx-wp-item" role="menuitemradio" data-theme-choice="${th.id}">
+                <span class="kali-wp-swatch" style="background:${th.swatch}" aria-hidden="true"></span>
+                <span class="kali-ctx-label">${escapeHtml(th.label)}</span>
+                <span class="kali-ctx-check" aria-hidden="true"></span>
+              </button>`
+          ).join('')}
+        </div>
+      </div>
       <div class="kali-ctx-sep" role="separator"></div>
       <button type="button" class="kali-ctx-item" role="menuitem" data-ctx-action="resume">
         <span class="kali-ctx-ic">${CTX_ICONS.resume}</span>
@@ -2984,10 +3111,20 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     ctxWpTrigger = ctxMenu.querySelector('[data-ctx-action="wallpaper-toggle"]');
     const wpWrap = ctxMenu.querySelector('[data-ctx-wp-wrap]');
 
+    ctxThemeSubmenu = ctxMenu.querySelector('[data-ctx-theme-submenu]');
+    ctxThemeTrigger = ctxMenu.querySelector('[data-ctx-action="theme-toggle"]');
+    const themeWrap = ctxMenu.querySelector('[data-ctx-theme-wrap]');
+
     wpWrap?.addEventListener('pointerenter', () => positionSubmenu());
     wpWrap?.addEventListener('pointerleave', () => {
       ctxSubmenu?.classList.add('hidden');
       ctxWpTrigger?.classList.remove('is-open');
+    });
+
+    themeWrap?.addEventListener('pointerenter', () => positionThemeSubmenu());
+    themeWrap?.addEventListener('pointerleave', () => {
+      ctxThemeSubmenu?.classList.add('hidden');
+      ctxThemeTrigger?.classList.remove('is-open');
     });
 
     ctxMenu.addEventListener('click', (e) => {
@@ -2995,6 +3132,12 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       const wpBtn = e.target.closest('[data-wp-choice]');
       if (wpBtn) {
         applyWallpaper(wpBtn.dataset.wpChoice, true);
+        closeContextMenu();
+        return;
+      }
+      const themeBtn = e.target.closest('[data-theme-choice]');
+      if (themeBtn) {
+        invokeSetOsTheme(themeBtn.dataset.themeChoice);
         closeContextMenu();
         return;
       }
@@ -3007,6 +3150,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         } else {
           ctxSubmenu?.classList.add('hidden');
           ctxWpTrigger?.classList.remove('is-open');
+        }
+        return;
+      }
+      if (action === 'theme-toggle') {
+        if (ctxThemeSubmenu?.classList.contains('hidden')) {
+          positionThemeSubmenu();
+        } else {
+          ctxThemeSubmenu?.classList.add('hidden');
+          ctxThemeTrigger?.classList.remove('is-open');
         }
         return;
       }
@@ -3023,8 +3175,6 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         runWorkspaceLayout('recruiter');
       } else if (action === 'tile-ai') {
         runWorkspaceLayout('ai');
-      } else if (action === 'theme-picker') {
-        openThemePickerInOS();
       } else if (action === 'resume') {
         triggerResumeDownload();
       }
@@ -3048,6 +3198,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       ctxWpTrigger?.classList.remove('is-open');
 
       syncWallpaperMenuUI();
+      syncThemeMenuUI();
       ctxMenu.classList.remove('hidden');
 
       const wsRect = workspace.getBoundingClientRect();

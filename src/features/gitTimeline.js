@@ -332,7 +332,7 @@ export function teardownGitTimeline() {
 export function openGitTimeline(api = {}) {
   closeGitTimeline();
   activeApi = api;
-  const host = api?.getRootEl?.() || document.body;
+  const host = api?.getWorkspaceEl?.() || api?.getRootEl?.() || document.body;
   if (!host) return;
 
   const filtersHTML = BRANCHES.map(
@@ -340,19 +340,23 @@ export function openGitTimeline(api = {}) {
       `<button type="button" class="gt-pill${b.id === activeFilter ? ' is-active' : ''}" data-gt-branch="${esc(b.id)}" style="--gt-col:${b.color}">${esc(b.label)}</button>`
   ).join('');
 
-  backdropEl = document.createElement('div');
+  backdropEl = document.createElement('section');
   backdropEl.id = 'os-git-timeline';
-  backdropEl.className = 'gt-backdrop';
+  backdropEl.className = 'linux-win os-feat-win gt-win';
+  backdropEl.tabIndex = -1;
+  backdropEl.setAttribute('role', 'dialog');
+  backdropEl.setAttribute('aria-label', 'Git-Graph Career and Learning Timeline');
   backdropEl.innerHTML = `
-    <div class="gt-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Git-Graph Career and Learning Timeline">
-      <header class="gt-head">
-        <div class="gt-head-left">
-          <div class="gt-cmd">raj@kali:~/career$ git log --graph --oneline --decorate</div>
-          <div class="gt-sub">Verified career, education, certification &amp; shipped project history</div>
-        </div>
-        <button type="button" class="gt-close" data-gt="close" aria-label="Close Git Timeline">×</button>
-      </header>
-
+    <header class="linux-win-bar os-feat-bar">
+      <div class="lx-win-left">
+        <span class="linux-win-title">Git_Timeline — git log --graph --oneline --decorate</span>
+      </div>
+      <div class="lx-win-controls">
+        <button type="button" class="lx-ctl close" data-gt="close" aria-label="Close Git Timeline">×</button>
+      </div>
+    </header>
+    <div class="linux-win-body os-feat-body gt-body">
+      <div class="gt-cmd">raj@kali:~/career$ git log --graph --oneline --decorate</div>
       <div class="gt-filters" role="group" aria-label="Filter timeline by branch">${filtersHTML}</div>
 
       <div class="gt-layout">
@@ -363,10 +367,6 @@ export function openGitTimeline(api = {}) {
   `;
 
   backdropEl.addEventListener('click', (e) => {
-    if (e.target === backdropEl) {
-      closeGitTimeline();
-      return;
-    }
     const filterBtn = e.target.closest('[data-gt-branch]');
     if (filterBtn) {
       activeFilter = filterBtn.dataset.gtBranch || 'all';
@@ -406,12 +406,15 @@ export function openGitTimeline(api = {}) {
 
   renderContent();
   host.appendChild(backdropEl);
+  api.attachWindowChrome?.(backdropEl, backdropEl.querySelector('.os-feat-bar'), {
+    w: 900,
+    h: 540,
+  });
 
-  // Safe deferred focus on modal container so Enter in Rofi/Terminal doesn't auto-close it
-  const modalEl = backdropEl.querySelector('.gt-modal');
+  const winEl = backdropEl;
   window.requestAnimationFrame(() => {
-    if (backdropEl && modalEl?.isConnected) {
-      modalEl.focus({ preventScroll: true });
+    if (backdropEl === winEl && winEl.isConnected) {
+      winEl.focus({ preventScroll: true });
     }
   });
 }

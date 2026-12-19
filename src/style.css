@@ -2842,7 +2842,7 @@ html {
   flex-direction: column;
   overflow-y: auto;
   min-height: 0;
-  max-height: calc(100vh - 180px);
+  height: 100%;
   border: 1px solid #1e293b;
   border-radius: 10px;
   background: #070b14;
@@ -2942,7 +2942,7 @@ html {
   flex-direction: column;
   gap: 0.62rem;
   overflow-y: auto;
-  max-height: calc(100vh - 180px);
+  height: 100%;
   min-width: 0;
 }
 
@@ -3076,6 +3076,106 @@ html {
   }
 }
 
+/* --- Shared Native Kali OS Feature Window Chrome (Zero Backdrop / Blur) --- */
+.os-feat-win {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.os-feat-bar {
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.os-feat-bar:active {
+  cursor: grabbing;
+}
+
+.os-feat-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.66rem;
+  padding: 0.8rem 0.92rem;
+  color: #e2e8f0;
+  background: #090e17;
+}
+
+.os-feat-win.gt-win .os-feat-body {
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .os-feat-win {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+  }
+
+  .os-feat-win.gt-win .os-feat-body {
+    overflow-y: auto;
+  }
+
+  .os-feat-body {
+    padding: 0.68rem 0.72rem;
+  }
+}
+
+/* Sakura Pearl readability inside native OS feature windows */
+#monitor-os-root[data-os-theme='sakura'] .os-feat-body {
+  background: #fff7f8;
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-card {
+  background: #ffffff;
+  border-color: #fecdd3;
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-card.is-active {
+  background: rgba(225, 29, 72, 0.1);
+  border-color: #e11d48;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-card-name,
+#monitor-os-root[data-os-theme='sakura'] .te-btn,
+#monitor-os-root[data-os-theme='sakura'] .te-foot-hint {
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-kicker,
+#monitor-os-root[data-os-theme='sakura'] .te-foot-hint code {
+  color: #be123c;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-active-badge {
+  color: #047857;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-card-desc {
+  color: #475569;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-btn {
+  background: #ffe4e6;
+  border-color: #fda4af;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .te-foot {
+  border-top-color: #fecdd3;
+}
+
 /* --- Feature: Live OS Accent & Theme Engine (data-os-theme on #monitor-os-root) --- */
 #monitor-os-root[data-os-theme='matrix'] {
   --os-accent: #10b981;
@@ -3140,6 +3240,13 @@ html {
 #monitor-os-root[data-os-theme='amber'] .linux-win {
   background: var(--os-surface);
   border-color: var(--os-border);
+  color: var(--os-text);
+}
+
+#monitor-os-root[data-os-theme='matrix'] .os-feat-body,
+#monitor-os-root[data-os-theme='dracula'] .os-feat-body,
+#monitor-os-root[data-os-theme='amber'] .os-feat-body {
+  background: var(--os-surface);
   color: var(--os-text);
 }
 
@@ -3246,6 +3353,24 @@ html {
   background: rgba(225, 29, 72, 0.1);
   border-color: #fda4af;
   color: #9f1239;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-tour-btn {
+  background: rgba(220, 20, 36, 0.12);
+  border-color: #fda4af;
+  color: #be123c;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-telemetry-pill {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #fda4af;
+  color: #be123c;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .xfce-telemetry-pill:hover {
+  background: rgba(225, 29, 72, 0.12);
+  border-color: #e11d48;
+  color: #881337;
 }
 
 #monitor-os-root[data-os-theme='sakura'] .xfce-ach-btn {

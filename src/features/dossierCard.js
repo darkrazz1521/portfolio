@@ -351,7 +351,7 @@ export function teardownDossierCard() {
 export function openDossierCard(api = {}) {
   closeDossierCard();
   activeApi = api;
-  const host = api?.getRootEl?.() || document.body;
+  const host = api?.getWorkspaceEl?.() || api?.getRootEl?.() || document.body;
   if (!host) return;
 
   const cardData = {
@@ -390,19 +390,22 @@ export function openDossierCard(api = {}) {
       : ['Python', 'PyTorch', 'FastAPI', 'React', 'Node.js', 'Docker', 'Kubernetes', 'PostgreSQL'],
   };
 
-  backdropEl = document.createElement('div');
+  backdropEl = document.createElement('section');
   backdropEl.id = 'os-card-panel';
-  backdropEl.className = 'dc-backdrop';
+  backdropEl.className = 'linux-win os-feat-win dc-win';
+  backdropEl.tabIndex = -1;
+  backdropEl.setAttribute('role', 'dialog');
+  backdropEl.setAttribute('aria-label', 'Downloadable Recruiter Card');
   backdropEl.innerHTML = `
-    <div class="dc-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Downloadable Recruiter Card">
-      <header class="dc-head">
-        <div>
-          <div class="dc-kicker">PNG DOSSIER EXPORTER // 1200×675 HD</div>
-          <h2 class="dc-title">Recruiter_Card.png</h2>
-        </div>
-        <button type="button" class="dc-close" data-dc="close" aria-label="Close Recruiter Card preview">×</button>
-      </header>
-
+    <header class="linux-win-bar os-feat-bar">
+      <div class="lx-win-left">
+        <span class="linux-win-title">Recruiter_Card.png — 1200×675 HD Exporter</span>
+      </div>
+      <div class="lx-win-controls">
+        <button type="button" class="lx-ctl close" data-dc="close" aria-label="Close Recruiter Card preview">×</button>
+      </div>
+    </header>
+    <div class="linux-win-body os-feat-body dc-body">
       <div class="dc-toolbar">
         <div class="dc-themes" role="group" aria-label="Card theme">
           <button type="button" class="dc-theme-btn${currentTheme === 'kali' ? ' is-active' : ''}" data-dc-theme="kali">Kali Dark</button>
@@ -431,10 +434,6 @@ export function openDossierCard(api = {}) {
   });
 
   backdropEl.addEventListener('click', (e) => {
-    if (e.target === backdropEl) {
-      closeDossierCard();
-      return;
-    }
     const themeBtn = e.target.closest('[data-dc-theme]');
     if (themeBtn) {
       const next = themeBtn.dataset.dcTheme;
@@ -490,10 +489,14 @@ export function openDossierCard(api = {}) {
   });
 
   host.appendChild(backdropEl);
-  const modalEl = backdropEl.querySelector('.dc-modal');
+  api.attachWindowChrome?.(backdropEl, backdropEl.querySelector('.os-feat-bar'), {
+    w: 800,
+    h: 535,
+  });
+  const winEl = backdropEl;
   window.requestAnimationFrame(() => {
-    if (backdropEl && modalEl?.isConnected) {
-      modalEl.focus({ preventScroll: true });
+    if (backdropEl === winEl && winEl.isConnected) {
+      winEl.focus({ preventScroll: true });
     }
   });
 }

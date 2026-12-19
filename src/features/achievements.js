@@ -139,14 +139,16 @@ function buildPanelInnerHTML(unlockedSet) {
     : '';
 
   return `
-    <div class="ach-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Visitor Achievements">
-      <div class="ach-head">
-        <div>
-          <div class="ach-kicker">VISITOR TROPHIES // RAJ-OS</div>
-          <h2 class="ach-title">Achievements <span class="ach-count">${count} / ${total} Unlocked</span></h2>
-        </div>
-        <button type="button" class="ach-close" data-ach="close" aria-label="Close Achievements panel">×</button>
+    <header class="linux-win-bar os-feat-bar">
+      <div class="lx-win-left">
+        <span class="linux-win-title">Visitor_Achievements — ${count} / ${total} Unlocked</span>
       </div>
+      <div class="lx-win-controls">
+        <button type="button" class="lx-ctl close" data-ach="close" aria-label="Close Achievements panel">×</button>
+      </div>
+    </header>
+    <div class="linux-win-body os-feat-body ach-body">
+      <div class="ach-kicker">VISITOR TROPHIES // RAJ-OS · ${count} / ${total} UNLOCKED</div>
 
       <div class="ach-progress-track" aria-label="Achievement progress">
         <div class="ach-progress-fill" style="width:${pct}%"></div>
@@ -197,20 +199,19 @@ export function closeAchievementsPanel() {
 export function openAchievementsPanel(api = {}) {
   closeAchievementsPanel();
   activeApi = api;
-  const host = api?.getRootEl?.() || document.body;
+  const host = api?.getWorkspaceEl?.() || api?.getRootEl?.() || document.body;
   if (!host) return;
 
   const unlocked = readUnlockedSet();
-  panelBackdropEl = document.createElement('div');
+  panelBackdropEl = document.createElement('section');
   panelBackdropEl.id = 'os-ach-panel';
-  panelBackdropEl.className = 'ach-backdrop';
+  panelBackdropEl.className = 'linux-win os-feat-win ach-win';
+  panelBackdropEl.tabIndex = -1;
+  panelBackdropEl.setAttribute('role', 'dialog');
+  panelBackdropEl.setAttribute('aria-label', 'Visitor Achievements');
   panelBackdropEl.innerHTML = buildPanelInnerHTML(unlocked);
 
   panelBackdropEl.addEventListener('click', (e) => {
-    if (e.target === panelBackdropEl) {
-      closeAchievementsPanel();
-      return;
-    }
     const btn = e.target.closest('[data-ach]');
     if (!btn) return;
     const action = btn.dataset.ach;
@@ -231,10 +232,15 @@ export function openAchievementsPanel(api = {}) {
   });
 
   host.appendChild(panelBackdropEl);
-  const modalEl = panelBackdropEl.querySelector('.ach-modal');
+  api.attachWindowChrome?.(panelBackdropEl, panelBackdropEl.querySelector('.os-feat-bar'), {
+    w: 620,
+    h: 470,
+  });
+
+  const winEl = panelBackdropEl;
   window.requestAnimationFrame(() => {
-    if (panelBackdropEl && modalEl?.isConnected) {
-      modalEl.focus({ preventScroll: true });
+    if (panelBackdropEl === winEl && winEl.isConnected) {
+      winEl.focus({ preventScroll: true });
     }
   });
 }

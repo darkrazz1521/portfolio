@@ -227,7 +227,7 @@ export function teardownTypingTest() {
 export function openTypingTest(api = {}) {
   closeTypingTest();
   activeApi = api;
-  const host = api?.getRootEl?.() || document.body;
+  const host = api?.getWorkspaceEl?.() || api?.getRootEl?.() || document.body;
   if (!host) return;
 
   const catsHTML = SNIPPETS.map(
@@ -235,19 +235,22 @@ export function openTypingTest(api = {}) {
       `<button type="button" class="tt-cat${idx === snippetIdx ? ' is-active' : ''}" data-tt-cat="${idx}" aria-pressed="${idx === snippetIdx}">${esc(s.label)}</button>`
   ).join('');
 
-  backdropEl = document.createElement('div');
+  backdropEl = document.createElement('section');
   backdropEl.id = 'os-typing-panel';
-  backdropEl.className = 'tt-backdrop';
+  backdropEl.className = 'linux-win os-feat-win tt-win';
+  backdropEl.tabIndex = -1;
+  backdropEl.setAttribute('role', 'dialog');
+  backdropEl.setAttribute('aria-label', 'Hacker Typing Speed Challenge');
   backdropEl.innerHTML = `
-    <div class="tt-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Hacker Typing Speed Challenge">
-      <header class="tt-head">
-        <div>
-          <div class="tt-kicker">TERMINAL SPEED RUN // 30s WPM</div>
-          <h2 class="tt-title">Typing_Test (WPM)</h2>
-        </div>
-        <button type="button" class="tt-close" data-tt="close" aria-label="Close Typing Test">×</button>
-      </header>
-
+    <header class="linux-win-bar os-feat-bar">
+      <div class="lx-win-left">
+        <span class="linux-win-title">Typing_Test (WPM) — 30s Speed Run</span>
+      </div>
+      <div class="lx-win-controls">
+        <button type="button" class="lx-ctl close" data-tt="close" aria-label="Close Typing Test">×</button>
+      </div>
+    </header>
+    <div class="linux-win-body os-feat-body tt-body">
       <div class="tt-cats" role="group" aria-label="Snippet category">${catsHTML}</div>
 
       <div class="tt-stats">
@@ -298,10 +301,6 @@ export function openTypingTest(api = {}) {
   });
 
   backdropEl.addEventListener('click', (e) => {
-    if (e.target === backdropEl) {
-      closeTypingTest();
-      return;
-    }
     const catBtn = e.target.closest('[data-tt-cat]');
     if (catBtn) {
       snippetIdx = Number.parseInt(catBtn.dataset.ttCat, 10) || 0;
@@ -327,12 +326,15 @@ export function openTypingTest(api = {}) {
 
   resetRound({ focusInput: false });
   host.appendChild(backdropEl);
+  api.attachWindowChrome?.(backdropEl, backdropEl.querySelector('.os-feat-bar'), {
+    w: 700,
+    h: 430,
+  });
 
-  // Safe deferred focus on modal container so pending Enter from Rofi/Terminal doesn't interfere
-  const modalEl = backdropEl.querySelector('.tt-modal');
+  const winEl = backdropEl;
   window.requestAnimationFrame(() => {
-    if (backdropEl && modalEl?.isConnected) {
-      modalEl.focus({ preventScroll: true });
+    if (backdropEl === winEl && winEl.isConnected) {
+      winEl.focus({ preventScroll: true });
     }
   });
 }
