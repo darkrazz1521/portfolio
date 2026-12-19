@@ -33,6 +33,8 @@ const DEEP_LINK_ROUTES = new Set([
   'simple',
   'match',
   'jd',
+  'timeline',
+  'gitlog',
 ]);
 
 const preloader = document.getElementById('preloader');

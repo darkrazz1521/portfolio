@@ -2682,6 +2682,32 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  // ===== Lightweight Git-Graph Career Timeline Hook (Lazy-loads src/features/gitTimeline.js) =====
+  let gtMod = null;
+
+  async function openGitTimelineInOS() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = gtMod || (await import('../features/gitTimeline.js'));
+      gtMod = mod;
+      mod.openGitTimeline({
+        getRootEl: () => osRoot,
+        openCaseStudy: (pid) => openProjectCaseStudy(pid),
+        openResume: () => {
+          applyFocusMode(true);
+          openApp('resume');
+        },
+        playTick: () => audio?.copyClick?.(),
+        triggerAchievement,
+      });
+    } catch {
+      // Ignore dynamic import error
+    }
+  }
+
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
   if (wallpaperEl) {
@@ -2941,6 +2967,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && gtMod?.closeGitTimeline?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && rwMod?.closeRecruiterWelcome?.()) {
         e.preventDefault();
         return;
@@ -3424,6 +3454,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     cardMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="4" fill="#0b1320" stroke="#00d2ff" stroke-width="1.5"/><rect x="7" y="11" width="7" height="7" rx="1.5" fill="#367bf0"/><line x1="17" y1="12.5" x2="25" y2="12.5" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/><line x1="17" y1="16.5" x2="23" y2="16.5" stroke="#34d399" stroke-width="1.5" stroke-linecap="round"/><line x1="7" y1="21.5" x2="25" y2="21.5" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/></svg></span><span>Recruiter_Card.png (Export)</span>`;
     cardMenuBtn.addEventListener('click', () => openDossierCardInOS());
     menuListEl.appendChild(cardMenuBtn);
+
+    const gtMenuBtn = document.createElement('button');
+    gtMenuBtn.type = 'button';
+    gtMenuBtn.dataset.activityApp = 'timeline';
+    gtMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#090e17" stroke="#00d2ff" stroke-width="1.5"/><line x1="11" y1="7" x2="11" y2="25" stroke="#00d2ff" stroke-width="2"/><path d="M11 22 C11 16, 21 16, 21 12" fill="none" stroke="#34d399" stroke-width="1.8"/><circle cx="11" cy="9" r="2.6" fill="#00d2ff"/><circle cx="11" cy="22" r="2.6" fill="#00d2ff"/><circle cx="21" cy="12" r="2.6" fill="#34d399"/></svg></span><span>Git_Timeline (git log)</span>`;
+    gtMenuBtn.addEventListener('click', () => openGitTimelineInOS());
+    menuListEl.appendChild(gtMenuBtn);
   }
 
   function bindGitHubPulse(bodyEl) {
@@ -4760,6 +4797,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'jd match matcher recruiter role fit job description skills hire score',
       iconHTML: `<svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#0b1320" stroke="#34d399" stroke-width="1.5"/><circle cx="14" cy="14" r="5.5" fill="none" stroke="#00d2ff" stroke-width="1.8"/><line x1="18.2" y1="18.2" x2="23" y2="23" stroke="#34d399" stroke-width="2.1" stroke-linecap="round"/><path d="M11.6 14.2l1.8 1.8 3.2-3.4" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
       run: () => openJdMatcherInOS(),
+    },
+    {
+      id: 'app-git-timeline',
+      category: 'APP',
+      label: 'Git-Graph Career Timeline',
+      subtitle: 'Interactive git log --graph of education, certs & shipped builds',
+      keywords: 'git log graph timeline career history branches education certs projects',
+      iconHTML: `<svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#090e17" stroke="#00d2ff" stroke-width="1.5"/><line x1="11" y1="7" x2="11" y2="25" stroke="#00d2ff" stroke-width="2"/><path d="M11 22 C11 16, 21 16, 21 12" fill="none" stroke="#34d399" stroke-width="1.8"/><circle cx="11" cy="9" r="2.6" fill="#00d2ff"/><circle cx="11" cy="22" r="2.6" fill="#00d2ff"/><circle cx="21" cy="12" r="2.6" fill="#34d399"/></svg>`,
+      run: () => openGitTimelineInOS(),
     },
     // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
@@ -6497,6 +6543,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">layout</span>        tile workspace presets (or tile recruiter|ai|hacker|reset)\n` +
               `  <span class="term-cmd">card</span>          export 1200×675 PNG recruiter card (or dossier)\n` +
               `  <span class="term-cmd">invite</span>        generate #for/&lt;Company&gt; VIP recruiter link\n` +
+              `  <span class="term-cmd">gitlog</span>        open Git-Graph Career Timeline (or timeline)\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6662,6 +6709,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'dossier':
           appendLine('Opening Recruiter_Card.png (1200×675 HD Exporter)...', 'term-hi');
           openDossierCardInOS();
+          break;
+        case 'gitlog':
+        case 'timeline':
+          appendLine('Opening Git-Graph Career Timeline (git log --graph)...', 'term-hi');
+          openGitTimelineInOS();
           break;
         case 'github':
           appendLine(`Launching Firefox ESR -> ${GITHUB_URL} inside monitor OS...`, 'term-hi');
@@ -6936,6 +6988,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     layoutsMod?.teardownLayoutToast?.();
     dossierMod?.teardownDossierCard?.();
     rwMod?.teardownRecruiterWelcome?.();
+    gtMod?.teardownGitTimeline?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
@@ -7006,6 +7059,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     if (clean === 'match' || clean === 'jd') {
       return { hash: '#match', type: 'match', focusMode: true };
     }
+    if (clean === 'timeline' || clean === 'gitlog') {
+      return { hash: '#timeline', type: 'timeline', focusMode: true };
+    }
     return null;
   }
 
@@ -7055,6 +7111,12 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       applyFocusMode(true);
       openApp('intro');
       launchRecruiterWelcome(route.company);
+      return true;
+    }
+    if (route.type === 'timeline') {
+      applyFocusMode(true);
+      openApp('intro');
+      openGitTimelineInOS();
       return true;
     }
     return false;

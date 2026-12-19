@@ -74,6 +74,7 @@ A dark **XFCE / Kali-Dark** desktop environment with draggable multi-window Chro
 - **Workspace Tiling Presets (Hyprland-Style)** — Lazy-loaded window tiler ([src/features/workspaceLayouts.js](src/features/workspaceLayouts.js)) snapping apps into crisp non-overlapping splits (`Recruiter Split`: CV + Projects, `AI Security Lab`: PromptGuard + Neural_Map, `Hacker Deck`: Terminal + GitHub_Pulse + Ask_Raj_AI, `Reset`) via Rofi (`Ctrl + K`), Right-Click Desktop menu, or `layout` / `tile` terminal commands (graceful single-app fallback on mobile `<= 768px`).
 - **Downloadable Recruiter Card (`Recruiter_Card.png`)** — Zero-dependency HTML5 Canvas 2D exporter ([src/features/dossierCard.js](src/features/dossierCard.js)) rendering a crisp `1200×675` HD developer dossier card in **`Kali Dark`** or **`Clean Light`** theme with one-click **`⬇ Download PNG`** (`Raj_Kumar_Developer_Card.png`) and **`Copy Image`** (with URL fallback). Open via Applications menu, Rofi (`Ctrl + K`), or `card` / `dossier` terminal commands.
 - **Personalized Recruiter Links (`/#for/<Company>`)** — Lazy-loaded VIP welcome banner ([src/features/recruiterWelcome.js](src/features/recruiterWelcome.js)) using strict XSS-safe `textContent` sanitization. Boots directly into Focus Screen without fetching `vendor-three`, shows **`👋 Welcome, <Company> Team`** with 1-click **`▶ 35s Tour`**, **`🎯 Match JD`**, **`📄 Resume PDF`**, and **`☀ Simple View`**, and supports `invite <company>` in Terminal to generate & copy custom links.
+- **`Git_Timeline` (Git-Graph Career & Learning Timeline)** — Lazy-loaded interactive `git log --graph` panel ([src/features/gitTimeline.js](src/features/gitTimeline.js), `/#timeline`) with SVG branch lanes (`main`, `ai-ml`, `devops`, `cybersec`), filter pills, clickable commit nodes, and side-by-side Git Diff breakdown panel (with `Inspect Project →` & `Open Resume →`).
 - **Voice-Controlled Kali OS (Web Speech API)** — Zero-cost top-panel mic button (`#os-voice-btn`), pulsing listening indicator, floating Voice HUD toast (`#os-voice-toast`), Rofi `Voice Command Mode (Mic)` action, and `voice` terminal command. Speak commands like `"Open Resume"`, `"Show MathVision"`, `"Start Matrix"`, `"Crimson"`, `"Open Neural Map"`, or `"Mute"` (with clean unsupported/permission fallbacks).
 - **`Terminal` (`raj㉿kali`)** — Interactive shell with command history (`↑`/`↓`), authentic two-line Kali prompt, and an unlockable **Mini Kali CTF** that activates a 60 FPS **Matrix Rain** wallpaper canvas + persistent **`CTF ✓`** top-panel toggle (`raj_kali_ctf_solved`).
 
@@ -98,6 +99,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `/#clean` or `/#simple` | Clean Recruiter Mode (light-mode Apple/Notion-style portfolio) |
 | `/#match` or `/#jd` | Focus Screen + `JD_Matcher` Recruiter Role-Fit Analyzer |
 | `/#for/<Company>` | Focus Screen + Personalized VIP Welcome Banner (e.g., `/#for/Motorola`) |
+| `/#timeline` or `/#gitlog` | Focus Screen + Interactive Git-Graph Career Timeline |
 
 ### Terminal Commands
 
@@ -116,6 +118,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `layout` / `tile [recruiter\|ai\|hacker\|reset]` | Snaps windows into Hyprland-style tiling presets |
 | `card` / `dossier` | Opens the `1200×675` HD PNG Recruiter Card exporter |
 | `invite <company>` | Generates & copies a personalized `/#for/<Company>` VIP link |
+| `gitlog` / `timeline` | Opens the interactive Git-Graph Career & Learning Timeline |
 | `voice` | Toggles Voice Command Mode (zero-cost Web Speech API) |
 | `raj-ai` | Launches `Ask_Raj_AI` recruiter assistant |
 | `sudo hire-raj` | Grants access and opens `Resume_CV.pdf` & `Contact.sh` side-by-side |
