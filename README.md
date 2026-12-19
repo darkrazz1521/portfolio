@@ -76,6 +76,7 @@ A dark **XFCE / Kali-Dark** desktop environment with draggable multi-window Chro
 - **Personalized Recruiter Links (`/#for/<Company>`)** — Lazy-loaded VIP welcome banner ([src/features/recruiterWelcome.js](src/features/recruiterWelcome.js)) using strict XSS-safe `textContent` sanitization. Boots directly into Focus Screen without fetching `vendor-three`, shows **`👋 Welcome, <Company> Team`** with 1-click **`▶ 35s Tour`**, **`🎯 Match JD`**, **`📄 Resume PDF`**, and **`☀ Simple View`**, and supports `invite <company>` in Terminal to generate & copy custom links.
 - **`Git_Timeline` (Git-Graph Career & Learning Timeline)** — Lazy-loaded interactive `git log --graph` panel ([src/features/gitTimeline.js](src/features/gitTimeline.js), `/#timeline`) with SVG branch lanes (`main`, `ai-ml`, `devops`, `cybersec`), filter pills, clickable commit nodes, and side-by-side Git Diff breakdown panel (with `Inspect Project →` & `Open Resume →`).
 - **OS Accent & Theme Engine (`theme`)** — Lazy-loaded live palette switcher ([src/features/themeEngine.js](src/features/themeEngine.js)) persisted in `localStorage` (`raj_os_theme`) with 5 themes: **`Kali Cyber Cyan`**, **`Matrix Emerald`**, **`Dracula Purple`**, **`Amber Retro`**, and **`Sakura Pearl`** (light frosted rose with dark ink text). Switch via Rofi (`Ctrl + K`), Right-Click Desktop menu, or `theme <name|picker>` in Terminal.
+- **Hacker Typing Speed Challenge (`wpm` / `type`)** — Zero-dependency lazy-loaded 30s code typing test ([src/features/typingTest.js](src/features/typingTest.js)) with 4 dev snippet categories (`Python / AI`, `Kali / Bash`, `JS / React`, `DevOps / K8s`), live WPM/Accuracy/Best WPM (`raj_os_wpm_best`), character-by-character emerald/rose/cyan highlighting, mobile touch support, and `Restart` / `Next Snippet`.
 - **Voice-Controlled Kali OS (Web Speech API)** — Zero-cost top-panel mic button (`#os-voice-btn`), pulsing listening indicator, floating Voice HUD toast (`#os-voice-toast`), Rofi `Voice Command Mode (Mic)` action, and `voice` terminal command. Speak commands like `"Open Resume"`, `"Show MathVision"`, `"Start Matrix"`, `"Crimson"`, `"Open Neural Map"`, or `"Mute"` (with clean unsupported/permission fallbacks).
 - **`Terminal` (`raj㉿kali`)** — Interactive shell with command history (`↑`/`↓`), authentic two-line Kali prompt, and an unlockable **Mini Kali CTF** that activates a 60 FPS **Matrix Rain** wallpaper canvas + persistent **`CTF ✓`** top-panel toggle (`raj_kali_ctf_solved`).
 
@@ -121,6 +122,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `invite <company>` | Generates & copies a personalized `/#for/<Company>` VIP link |
 | `gitlog` / `timeline` | Opens the interactive Git-Graph Career & Learning Timeline |
 | `theme [kali\|matrix\|dracula\|amber\|sakura\|picker]` | Lists, switches, or opens the OS Accent & Theme Engine picker |
+| `wpm` / `type` | Launches the 30s Hacker Typing Speed Challenge |
 | `voice` | Toggles Voice Command Mode (zero-cost Web Speech API) |
 | `raj-ai` | Launches `Ask_Raj_AI` recruiter assistant |
 | `sudo hire-raj` | Grants access and opens `Resume_CV.pdf` & `Contact.sh` side-by-side |

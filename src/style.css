@@ -3527,6 +3527,303 @@ html {
   transform: translateX(-50%) translateY(0);
 }
 
+/* --- Feature: Terminal WPM — Hacker Typing Speed Challenge --- */
+.tt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 974;
+  background: rgba(4, 7, 14, 0.78);
+  backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.tt-modal {
+  width: min(740px, 100%);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #090e17;
+  border: 1px solid #2b3549;
+  border-radius: 14px;
+  padding: 1rem 1.12rem;
+  color: #e2e8f0;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.74);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  outline: none;
+}
+
+.tt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.tt-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #34d399;
+}
+
+.tt-title {
+  margin: 0.18rem 0 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.tt-close {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+
+.tt-close:hover {
+  color: #ffffff;
+}
+
+.tt-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+}
+
+.tt-cat {
+  border: 1px solid #2a364d;
+  background: #0e1625;
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 0.25rem 0.68rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.tt-cat:hover {
+  border-color: #34d399;
+  color: #ffffff;
+}
+
+.tt-cat.is-active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+.tt-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.tt-stat {
+  border-radius: 8px;
+  padding: 0.46rem 0.6rem;
+  background: #0d1423;
+  border: 1px solid #1f2b40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.tt-stat span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.tt-stat strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.05rem;
+  color: #f8fafc;
+}
+
+.tt-stat-best strong {
+  color: #fbbf24;
+}
+
+.tt-stage {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid #26334a;
+  background: #060a12;
+  padding: 0.9rem 1rem;
+  cursor: text;
+  min-height: 112px;
+}
+
+.tt-stage:focus-within {
+  border-color: #00d2ff;
+  box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.16);
+}
+
+.tt-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #475569;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: none;
+}
+
+.tt-char.is-ok {
+  color: #34d399;
+}
+
+.tt-char.is-bad {
+  color: #fb7185;
+  text-decoration: underline wavy rgba(251, 113, 133, 0.85);
+  background: rgba(244, 63, 94, 0.14);
+  border-radius: 2px;
+}
+
+.tt-char.is-cur {
+  color: #f8fafc;
+  background: rgba(0, 210, 255, 0.22);
+  border-bottom: 2px solid #00d2ff;
+  border-radius: 2px;
+}
+
+.tt-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  cursor: text;
+}
+
+.tt-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  color: #64748b;
+}
+
+.tt-result {
+  border-radius: 10px;
+  padding: 0.72rem 0.86rem;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.48);
+}
+
+.tt-res-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tt-res-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #34d399;
+}
+
+.tt-res-metrics {
+  margin-top: 0.18rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: #e2e8f0;
+}
+
+.tt-best-badge {
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid #fbbf24;
+  color: #fde68a;
+  font-size: 0.56rem;
+  font-weight: 700;
+}
+
+.tt-res-actions,
+.tt-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.tt-foot {
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+  border-top: 1px solid #1e293b;
+}
+
+.tt-btn {
+  border: 1px solid #334155;
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  border-radius: 7px;
+  padding: 0.34rem 0.72rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.tt-btn:hover {
+  background: rgba(51, 65, 85, 0.92);
+  border-color: #64748b;
+  color: #ffffff;
+}
+
+.tt-btn-primary {
+  background: #10b981;
+  border-color: #34d399;
+  color: #052e16;
+}
+
+.tt-btn-primary:hover {
+  background: #34d399;
+  color: #052e16;
+}
+
+@media (max-width: 560px) {
+  .tt-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tt-code {
+    font-size: 0.74rem;
+    line-height: 1.55;
+  }
+
+  .tt-modal {
+    padding: 0.82rem 0.86rem;
+  }
+}
+
 /* --- Feature: Clean Recruiter Mode (Apple / Notion-Style Light Portfolio) --- */
 .cm-overlay {
   position: fixed;
@@ -8466,7 +8763,9 @@ html {
   .gt-row,
   .gt-btn,
   .te-card,
-  .te-toast {
+  .te-toast,
+  .tt-cat,
+  .tt-btn {
     transition-duration: 0.01ms !important;
   }
 

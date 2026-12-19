@@ -2782,6 +2782,27 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  // ===== Lightweight Hacker Typing Speed Challenge Hook (Lazy-loads src/features/typingTest.js) =====
+  let ttMod = null;
+
+  async function openTypingTestInOS() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = ttMod || (await import('../features/typingTest.js'));
+      ttMod = mod;
+      mod.openTypingTest({
+        getRootEl: () => osRoot,
+        playTick: () => audio?.copyClick?.(),
+        triggerAchievement,
+      });
+    } catch {
+      // Ignore dynamic import error
+    }
+  }
+
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
   if (wallpaperEl) {
@@ -3047,6 +3068,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && ttMod?.closeTypingTest?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && themeMod?.closeThemePicker?.()) {
         e.preventDefault();
         return;
@@ -3545,6 +3570,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     gtMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#090e17" stroke="#00d2ff" stroke-width="1.5"/><line x1="11" y1="7" x2="11" y2="25" stroke="#00d2ff" stroke-width="2"/><path d="M11 22 C11 16, 21 16, 21 12" fill="none" stroke="#34d399" stroke-width="1.8"/><circle cx="11" cy="9" r="2.6" fill="#00d2ff"/><circle cx="11" cy="22" r="2.6" fill="#00d2ff"/><circle cx="21" cy="12" r="2.6" fill="#34d399"/></svg></span><span>Git_Timeline (git log)</span>`;
     gtMenuBtn.addEventListener('click', () => openGitTimelineInOS());
     menuListEl.appendChild(gtMenuBtn);
+
+    const ttMenuBtn = document.createElement('button');
+    ttMenuBtn.type = 'button';
+    ttMenuBtn.dataset.activityApp = 'typing';
+    ttMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="4" fill="#090e17" stroke="#34d399" stroke-width="1.5"/><rect x="7" y="11" width="3.5" height="3" rx="0.6" fill="#00d2ff"/><rect x="12" y="11" width="3.5" height="3" rx="0.6" fill="#94a3b8"/><rect x="17" y="11" width="3.5" height="3" rx="0.6" fill="#94a3b8"/><rect x="22" y="11" width="3" height="3" rx="0.6" fill="#94a3b8"/><rect x="7" y="15.5" width="3.5" height="3" rx="0.6" fill="#94a3b8"/><rect x="12" y="15.5" width="3.5" height="3" rx="0.6" fill="#34d399"/><rect x="17" y="15.5" width="8" height="3" rx="0.6" fill="#94a3b8"/><rect x="9" y="20" width="14" height="2.6" rx="0.8" fill="#00d2ff" fill-opacity="0.7"/></svg></span><span>Typing_Test (WPM)</span>`;
+    ttMenuBtn.addEventListener('click', () => openTypingTestInOS());
+    menuListEl.appendChild(ttMenuBtn);
   }
 
   function bindGitHubPulse(bodyEl) {
@@ -4890,6 +4922,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'git log graph timeline career history branches education certs projects',
       iconHTML: `<svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#090e17" stroke="#00d2ff" stroke-width="1.5"/><line x1="11" y1="7" x2="11" y2="25" stroke="#00d2ff" stroke-width="2"/><path d="M11 22 C11 16, 21 16, 21 12" fill="none" stroke="#34d399" stroke-width="1.8"/><circle cx="11" cy="9" r="2.6" fill="#00d2ff"/><circle cx="11" cy="22" r="2.6" fill="#00d2ff"/><circle cx="21" cy="12" r="2.6" fill="#34d399"/></svg>`,
       run: () => openGitTimelineInOS(),
+    },
+    {
+      id: 'app-typing-test',
+      category: 'APP',
+      label: 'Hacker Typing Challenge (WPM)',
+      subtitle: '30s live code typing speed test (Python, Bash, React, K8s)',
+      keywords: 'wpm type typing speed test game hacker code challenge keyboard',
+      iconHTML: `<svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="4" fill="#090e17" stroke="#34d399" stroke-width="1.5"/><rect x="7" y="11" width="3.5" height="3" rx="0.6" fill="#00d2ff"/><rect x="12" y="11" width="3.5" height="3" rx="0.6" fill="#94a3b8"/><rect x="17" y="11" width="3.5" height="3" rx="0.6" fill="#94a3b8"/><rect x="22" y="11" width="3" height="3" rx="0.6" fill="#94a3b8"/><rect x="7" y="15.5" width="3.5" height="3" rx="0.6" fill="#94a3b8"/><rect x="12" y="15.5" width="3.5" height="3" rx="0.6" fill="#34d399"/><rect x="17" y="15.5" width="8" height="3" rx="0.6" fill="#94a3b8"/><rect x="9" y="20" width="14" height="2.6" rx="0.8" fill="#00d2ff" fill-opacity="0.7"/></svg>`,
+      run: () => openTypingTestInOS(),
     },
     // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
@@ -6686,6 +6727,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">invite</span>        generate #for/&lt;Company&gt; VIP recruiter link\n` +
               `  <span class="term-cmd">gitlog</span>        open Git-Graph Career Timeline (or timeline)\n` +
               `  <span class="term-cmd">theme</span>         switch OS theme (kali|matrix|dracula|amber|sakura|picker)\n` +
+              `  <span class="term-cmd">wpm</span>           launch Hacker Typing Speed Challenge (or type)\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6856,6 +6898,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'timeline':
           appendLine('Opening Git-Graph Career Timeline (git log --graph)...', 'term-hi');
           openGitTimelineInOS();
+          break;
+        case 'wpm':
+        case 'type':
+          appendLine('Launching Hacker Typing Speed Challenge (30s WPM)...', 'term-hi');
+          openTypingTestInOS();
           break;
         case 'github':
           appendLine(`Launching Firefox ESR -> ${GITHUB_URL} inside monitor OS...`, 'term-hi');
@@ -7132,6 +7179,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     rwMod?.teardownRecruiterWelcome?.();
     gtMod?.teardownGitTimeline?.();
     themeMod?.teardownThemeEngine?.();
+    ttMod?.teardownTypingTest?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
