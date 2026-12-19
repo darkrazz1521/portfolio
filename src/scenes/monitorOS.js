@@ -2535,6 +2535,36 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     }
   }
 
+  // ===== Lightweight Recruiter JD-to-Raj Matcher Hook (Lazy-loads src/features/jdMatcher.js) =====
+  let jdMod = null;
+
+  async function openJdMatcherInOS() {
+    closeContextMenu();
+    closeRofi({ restoreFocus: false });
+    activitiesMenu?.classList.add('hidden');
+    activitiesBtn?.classList.remove('active');
+    try {
+      const mod = jdMod || (await import('../features/jdMatcher.js'));
+      jdMod = mod;
+      mod.openJdMatcher({
+        getRootEl: () => osRoot,
+        projects: PROJECTS,
+        skills: TECH_STACK,
+        achievements: ACHIEVEMENTS,
+        openContact: () => openApp('contact'),
+        openCaseStudy: (pid) => openProjectCaseStudy(pid),
+        openResume: () => {
+          applyFocusMode(true);
+          openApp('resume');
+        },
+        playTick: () => audio?.copyClick?.(),
+        triggerAchievement,
+      });
+    } catch {
+      // Ignore dynamic import error
+    }
+  }
+
   // Mount cross-fading wallpaper layers (preserving Kali Blue SVG from index.html)
   const wpLayers = new Map();
   if (wallpaperEl) {
@@ -2782,6 +2812,10 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && jdMod?.closeJdMatcher?.()) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' && achMod?.closeAchievementsPanel?.()) {
         e.preventDefault();
         return;
@@ -3239,6 +3273,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     pulseMenuBtn.innerHTML = `<span class="xfce-menu-ic">${APP_ICONS.pulse}</span><span>GitHub_Pulse (Live Commits)</span>`;
     pulseMenuBtn.addEventListener('click', () => openApp('pulse'));
     menuListEl.appendChild(pulseMenuBtn);
+
+    const jdMenuBtn = document.createElement('button');
+    jdMenuBtn.type = 'button';
+    jdMenuBtn.dataset.activityApp = 'jd';
+    jdMenuBtn.innerHTML = `<span class="xfce-menu-ic"><svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#0b1320" stroke="#34d399" stroke-width="1.5"/><circle cx="14" cy="14" r="5.5" fill="none" stroke="#00d2ff" stroke-width="1.8"/><line x1="18.2" y1="18.2" x2="23" y2="23" stroke="#34d399" stroke-width="2.1" stroke-linecap="round"/><path d="M11.6 14.2l1.8 1.8 3.2-3.4" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>JD_Matcher (Role Fit)</span>`;
+    jdMenuBtn.addEventListener('click', () => openJdMatcherInOS());
+    menuListEl.appendChild(jdMenuBtn);
   }
 
   function bindGitHubPulse(bodyEl) {
@@ -4566,6 +4607,15 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       keywords: 'github pulse commits heatmap activity feed repos telemetry live',
       iconHTML: APP_ICONS.pulse,
       run: () => openApp('pulse'),
+    },
+    {
+      id: 'app-jd',
+      category: 'APP',
+      label: 'Recruiter JD-to-Raj Matcher',
+      subtitle: 'Paste any job description for role-fit score, matched skills & top 3 projects',
+      keywords: 'jd match matcher recruiter role fit job description skills hire score',
+      iconHTML: `<svg viewBox="0 0 32 32" class="lx-svg-icon" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#0b1320" stroke="#34d399" stroke-width="1.5"/><circle cx="14" cy="14" r="5.5" fill="none" stroke="#00d2ff" stroke-width="1.8"/><line x1="18.2" y1="18.2" x2="23" y2="23" stroke="#34d399" stroke-width="2.1" stroke-linecap="round"/><path d="M11.6 14.2l1.8 1.8 3.2-3.4" fill="none" stroke="#34d399" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      run: () => openJdMatcherInOS(),
     },
     // PROJECTs (open in-OS GitHub Browser when repoName exists, otherwise Case Study)
     ...PROJECTS.map((p) => ({
@@ -6188,6 +6238,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
               `  <span class="term-cmd">skills</span>        languages, ML, frameworks &amp; tools\n` +
               `  <span class="term-cmd">certs</span>         certifications &amp; training\n` +
               `  <span class="term-cmd">achievements</span>  CV achievements &amp; visitor badges (or badges)\n` +
+              `  <span class="term-cmd">match</span>         open Recruiter JD-to-Raj Matcher (or jd)\n` +
               `  <span class="term-cmd">github</span>        open in-OS GitHub browser\n` +
               `  <span class="term-cmd">resume</span>        open Resume_CV.pdf viewer\n` +
               `  <span class="term-cmd">contact</span>       email, phone, GitHub &amp; LinkedIn\n` +
@@ -6343,6 +6394,11 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         case 'badges':
           appendLine(`Opening Visitor Achievements (${Math.min(ACH_TOTAL, achUnlockedSet.size)}/${ACH_TOTAL})...`, 'term-hi');
           openAchievements();
+          break;
+        case 'match':
+        case 'jd':
+          appendLine('Opening Recruiter JD-to-Raj Matcher...', 'term-hi');
+          openJdMatcherInOS();
           break;
         case 'github':
           appendLine(`Launching Firefox ESR -> ${GITHUB_URL} inside monitor OS...`, 'term-hi');
@@ -6613,6 +6669,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     teardownDeskHotspots();
     crtModeMod?.teardownDisplayMode?.();
     achMod?.teardownAchievements?.();
+    jdMod?.teardownJdMatcher?.();
     stopVoiceListening({ hideToast: true });
     setMatrixMode(false);
     stopHtopTelemetry();
@@ -6671,6 +6728,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     if (clean === 'clean' || clean === 'simple') {
       return { hash: '#clean', type: 'clean' };
     }
+    if (clean === 'match' || clean === 'jd') {
+      return { hash: '#match', type: 'match', focusMode: true };
+    }
     return null;
   }
 
@@ -6708,6 +6768,12 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     if (route.type === 'clean') {
       openApp('intro');
       launchCleanMode();
+      return true;
+    }
+    if (route.type === 'match') {
+      applyFocusMode(true);
+      openApp('intro');
+      openJdMatcherInOS();
       return true;
     }
     return false;

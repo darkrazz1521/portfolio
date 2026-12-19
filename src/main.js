@@ -31,6 +31,8 @@ const DEEP_LINK_ROUTES = new Set([
   'commits',
   'clean',
   'simple',
+  'match',
+  'jd',
 ]);
 
 const preloader = document.getElementById('preloader');

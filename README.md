@@ -70,6 +70,7 @@ A dark **XFCE / Kali-Dark** desktop environment with draggable multi-window Chro
 - **Interactive Desk Hotspots (Desk View Only)** — Lazy-loaded ambient overlay ([src/features/deskHotspots.js](src/features/deskHotspots.js)) with 3 pulsing pins outside the monitor bezel: **Quick Pitch** sticky note (`Copy Email` + `Open Resume →`), **Lo-Fi Synth** (zero-asset Web Audio API ambient pad respecting global mute), and **Room Lighting** (`Studio Default` / `Midnight Cyber` / `Warm Amber`). Hidden automatically in Focus Screen and mobile (`<= 768px`).
 - **Retro CRT & Display Visual Modes** — Lazy-loaded pure-CSS display filters ([src/features/crtMode.js](src/features/crtMode.js)) persisted in `localStorage` (`raj_os_display_mode`): **`Normal HD`**, **`Retro CRT`** (`pointer-events: none` scanlines, phosphor vignette, bloom, reduced-motion safe flicker), and **`High-Contrast`** (crisp borders, reduced blur). Switch via Rofi (`Ctrl + K`), Right-Click Desktop menu, or `crt` / `display` terminal commands.
 - **Gamified Visitor Achievements (`🏆 0/7`)** — Lazy-loaded trophy system ([src/features/achievements.js](src/features/achievements.js)) persisted in `localStorage` (`raj_os_achievements`) with 7 unlockable badges (`OS Explorer`, `Talent Scout`, `Red Teamer`, `Neural Navigator`, `Terminal Native`, `Retro Enthusiast`, `Pulse Watcher`), slide-in unlock toasts, progress bar panel, `Reset Progress`, and a glowing **7/7 `[ROOT ACCESS GRANTED — 100% EXPLORER]`** easter egg.
+- **`JD_Matcher` (Recruiter Role-Fit Analyzer)** — Lazy-loaded client-side matcher ([src/features/jdMatcher.js](src/features/jdMatcher.js), `/#match`) with 4 one-click role presets (`AI / ML Engineer`, `Full-Stack Developer`, `DevOps / Cloud Intern`, `AI Security / Cyber`), custom JD alias matching (`k8s`, `ml`, `js`, `postgres`, `llm`/`genai`), animated match score gauge, matched vs transferable skill pills, ranked Top 3 projects with `Inspect Case Study →`, and copyable 3-line *"Why Raj Fits This Role"* pitch.
 - **Voice-Controlled Kali OS (Web Speech API)** — Zero-cost top-panel mic button (`#os-voice-btn`), pulsing listening indicator, floating Voice HUD toast (`#os-voice-toast`), Rofi `Voice Command Mode (Mic)` action, and `voice` terminal command. Speak commands like `"Open Resume"`, `"Show MathVision"`, `"Start Matrix"`, `"Crimson"`, `"Open Neural Map"`, or `"Mute"` (with clean unsupported/permission fallbacks).
 - **`Terminal` (`raj㉿kali`)** — Interactive shell with command history (`↑`/`↓`), authentic two-line Kali prompt, and an unlockable **Mini Kali CTF** that activates a 60 FPS **Matrix Rain** wallpaper canvas + persistent **`CTF ✓`** top-panel toggle (`raj_kali_ctf_solved`).
 
@@ -92,6 +93,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `/#promptguard` | Focus Screen + `PromptGuard` Adversarial AI Shield Sandbox |
 | `/#pulse` | Focus Screen + `GitHub_Pulse` Live Activity & Heatmap |
 | `/#clean` or `/#simple` | Clean Recruiter Mode (light-mode Apple/Notion-style portfolio) |
+| `/#match` or `/#jd` | Focus Screen + `JD_Matcher` Recruiter Role-Fit Analyzer |
 
 ### Terminal Commands
 
@@ -106,6 +108,7 @@ Bypass the preloader/intro and land directly inside any OS view via URL hash (li
 | `clean` / `simple` | Switches to Clean Recruiter Mode (light-mode portfolio overlay) |
 | `crt` / `display [hd\|crt\|contrast]` | Cycles or sets display visual mode (`localStorage`-persisted) |
 | `achievements` / `badges` | Prints CV achievements & opens Visitor Achievements trophy panel |
+| `match` / `jd` | Opens the lazy-loaded Recruiter JD-to-Raj Matcher (`#os-jd-panel`) |
 | `voice` | Toggles Voice Command Mode (zero-cost Web Speech API) |
 | `raj-ai` | Launches `Ask_Raj_AI` recruiter assistant |
 | `sudo hire-raj` | Grants access and opens `Resume_CV.pdf` & `Contact.sh` side-by-side |
