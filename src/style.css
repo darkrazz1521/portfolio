@@ -994,6 +994,7 @@ html {
   top: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   border-radius: 0;
   z-index: 100;
 }
@@ -1246,13 +1247,15 @@ html {
 }
 
 @media (max-width: 1120px) {
-  .desk-hotspots-layer {
+  .desk-hotspots-layer,
+  .desk-lighting-overlay {
     display: none !important;
   }
   .xfce-ws-group,
   .xfce-cpu,
-  .xfce-rofi-kbd {
-    display: none;
+  .xfce-rofi-kbd,
+  .xfce-telemetry-pill {
+    display: none !important;
   }
 }
 
@@ -1324,20 +1327,41 @@ html {
   border-color: #94a3b8 !important;
 }
 
-.linux-screen-viewport[data-display-mode='contrast'] .linux-win {
+#monitor-os-root:not([data-os-theme='sakura']) .linux-screen-viewport[data-display-mode='contrast'] .linux-win {
   background: #06090f !important;
   color: #ffffff !important;
   box-shadow: 0 0 0 1px #cbd5e1 !important;
 }
 
-.linux-screen-viewport[data-display-mode='contrast'] .linux-win-bar {
+#monitor-os-root:not([data-os-theme='sakura']) .linux-screen-viewport[data-display-mode='contrast'] .linux-win-bar {
   background: #0b1120 !important;
   border-bottom: 1px solid #cbd5e1 !important;
 }
 
-.linux-screen-viewport[data-display-mode='contrast'] .xfce-topbar {
+#monitor-os-root:not([data-os-theme='sakura']) .linux-screen-viewport[data-display-mode='contrast'] .xfce-topbar {
   background: #05080d !important;
   border-bottom: 1px solid #cbd5e1 !important;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-screen-viewport[data-display-mode='contrast'] .linux-win,
+#monitor-os-root[data-os-theme='sakura'] .linux-screen-viewport[data-display-mode='contrast'] .xfce-topbar {
+  border-color: #9f1239 !important;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-screen-viewport[data-display-mode='contrast'] .linux-win {
+  background: #fff7f8 !important;
+  color: #0f172a !important;
+  box-shadow: 0 0 0 1.5px #9f1239 !important;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-screen-viewport[data-display-mode='contrast'] .linux-win-bar {
+  background: #ffe4e6 !important;
+  border-bottom: 1.5px solid #9f1239 !important;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .linux-screen-viewport[data-display-mode='contrast'] .xfce-topbar {
+  background: #fff1f2 !important;
+  border-bottom: 1.5px solid #9f1239 !important;
 }
 
 .os-display-toast {
@@ -1693,7 +1717,7 @@ html {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: 980;
+  z-index: 1000;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -1722,18 +1746,6 @@ html {
   color: #fbbf24;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.ach-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 970;
-  background: rgba(4, 7, 14, 0.72);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
 }
 
 .ach-modal {
@@ -1984,18 +1996,6 @@ html {
 }
 
 /* --- Feature: Recruiter JD-to-Raj Matcher --- */
-.jd-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 965;
-  background: rgba(4, 7, 14, 0.76);
-  backdrop-filter: blur(7px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-
 .jd-modal {
   width: min(820px, 100%);
   max-height: calc(100vh - 28px);
@@ -2427,18 +2427,6 @@ html {
 }
 
 /* --- Feature: Downloadable Recruiter Card (PNG) --- */
-.dc-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 975;
-  background: rgba(4, 7, 14, 0.78);
-  backdrop-filter: blur(7px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-
 .dc-modal {
   width: min(860px, 100%);
   max-height: calc(100vh - 28px);
@@ -2730,18 +2718,6 @@ html {
 }
 
 /* --- Feature: Git-Graph Career & Learning Timeline --- */
-.gt-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 970;
-  background: rgba(4, 7, 14, 0.78);
-  backdrop-filter: blur(7px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-
 .gt-modal {
   width: min(980px, 100%);
   max-height: calc(100vh - 28px);
@@ -3407,15 +3383,193 @@ html {
   color: #1e293b;
 }
 
-#monitor-os-root[data-os-theme='sakura'] .md-body,
-#monitor-os-root[data-os-theme='sakura'] .md-body h1,
-#monitor-os-root[data-os-theme='sakura'] .md-body h2,
-#monitor-os-root[data-os-theme='sakura'] .md-body p,
-#monitor-os-root[data-os-theme='sakura'] .md-body strong,
-#monitor-os-root[data-os-theme='sakura'] .md-stat strong,
+#monitor-os-root[data-os-theme='sakura'] .lx-editor-meta {
+  background: #ffe4e6;
+  border-bottom-color: #fecdd3;
+  color: #475569;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .lx-editor-body,
+#monitor-os-root[data-os-theme='sakura'] .lx-editor-body h2,
+#monitor-os-root[data-os-theme='sakura'] .lx-editor-body p,
+#monitor-os-root[data-os-theme='sakura'] .lx-editor-body strong,
+#monitor-os-root[data-os-theme='sakura'] .win-stats span,
 #monitor-os-root[data-os-theme='sakura'] .contact-card,
 #monitor-os-root[data-os-theme='sakura'] .contact-row {
   color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .win-stats {
+  border-top-color: #fecdd3;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .win-stats small {
+  color: #475569;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .win-badge {
+  color: #be123c;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .lx-action-btn.ghost {
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #1e293b;
+}
+
+/* Sakura Pearl overrides for all 5 sibling native feature windows */
+#monitor-os-root[data-os-theme='sakura'] .ach-kicker {
+  color: #b45309;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-card {
+  background: #ffffff;
+  border-color: #fecdd3;
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-card.is-unlocked {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: #059669;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-card-title,
+#monitor-os-root[data-os-theme='sakura'] .ach-card.is-unlocked .ach-card-title,
+#monitor-os-root[data-os-theme='sakura'] .ach-meta,
+#monitor-os-root[data-os-theme='sakura'] .ach-progress-text {
+  color: #0f172a;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-card-hint,
+#monitor-os-root[data-os-theme='sakura'] .ach-card.is-unlocked .ach-card-hint {
+  color: #475569;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-progress-track {
+  background: #ffe4e6;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-root-banner {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: #059669;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-root-title {
+  color: #047857;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-root-sub {
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .ach-btn {
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #1e293b;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .jd-kicker {
+  color: #047857;
+}
+#monitor-os-root[data-os-theme='sakura'] .jd-section-head,
+#monitor-os-root[data-os-theme='sakura'] .jd-sub,
+#monitor-os-root[data-os-theme='sakura'] .jd-summary,
+#monitor-os-root[data-os-theme='sakura'] .jd-proj-hl,
+#monitor-os-root[data-os-theme='sakura'] .jd-empty {
+  color: #475569;
+}
+#monitor-os-root[data-os-theme='sakura'] .jd-input,
+#monitor-os-root[data-os-theme='sakura'] .jd-score-card,
+#monitor-os-root[data-os-theme='sakura'] .jd-section,
+#monitor-os-root[data-os-theme='sakura'] .jd-proj-card,
+#monitor-os-root[data-os-theme='sakura'] .jd-preset-btn,
+#monitor-os-root[data-os-theme='sakura'] .jd-btn {
+  background: #ffffff;
+  border-color: #fecdd3;
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .jd-score-val,
+#monitor-os-root[data-os-theme='sakura'] .jd-proj-title,
+#monitor-os-root[data-os-theme='sakura'] .jd-pill {
+  color: #0f172a;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .dc-toolbar,
+#monitor-os-root[data-os-theme='sakura'] .dc-stage {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .dc-theme-btn,
+#monitor-os-root[data-os-theme='sakura'] .dc-btn {
+  background: #ffffff;
+  border-color: #fda4af;
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .dc-theme-btn.is-active {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #ffffff;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .gt-cmd {
+  color: #be123c;
+}
+#monitor-os-root[data-os-theme='sakura'] .gt-pill,
+#monitor-os-root[data-os-theme='sakura'] .gt-list,
+#monitor-os-root[data-os-theme='sakura'] .gt-diff,
+#monitor-os-root[data-os-theme='sakura'] .gt-act-btn {
+  background: #ffffff;
+  border-color: #fecdd3;
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .gt-row {
+  border-bottom-color: #ffe4e6;
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .gt-row.is-selected {
+  background: rgba(225, 29, 72, 0.1);
+}
+#monitor-os-root[data-os-theme='sakura'] .gt-row-title,
+#monitor-os-root[data-os-theme='sakura'] .gt-diff-title {
+  color: #0f172a;
+}
+#monitor-os-root[data-os-theme='sakura'] .gt-date,
+#monitor-os-root[data-os-theme='sakura'] .gt-diff-meta {
+  color: #475569;
+}
+#monitor-os-root[data-os-theme='sakura'] .gt-diff-box {
+  background: #fff5f6;
+  border-color: #fecdd3;
+}
+#monitor-os-root[data-os-theme='sakura'] .gt-diff-line {
+  color: #047857;
+}
+
+#monitor-os-root[data-os-theme='sakura'] .tt-stat,
+#monitor-os-root[data-os-theme='sakura'] .tt-cat,
+#monitor-os-root[data-os-theme='sakura'] .tt-btn,
+#monitor-os-root[data-os-theme='sakura'] .tt-result {
+  background: #ffffff;
+  border-color: #fecdd3;
+  color: #1e293b;
+}
+#monitor-os-root[data-os-theme='sakura'] .tt-stat strong,
+#monitor-os-root[data-os-theme='sakura'] .tt-res-metrics,
+#monitor-os-root[data-os-theme='sakura'] .tt-res-title {
+  color: #0f172a;
+}
+#monitor-os-root[data-os-theme='sakura'] .tt-best-badge {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: #d97706;
+  color: #92400e;
+}
+#monitor-os-root[data-os-theme='sakura'] .tt-hint {
+  color: #475569;
+}
+#monitor-os-root[data-os-theme='sakura'] .tt-stage {
+  background: #fff1f2;
+  border-color: #fda4af;
+}
+#monitor-os-root[data-os-theme='sakura'] .tt-code {
+  color: #64748b;
+}
+#monitor-os-root[data-os-theme='sakura'] .tt-char.is-ok {
+  color: #047857;
+}
+#monitor-os-root[data-os-theme='sakura'] .tt-char.is-bad {
+  color: #be123c;
 }
 
 #monitor-os-root[data-os-theme='sakura'] .term-shell {
@@ -3455,18 +3609,6 @@ html {
 }
 
 /* Theme Picker Modal & Toast */
-.te-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 976;
-  background: rgba(4, 7, 14, 0.76);
-  backdrop-filter: blur(7px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-
 .te-modal {
   width: min(640px, 100%);
   max-height: calc(100vh - 28px);
@@ -3653,18 +3795,6 @@ html {
 }
 
 /* --- Feature: Terminal WPM — Hacker Typing Speed Challenge --- */
-.tt-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 974;
-  background: rgba(4, 7, 14, 0.78);
-  backdrop-filter: blur(7px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-
 .tt-modal {
   width: min(740px, 100%);
   max-height: calc(100vh - 28px);
@@ -3800,7 +3930,7 @@ html {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.88rem;
   line-height: 1.65;
-  color: #475569;
+  color: #94a3b8;
   white-space: pre-wrap;
   word-break: break-word;
   user-select: none;
@@ -8818,6 +8948,43 @@ html {
     height: auto;
     width: 100%;
     justify-content: space-around;
+  }
+  .rw-banner {
+    top: auto;
+    bottom: 10px;
+    width: calc(100% - 14px);
+    padding: 0.6rem 0.72rem;
+    animation: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .xfce-topbar {
+    gap: 0.16rem;
+    padding-inline: 0.24rem;
+  }
+  .xfce-left,
+  .xfce-right {
+    gap: 0.16rem;
+  }
+  .xfce-tour-btn,
+  .xfce-clean-btn {
+    padding: 0.08rem 0.28rem;
+    font-size: 0.46rem;
+  }
+  .xfce-ach-btn,
+  .xfce-ctf-badge {
+    padding: 0.08rem 0.26rem;
+    font-size: 0.46rem;
+    flex-shrink: 0;
+  }
+  .xfce-clock {
+    font-size: 0.48rem;
+  }
+  .xfce-tray-btn,
+  .xfce-voice-btn,
+  .xfce-replay-btn {
+    padding: 0.08rem 0.2rem;
   }
 }
 

@@ -391,7 +391,7 @@ const PROJECTS = [
     repoName: 'ReviewSense',
     liveUrl: null, // e.g. 'https://your-reviewsense.streamlit.app'
     date: 'May 2026',
-    image: '/assets/corridor/wall-5.webp',
+    image: buildPosterThumb('REVIEWSENSE', 'NLP • HYBRID RAG • STREAMLIT', '#0b1c19', '#10b981', '#00d2ff'),
     tagline: 'NLP review analytics, grounded RAG Q&A & Streamlit dashboard',
     metrics: [
       { value: 'Grounded RAG', label: 'Hybrid Retrieval' },
@@ -414,7 +414,7 @@ const PROJECTS = [
     repoName: 'SentinelNet',
     liveUrl: null, // e.g. 'https://your-sentinelnet.vercel.app'
     date: 'Mar 2026',
-    image: '/assets/corridor/wall-2.webp',
+    image: buildPosterThumb('SENTINELNET', '0.999858 ROC-AUC • IDS SOC', '#1a0c16', '#f43f5e', '#38bdf8'),
     tagline: '0.999858 ROC-AUC ensemble IDS with SHAP explainability & React SOC',
     metrics: [
       { value: '0.999858', label: 'Binary ROC-AUC' },
@@ -437,7 +437,7 @@ const PROJECTS = [
     repoName: 'FlowForge',
     liveUrl: null, // e.g. 'https://your-flowforge.onrender.com'
     date: '2026',
-    image: '/assets/corridor/wall-1.webp',
+    image: buildPosterThumb('FLOWFORGE', 'NESTJS • BULLMQ • POSTGRES', '#1a1208', '#f59e0b', '#38bdf8'),
     tagline: 'Distributed workflow & job orchestration engine',
     metrics: [
       { value: 'BullMQ', label: 'Async Worker Queues' },
@@ -483,7 +483,7 @@ const PROJECTS = [
     repoName: 'ISL-Voice',
     liveUrl: null, // e.g. 'https://your-isl-voice.vercel.app'
     date: '2026',
-    image: '/assets/corridor/wall-3.webp',
+    image: buildPosterThumb('ISL-VOICE', 'INT8 ONNX • 136.7MS EDGE AI', '#111024', '#a855f7', '#00d2ff'),
     tagline: 'Real-time Indian Sign Language translator (INT8 ONNX)',
     metrics: [
       { value: '136.7 ms', label: 'CPU Latency' },
@@ -969,8 +969,10 @@ function computeTopLanguages(repos) {
   return sorted.length ? sorted : ['Python', 'JavaScript', 'TypeScript'];
 }
 
-function extractPushCommits(events) {
+function extractPushCommits(events, repoCommitsByFull = null) {
   const items = [];
+  const seenShas = new Set();
+
   for (const ev of Array.isArray(events) ? events : []) {
     if (ev?.type !== 'PushEvent') continue;
     const repoFull = ev.repo?.name || `${GITHUB_USER}/portfolio`;
@@ -982,6 +984,8 @@ function extractPushCommits(events) {
       for (const c of [...commits].reverse()) {
         const msg = String(c?.message || 'Updated repository').split('\n')[0];
         const sha = c?.sha ? String(c.sha).slice(0, 7) : '';
+        if (sha && seenShas.has(sha)) continue;
+        if (sha) seenShas.add(sha);
         items.push({
           repoFull,
           repoShort,
@@ -994,8 +998,33 @@ function extractPushCommits(events) {
             : `https://github.com/${repoFull}`,
         });
       }
-    } else {
+    } else if (repoCommitsByFull && repoCommitsByFull[repoFull]?.length) {
+      const headShaFull = String(ev.payload?.head || '');
+      const repoList = repoCommitsByFull[repoFull];
+      const matched = headShaFull
+        ? repoList.find((rc) => rc?.sha && rc.sha.startsWith(headShaFull.slice(0, 7)))
+        : null;
+      if (matched) {
+        const sha = String(matched.sha).slice(0, 7);
+        if (!seenShas.has(sha)) {
+          seenShas.add(sha);
+          items.push({
+            repoFull,
+            repoShort,
+            branch,
+            sha,
+            message: String(matched.commit?.message || `Pushed updates to ${branch}`).split('\n')[0],
+            createdAt:
+              matched.commit?.author?.date || matched.commit?.committer?.date || ev.created_at,
+            url: matched.html_url || `https://github.com/${repoFull}/commit/${matched.sha}`,
+          });
+        }
+      }
+      // Skip unmatched empty PushEvent placeholders when real commits were hydrated from /repos/{repo}/commits
+    } else if (!repoCommitsByFull || Object.keys(repoCommitsByFull).length === 0) {
       const headSha = ev.payload?.head ? String(ev.payload.head).slice(0, 7) : '';
+      if (headSha && seenShas.has(headSha)) continue;
+      if (headSha) seenShas.add(headSha);
       items.push({
         repoFull,
         repoShort,
@@ -1010,6 +1039,33 @@ function extractPushCommits(events) {
     }
     if (items.length >= 14) break;
   }
+
+  // Fill up from real fetched repo commits when PushEvents had sparse/missing payload.commits
+  if (repoCommitsByFull && items.length < 14) {
+    const extras = [];
+    for (const [repoFull, list] of Object.entries(repoCommitsByFull)) {
+      const repoShort = repoFull.includes('/') ? repoFull.split('/').slice(1).join('/') : repoFull;
+      for (const rc of Array.isArray(list) ? list : []) {
+        const shaFull = String(rc?.sha || '');
+        const sha = shaFull.slice(0, 7);
+        if (!sha || seenShas.has(sha)) continue;
+        seenShas.add(sha);
+        extras.push({
+          repoFull,
+          repoShort,
+          branch: 'main',
+          sha,
+          message: String(rc?.commit?.message || 'Updated repository').split('\n')[0],
+          createdAt: rc?.commit?.author?.date || rc?.commit?.committer?.date || '',
+          url: rc?.html_url || `https://github.com/${repoFull}/commit/${shaFull}`,
+        });
+      }
+    }
+    extras.sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+    items.push(...extras);
+  }
+
+  items.sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
   return items.slice(0, 14);
 }
 
@@ -2723,6 +2779,13 @@ export function initMonitorOS(onReplayIntro, audio = null) {
 
   function closeAllWindowsSilently() {
     stopHtopTelemetry();
+    achMod?.closeAchievementsPanel?.();
+    jdMod?.closeJdMatcher?.();
+    dossierMod?.closeDossierCard?.();
+    gtMod?.closeGitTimeline?.();
+    themeMod?.closeThemePicker?.();
+    ttMod?.closeTypingTest?.();
+    rwMod?.closeRecruiterWelcome?.();
     neuralController?.destroy();
     neuralController = null;
     terminalRunner = null;
@@ -3145,6 +3208,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       if (!actionBtn) return;
       const action = actionBtn.dataset.ctxAction;
       if (action === 'wallpaper-toggle') {
+        ctxThemeSubmenu?.classList.add('hidden');
+        ctxThemeTrigger?.classList.remove('is-open');
         if (ctxSubmenu?.classList.contains('hidden')) {
           positionSubmenu();
         } else {
@@ -3154,6 +3219,8 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         return;
       }
       if (action === 'theme-toggle') {
+        ctxSubmenu?.classList.add('hidden');
+        ctxWpTrigger?.classList.remove('is-open');
         if (ctxThemeSubmenu?.classList.contains('hidden')) {
           positionThemeSubmenu();
         } else {
@@ -3196,6 +3263,9 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       ctxSubmenu?.classList.add('hidden');
       ctxSubmenu?.classList.remove('open-left');
       ctxWpTrigger?.classList.remove('is-open');
+      ctxThemeSubmenu?.classList.add('hidden');
+      ctxThemeSubmenu?.classList.remove('open-left');
+      ctxThemeTrigger?.classList.remove('is-open');
 
       syncWallpaperMenuUI();
       syncThemeMenuUI();
@@ -3754,7 +3824,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       const events = Array.isArray(data.events) ? data.events : [];
       const pushEventsCount = events.filter((e) => e?.type === 'PushEvent').length;
       const topLangs = computeTopLanguages(repos);
-      const commits = extractPushCommits(events);
+      const commits = extractPushCommits(events, data.repoCommits || null);
       const { weeks, totalEvents } = buildHeatmapWeeks(events, repos, data.fallbackCounts || null);
 
       const langsHTML = topLangs
@@ -3887,13 +3957,16 @@ export function initMonitorOS(onReplayIntro, audio = null) {
       refreshBtn.textContent = '↻ Syncing...';
 
       try {
+        const fetchOpts = {
+          headers: { Accept: 'application/vnd.github+json' },
+          ...(force ? { cache: 'no-store' } : {}),
+        };
         const [evRes, repoRes] = await Promise.all([
-          fetch(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, {
-            headers: { Accept: 'application/vnd.github+json' },
-          }),
-          fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=6`, {
-            headers: { Accept: 'application/vnd.github+json' },
-          }),
+          fetch(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, fetchOpts),
+          fetch(
+            `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=6`,
+            fetchOpts
+          ),
         ]);
         if (!evRes.ok || !repoRes.ok) {
           throw new Error(`GitHub API ${evRes.status}/${repoRes.status}`);
@@ -3903,12 +3976,57 @@ export function initMonitorOS(onReplayIntro, audio = null) {
         if (!Array.isArray(events) || !Array.isArray(repos)) {
           throw new Error('Malformed GitHub payload');
         }
+
+        // GitHub public events omit payload.commits on many PushEvents — hydrate real commits per repo (deduplicated)
+        const needsHydrate = events.some(
+          (e) =>
+            e?.type === 'PushEvent' &&
+            (!Array.isArray(e.payload?.commits) || e.payload.commits.length === 0)
+        );
+        let repoCommits = null;
+        if (needsHydrate) {
+          const uniqueRepos = [];
+          const seen = new Set();
+          for (const e of events) {
+            if (e?.type === 'PushEvent' && e.repo?.name && !seen.has(e.repo.name)) {
+              seen.add(e.repo.name);
+              uniqueRepos.push(e.repo.name);
+            }
+            if (uniqueRepos.length >= 4) break;
+          }
+          for (const r of repos) {
+            const full = r?.full_name || (r?.name ? `${GITHUB_USER}/${r.name}` : '');
+            if (full && !seen.has(full) && uniqueRepos.length < 4) {
+              seen.add(full);
+              uniqueRepos.push(full);
+            }
+          }
+          if (uniqueRepos.length > 0) {
+            const hydrated = {};
+            const results = await Promise.allSettled(
+              uniqueRepos.map((repoFull) =>
+                fetch(
+                  `https://api.github.com/repos/${repoFull}/commits?per_page=20`,
+                  fetchOpts
+                ).then((r) => (r.ok ? r.json() : []))
+              )
+            );
+            results.forEach((res, idx) => {
+              if (res.status === 'fulfilled' && Array.isArray(res.value) && res.value.length > 0) {
+                hydrated[uniqueRepos[idx]] = res.value;
+              }
+            });
+            if (Object.keys(hydrated).length > 0) repoCommits = hydrated;
+          }
+        }
+
         const payload = {
           live: true,
           source: 'live',
           fetchedAt: Date.now(),
           events,
           repos,
+          repoCommits,
           fallbackCounts: null,
         };
         writeGitHubPulseCache(payload);
@@ -7471,6 +7589,7 @@ export function initMonitorOS(onReplayIntro, audio = null) {
     applyFocusMode(Boolean(route?.focusMode) || window.innerWidth < 768);
     restoreSavedDisplayMode();
     restoreSavedOsTheme();
+    if (audio) setAudioMutedState(audio.muted);
 
     if (hasSpecificDeepLink) {
       bootOverlay?.classList.add('hidden');

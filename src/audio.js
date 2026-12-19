@@ -11,12 +11,17 @@ export class SoundEngine {
   }
 
   init() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AudioCtx();
+      try {
+        this.ctx = new AudioCtx();
+      } catch {
+        return;
+      }
     }
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().catch(() => {});
     }
   }
 
@@ -27,7 +32,7 @@ export class SoundEngine {
 
   // Heavy comic panel slam
   playImpact(startFreq = 130, duration = 0.28) {
-    if (this.muted || !this.ctx) return;
+    if (!this._canPlay()) return;
     const now = this.ctx.currentTime;
 
     const osc = this.ctx.createOscillator();
@@ -47,7 +52,7 @@ export class SoundEngine {
 
   // Rapid mechanical keyboard clacks
   playTypingBurst(count = 8, interval = 0.11) {
-    if (this.muted || !this.ctx) return;
+    if (!this._canPlay()) return;
     const now = this.ctx.currentTime;
 
     for (let i = 0; i < count; i++) {
@@ -71,7 +76,7 @@ export class SoundEngine {
 
   // Electric cable spark
   playZap(duration = 0.35) {
-    if (this.muted || !this.ctx) return;
+    if (!this._canPlay()) return;
     const now = this.ctx.currentTime;
 
     const osc = this.ctx.createOscillator();
@@ -99,7 +104,7 @@ export class SoundEngine {
 
   // Scene 2: Rising energy suction into monitor screen
   playMonitorDive(duration = 1.45) {
-    if (this.muted || !this.ctx) return;
+    if (!this._canPlay()) return;
     const now = this.ctx.currentTime;
 
     const osc = this.ctx.createOscillator();
@@ -136,7 +141,7 @@ export class SoundEngine {
 
   // Reverse warp pull-out from inside monitor back to desk view
   playMonitorRollback(duration = 1.45) {
-    if (this.muted || !this.ctx) return;
+    if (!this._canPlay()) return;
     const now = this.ctx.currentTime;
 
     const osc = this.ctx.createOscillator();
@@ -173,10 +178,10 @@ export class SoundEngine {
 
   // Scene 3: Filtered noise rush while flying through 3D corridor
   playCorridorWhoosh(duration = 3.6) {
-    if (this.muted || !this.ctx) return;
+    if (!this._canPlay()) return;
     const now = this.ctx.currentTime;
 
-    const bufferSize = this.ctx.sampleRate * duration;
+    const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * duration));
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
@@ -208,7 +213,7 @@ export class SoundEngine {
 
   // Scene 3 Finale: Deep cinematic brass/synth reveal chord (D minor power)
   playHeroChord(duration = 3.2) {
-    if (this.muted || !this.ctx) return;
+    if (!this._canPlay()) return;
     const now = this.ctx.currentTime;
 
     // Deep sub-drop + lush detuned power fifths (D1, D2, A2, D3, F3)

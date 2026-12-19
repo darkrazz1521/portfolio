@@ -63,7 +63,7 @@ let activeWalk = null;
 let rollbackCleanupTimer = null;
 let autoLaunchTimer = null;
 let preloaderHideTimer = null;
-let sequenceAborted = false;
+let sequenceToken = 0;
 let osEnterToken = 0;
 let userInteractedAudio = false;
 
@@ -244,7 +244,7 @@ function cleanupAllIntroScenes() {
 }
 
 async function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
-  sequenceAborted = true;
+  sequenceToken += 1;
   const token = ++osEnterToken;
   const resolvedHash = deepLinkHash || window.location.hash;
 
@@ -281,7 +281,9 @@ async function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
   if (seamless) {
     // Double-rAF guarantees Scene 5's identical monitor.webp frame paints before hiding #monitor-layer
     window.requestAnimationFrame(() => {
+      if (token !== osEnterToken) return;
       window.requestAnimationFrame(() => {
+        if (token !== osEnterToken) return;
         if (activeScene) {
           activeScene.kill?.();
           activeScene = null;
@@ -294,7 +296,8 @@ async function enterMonitorOS({ seamless = false, deepLinkHash = '' } = {}) {
 }
 
 async function startSequence({ fadePreloader = false } = {}) {
-  sequenceAborted = false;
+  const mySeq = ++sequenceToken;
+  const isStale = () => mySeq !== sequenceToken;
   osEnterToken += 1;
   cleanupAllIntroScenes();
   monitorOS?.reset();
@@ -307,11 +310,12 @@ async function startSequence({ fadePreloader = false } = {}) {
     }
   }
 
-  // Re-sync sequence flag after cleanupAllIntroScenes reset
-  sequenceAborted = false;
   monitorOSRoot.classList.add('hidden');
   introStage.classList.remove('hidden');
   flash.style.opacity = '0';
+
+  if (comicVideo && comicVideo.readyState === 0) comicVideo.load();
+  if (walkVideo && walkVideo.readyState === 0) walkVideo.load();
 
   if (fadePreloader && !preloader.classList.contains('hidden')) {
     preloader.classList.add('is-fading-out');
@@ -333,47 +337,74 @@ async function startSequence({ fadePreloader = false } = {}) {
     import('./scenes/comicMontage.js'),
     loadGsap(),
   ]);
-  if (sequenceAborted) return;
+  if (isStale()) return;
 
   activeScene = playComicMontage(audio);
   await activeScene.promise;
-  if (sequenceAborted) return;
+  if (isStale()) return;
 
   // Build Scene 3 (Three.js corridor) in background during Scene 2
-  const corridorPromise = import('./scenes/corridor3D.js').then(({ createCorridor3D }) =>
-    sequenceAborted ? null : createCorridor3D(audio)
-  );
+  const corridorPromise = import('./scenes/corridor3D.js')
+    .then(({ createCorridor3D }) => (isStale() ? null : createCorridor3D(audio)))
+    .catch(() => null);
+
+  const disposeCorridorSafe = async () => {
+    const c = await corridorPromise;
+    if (c) {
+      try {
+        c.kill?.();
+      } catch {
+        // Ignore cleanup errors
+      }
+      try {
+        c.dispose?.();
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+  };
 
   // Scene 2: Monitor Warp Dive
   const { playMonitorDive, playMonitorRollback } = await import('./scenes/monitorDive.js');
-  if (sequenceAborted) return;
+  if (isStale()) {
+    disposeCorridorSafe();
+    return;
+  }
 
   activeScene = playMonitorDive(audio);
   await activeScene.promise;
-  if (sequenceAborted) return;
+  if (isStale()) {
+    disposeCorridorSafe();
+    return;
+  }
 
   // Scene 3: 3D Corridor -> [RAJ] KUMAR Reveal (corridor3D stays intact!)
   const corridor = await corridorPromise;
   if (!corridor) return;
-  if (sequenceAborted) {
-    corridor.kill();
+  if (isStale()) {
+    try {
+      corridor.kill?.();
+      corridor.dispose?.();
+    } catch {
+      // Ignore cleanup errors
+    }
     return;
   }
   activeCorridor = corridor;
   activeScene = corridor;
   corridor.start();
   await corridor.promise;
-  if (sequenceAborted) return;
+  if (isStale()) return;
 
   // Scene 4: Synced Walk-Across Text Wipe on crimson Hero stage (freezes 1.0s on final pose)
   const { playWalkOverlay } = await import('./scenes/walkOverlay.js');
-  if (sequenceAborted) return;
+  if (isStale()) return;
 
   const walk = playWalkOverlay();
   activeWalk = walk;
   activeScene = walk;
   await walk.promise;
-  if (sequenceAborted) return;
+  if (isStale()) return;
 
   // Reverse Monitor Roll-Back Transition (fades over frozen Scene 4 and zooms out 9.2 -> 1.0)
   const rollback = playMonitorRollback(audio);
@@ -381,7 +412,7 @@ async function startSequence({ fadePreloader = false } = {}) {
   // Release underlying WebGL layers once #monitor-layer has finished fading in (0.28s)
   rollbackCleanupTimer = window.setTimeout(() => {
     rollbackCleanupTimer = null;
-    if (sequenceAborted) return;
+    if (isStale()) return;
     if (activeWalk === walk) {
       walk.dispose();
       activeWalk = null;
@@ -392,7 +423,7 @@ async function startSequence({ fadePreloader = false } = {}) {
     }
   }, 360);
   await rollback.promise;
-  if (sequenceAborted) return;
+  if (isStale()) return;
 
   // Scene 5: Seamless Kali Linux XFCE Desktop right inside that exact same monitor.webp frame
   await enterMonitorOS({ seamless: true });
@@ -427,12 +458,13 @@ if (shouldResumeOS()) {
   preloader.classList.add('hidden');
   enterMonitorOS({ seamless: false, deepLinkHash: window.location.hash });
 } else {
+  const bootSeq = sequenceToken;
   preloadAssets().then(() => {
-    if (sequenceAborted) return;
+    if (bootSeq !== sequenceToken) return;
     loaderStatus.textContent = 'ALL SYSTEMS ONLINE // LAUNCHING...';
     autoLaunchTimer = window.setTimeout(() => {
       autoLaunchTimer = null;
-      if (sequenceAborted) return;
+      if (bootSeq !== sequenceToken) return;
       startSequence({ fadePreloader: true });
     }, 220);
   });

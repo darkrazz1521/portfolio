@@ -291,8 +291,21 @@ export function openTypingTest(api = {}) {
     if (!finished) inputEl?.focus({ preventScroll: true });
   });
 
+  inputEl?.addEventListener('paste', (e) => {
+    e.preventDefault();
+  });
+
+  inputEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+    }
+  });
+
   inputEl?.addEventListener('input', () => {
     if (finished) return;
+    if (/[\r\n]/.test(inputEl.value)) {
+      inputEl.value = inputEl.value.replace(/[\r\n]+/g, '');
+    }
     if (inputEl.value.length > 0) startTimerIfNeeded();
     updateUI();
     if (inputEl.value.length >= SNIPPETS[snippetIdx].text.length) {

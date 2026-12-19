@@ -221,16 +221,23 @@ function renderDossierCanvas(canvas, themeKey, data) {
   ctx.font = '500 22px "Space Grotesk", "Segoe UI", Arial, sans-serif';
   ctx.fillText(data.headline || 'AI/ML, Full-Stack & DevOps Engineer · B.Tech CSE', 48, 154);
 
-  // Verified Highlight Badges
+  // Verified Highlight Badges (clamped within card margins)
   let bx = 48;
   const by = 198;
+  const maxRight = CARD_W - 48;
+  const badgeFont = '600 14px "JetBrains Mono", Consolas, monospace';
+  ctx.font = badgeFont;
   for (const badge of data.badges || []) {
+    const estW = ctx.measureText(badge).width + 30;
+    if (bx + estW > maxRight && bx > 48) {
+      break;
+    }
     bx +=
       drawPill(ctx, badge, bx, by, 34, {
         bg: t.badgeBg,
         border: t.badgeBorder,
         color: t.badgeText,
-        font: '600 14px "JetBrains Mono", Consolas, monospace',
+        font: badgeFont,
         padX: 15,
       }) + 12;
   }
@@ -284,15 +291,26 @@ function renderDossierCanvas(canvas, themeKey, data) {
   ctx.textBaseline = 'top';
   ctx.fillText('CORE STACK', 48, 472);
 
+  // Core Stack pills (wrapped cleanly & clamped to avoid overflowing CARD_W = 1200)
   let sx = 48;
-  const sy = 498;
+  let sy = 498;
+  const stackFont = '600 13.5px "JetBrains Mono", Consolas, monospace';
+  ctx.font = stackFont;
+  let stackRow = 0;
   for (const tech of data.stack || []) {
+    const estW = ctx.measureText(tech).width + 32;
+    if (sx + estW > maxRight && sx > 48) {
+      if (stackRow >= 1) break;
+      stackRow += 1;
+      sx = 48;
+      sy += 38;
+    }
     sx +=
-      drawPill(ctx, tech, sx, sy, 34, {
+      drawPill(ctx, tech, sx, sy, 32, {
         bg: t.pillBg,
         border: t.pillBorder,
         color: t.pillText,
-        font: '600 14px "JetBrains Mono", Consolas, monospace',
+        font: stackFont,
         padX: 16,
       }) + 10;
   }

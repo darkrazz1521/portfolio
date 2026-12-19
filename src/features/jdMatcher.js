@@ -64,7 +64,7 @@ const SKILL_CATALOG = [
     id: 'cv',
     label: 'Computer Vision',
     strength: 'core',
-    patterns: [/\bcomputer vision\b/i, /\bopencv\b/i, /\bhmer\b/i, /\bocr\b/i, /\bmediapipe\b/i, /\bcv\b/i],
+    patterns: [/\bcomputer\s*vision\b/i, /\bopencv\b/i, /\bhmer\b/i, /\bocr\b/i, /\bmediapipe\b/i],
     projects: ['mathvision', 'isl-voice'],
   },
   {
@@ -275,16 +275,16 @@ function analyzeJD(rawText, projects) {
     const weighted = matched.length * 1.0 + adjacent.length * 0.68;
     const rawPct = Math.round((weighted / totalHits) * 78 + Math.min(18, totalHits * 2.8));
     score = Math.max(48, Math.min(97, rawPct));
-  } else if (text.length > 0) {
-    score = 54;
   }
 
-  // Add subtle verified transferable strengths when adjacent bucket is sparse
+  // Add subtle verified transferable strengths only when there are actual JD matches
   const finalAdjacent = [...adjacent];
-  for (const bonus of BONUS_ADJACENT) {
-    if (finalAdjacent.length >= 4) break;
-    if (!matched.includes(bonus) && !finalAdjacent.includes(bonus)) {
-      finalAdjacent.push(bonus);
+  if (totalHits > 0) {
+    for (const bonus of BONUS_ADJACENT) {
+      if (finalAdjacent.length >= 4) break;
+      if (!matched.includes(bonus) && !finalAdjacent.includes(bonus)) {
+        finalAdjacent.push(bonus);
+      }
     }
   }
 
@@ -293,20 +293,24 @@ function analyzeJD(rawText, projects) {
     .slice(0, 3);
 
   const topNames = rankedProjects.slice(0, 2).map((p) => p.repoName || p.name.split(':')[0]);
-  const matchPreview =
-    matched.length > 0
-      ? matched.slice(0, 4).join(', ')
-      : 'Python, PyTorch, FastAPI, React, and Cloud fundamentals';
-
-  const summaryLines = [
-    `Strong alignment (${score}%) with core strengths in ${matchPreview}.`,
-    `Backed by shipped builds including ${topNames.join(' & ')} (${rankedProjects[0]?.highlight || 'verified production metrics'}).`,
-    `B.Tech CSE (AI/ML & DevOps minor) at LPU (CGPA 7.98) · NPTEL Cloud Computing Top 1% (94% / 46,098).`,
-  ];
+  const summaryLines =
+    totalHits > 0
+      ? [
+          `${score >= 75 ? 'Strong' : 'Partial'} alignment (${score}%) with core strengths in ${
+            matched.length > 0 ? matched.slice(0, 4).join(', ') : adjacent.slice(0, 4).join(', ')
+          }.`,
+          `Backed by shipped builds including ${topNames.join(' & ')} (${rankedProjects[0]?.highlight || 'verified production metrics'}).`,
+          `B.Tech CSE (AI/ML & DevOps minor) at LPU (CGPA 7.98) · NPTEL Cloud Computing Top 1% (94% / 46,098).`,
+        ]
+      : [
+          `0% direct keyword match — no recognized technical skills found in the pasted description.`,
+          `Try pasting a full job description or click a role preset (AI/ML, Full-Stack, DevOps, AI Security).`,
+          `Raj's core strengths: Python, PyTorch, FastAPI, React.js, Docker/K8s & Cloud (LPU CGPA 7.98).`,
+        ];
 
   return {
     score,
-    matched: matched.length ? matched : ['Python', 'PyTorch', 'FastAPI', 'React.js'],
+    matched,
     adjacent: finalAdjacent,
     rankedProjects,
     summaryLines,

@@ -80,8 +80,8 @@ export function getUnlockedCount() {
   return readUnlockedSet().size;
 }
 
-function showUnlockToast(def, count, api) {
-  const host = api?.getRootEl?.() || document.body;
+function showUnlockToast(def, count) {
+  const host = document.body;
   if (!host) return;
   if (toastTimer) {
     window.clearTimeout(toastTimer);
@@ -168,7 +168,15 @@ function buildPanelInnerHTML(unlockedSet) {
 
 function rerenderOpenPanel(unlockedSet) {
   if (!panelBackdropEl) return;
+  const activeAct = document.activeElement?.getAttribute?.('data-ach') || '';
   panelBackdropEl.innerHTML = buildPanelInnerHTML(unlockedSet);
+  const nextTarget =
+    (activeAct && !panelBackdropEl.querySelector(`[data-ach="${activeAct}"]`)?.disabled
+      ? panelBackdropEl.querySelector(`[data-ach="${activeAct}"]`)
+      : null) ||
+    panelBackdropEl.querySelector('[data-ach="close"]') ||
+    panelBackdropEl;
+  window.requestAnimationFrame(() => nextTarget?.focus?.({ preventScroll: true }));
 }
 
 export function unlockAchievement(id, api = {}) {

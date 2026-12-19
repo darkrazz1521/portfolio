@@ -119,7 +119,7 @@ export function applyWorkspaceLayout(presetId, api = {}) {
   const preset = PRESETS.find((p) => p.id === key);
   if (!preset) return null;
 
-  const isMobile = window.innerWidth <= 768;
+  const isMobile = window.innerWidth < 768;
   api.playTick?.();
   api.setFocusMode?.(true);
   api.closeAllWindows?.();

@@ -291,7 +291,7 @@ function renderContent() {
         )
         .join('');
       return `
-        <button type="button" class="gt-row${isSelected ? ' is-selected' : ''}" data-gt-commit="${esc(c.hash)}" aria-pressed="${isSelected}">
+        <button type="button" class="gt-row${isSelected ? ' is-selected' : ''}" role="listitem" data-gt-commit="${esc(c.hash)}" aria-pressed="${isSelected}">
           ${buildGraphSVG(c, idx, filtered.length, activeLanes)}
           <span class="gt-row-body">
             <span class="gt-row-top">

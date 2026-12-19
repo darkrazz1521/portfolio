@@ -19,6 +19,9 @@ let currentApi = null;
 let lightingIdx = 0;
 let pitchOpen = false;
 let copyResetTimer = null;
+let lofiFadeTimer = null;
+let viewportMq = null;
+let onViewportChange = null;
 
 // Web Audio Lo-Fi Ambient Pad state
 let lofiCtx = null;
@@ -26,53 +29,58 @@ let lofiMasterGain = null;
 let lofiNodes = [];
 let lofiActive = false;
 
-function stopLoFiSynth() {
-  if (!lofiActive && !lofiMasterGain && lofiNodes.length === 0) return;
+function stopLoFiSynth({ closeCtx = false } = {}) {
+  if (lofiFadeTimer) {
+    window.clearTimeout(lofiFadeTimer);
+    lofiFadeTimer = null;
+  }
+  const hasActiveNodes = lofiActive || lofiMasterGain || lofiNodes.length > 0;
+  if (!hasActiveNodes && !(closeCtx && lofiCtx && lofiCtx.state !== 'closed')) return;
   const master = lofiMasterGain;
   const nodes = lofiNodes;
   const ctx = lofiCtx;
   lofiMasterGain = null;
   lofiNodes = [];
   lofiActive = false;
+  if (closeCtx) lofiCtx = null;
+
+  const cleanupNodes = () => {
+    nodes.forEach((n) => {
+      try {
+        n.stop?.();
+      } catch {
+        // Already stopped
+      }
+      try {
+        n.disconnect?.();
+      } catch {
+        // Already disconnected
+      }
+    });
+    try {
+      master?.disconnect?.();
+    } catch {
+      // Already disconnected
+    }
+    if (closeCtx && ctx && ctx.state !== 'closed') {
+      ctx.close?.().catch(() => {});
+    } else if (!closeCtx && ctx && ctx.state === 'running') {
+      ctx.suspend?.().catch(() => {});
+    }
+  };
 
   try {
-    if (ctx && master && ctx.state !== 'closed') {
+    if (ctx && master && ctx.state !== 'closed' && !closeCtx) {
       const now = ctx.currentTime;
       master.gain.cancelScheduledValues(now);
       master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
       master.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-      window.setTimeout(() => {
-        nodes.forEach((n) => {
-          try {
-            n.stop?.();
-          } catch {
-            // Already stopped
-          }
-          try {
-            n.disconnect?.();
-          } catch {
-            // Already disconnected
-          }
-        });
-        try {
-          master.disconnect();
-        } catch {
-          // Already disconnected
-        }
+      lofiFadeTimer = window.setTimeout(() => {
+        lofiFadeTimer = null;
+        cleanupNodes();
       }, 280);
     } else {
-      nodes.forEach((n) => {
-        try {
-          n.stop?.();
-        } catch {
-          // Already stopped
-        }
-        try {
-          n.disconnect?.();
-        } catch {
-          // Already disconnected
-        }
-      });
+      cleanupNodes();
     }
   } catch {
     // Silently ignore teardown errors
@@ -237,7 +245,12 @@ export function destroyDeskHotspots() {
     window.clearTimeout(copyResetTimer);
     copyResetTimer = null;
   }
-  stopLoFiSynth();
+  if (viewportMq && onViewportChange) {
+    viewportMq.removeEventListener?.('change', onViewportChange);
+    viewportMq = null;
+    onViewportChange = null;
+  }
+  stopLoFiSynth({ closeCtx: true });
   pitchOpen = false;
   layerEl?.remove();
   lightingEl?.remove();
@@ -350,6 +363,18 @@ export function initDeskHotspots(api = {}) {
 
   applyLightingMode();
   syncLoFiUI();
+
+  if (window.matchMedia) {
+    viewportMq = window.matchMedia('(max-width: 1120px)');
+    onViewportChange = (ev) => {
+      if (ev.matches) {
+        setPitchOpen(false);
+        if (lofiActive) stopLoFiSynth();
+      }
+    };
+    viewportMq.addEventListener?.('change', onViewportChange);
+    if (viewportMq.matches && lofiActive) stopLoFiSynth();
+  }
 
   layerEl.addEventListener('click', (e) => {
     const actionBtn = e.target.closest('[data-dh]');
